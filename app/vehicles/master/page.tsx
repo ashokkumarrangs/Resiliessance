@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
-import { Car, Edit3, Trash2 , Hash, Calendar, Gauge, Fuel, Info } from "lucide-react";
+import { Car, Edit3, Trash2 , Hash, Calendar, Gauge, Fuel, Info, IndianRupee } from "lucide-react";
 import { PageWrapper } from "@/components/PageWrapper";
 import { SaveButton } from "@/components/ui/SaveButton";
 import { VEHICLE_TABS } from "@/lib/navigation";
@@ -29,6 +29,8 @@ interface Vehicle {
   initial_odometer: number;
   insurance_expiry: string;
   next_service_date: string;
+  purchase_price?: number | null;
+  purchase_date?: string | null;
   created_at: string;
 }
 
@@ -49,6 +51,8 @@ export default function VehicleMasterPage() {
     initial_odometer: '',
     insurance_expiry: '',
     next_service_date: '',
+    purchase_price: '',
+    purchase_date: '',
   });
 
   useEffect(() => {
@@ -81,6 +85,8 @@ export default function VehicleMasterPage() {
       initial_odometer: v.initial_odometer?.toString() || '',
       insurance_expiry: v.insurance_expiry || '',
       next_service_date: v.next_service_date || '',
+      purchase_price: v.purchase_price ? v.purchase_price.toString() : '',
+      purchase_date: v.purchase_date || '',
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -106,12 +112,18 @@ export default function VehicleMasterPage() {
     }
     setSaving(true);
     try {
+      const payload = {
+        ...formData,
+        purchase_price: formData.purchase_price ? parseFloat(formData.purchase_price) : null,
+        purchase_date: formData.purchase_date || null,
+      };
+
       if (editingId) {
-        const { error } = await supabase.from('vehicle_config').update(formData).eq('id', editingId);
+        const { error } = await supabase.from('vehicle_config').update(payload).eq('id', editingId);
         if (error) throw error;
         toast.success('Vehicle updated');
       } else {
-        const { error } = await supabase.from('vehicle_config').insert([formData]);
+        const { error } = await supabase.from('vehicle_config').insert([payload]);
         if (error) throw error;
         toast.success('Vehicle added');
       }
@@ -124,6 +136,8 @@ export default function VehicleMasterPage() {
         initial_odometer: '',
         insurance_expiry: '',
         next_service_date: '',
+        purchase_price: '',
+        purchase_date: '',
       });
       fetchVehicles();
     } catch (err: any) {
@@ -211,6 +225,31 @@ export default function VehicleMasterPage() {
             <div className="grid grid-cols-2 gap-7">
               <div className="space-y-2">
                 <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                   <IndianRupee className="w-4 h-4 shrink-0" /> Purchase Price (₹)
+                </label>
+                <input 
+                  type="number"
+                  placeholder="e.g. 700000" 
+                  className="w-full h-11 min-h-[44px] bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-accent/20 shadow-inner appearance-none"
+                  value={formData.purchase_price}
+                  onChange={e => setFormData(p => ({...p, purchase_price: e.target.value}))}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                   <Calendar className="w-4 h-4 shrink-0" /> Purchase Date
+                </label>
+                <input 
+                  type="date" 
+                  className="w-full h-11 min-h-[44px] bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-accent/20 shadow-inner appearance-none"
+                  value={formData.purchase_date}
+                  onChange={e => setFormData(p => ({...p, purchase_date: e.target.value}))}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-7">
+              <div className="space-y-2">
+                <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
                    <Info className="w-4 h-4 shrink-0" /> Type
                 </label>
                 <Select value={formData.vehicle_type} onValueChange={v => setFormData(p => ({...p, vehicle_type: v}))}>
@@ -266,8 +305,18 @@ export default function VehicleMasterPage() {
                   <div className="flex-1 p-4 min-w-0">
                     <h4 className="font-black text-foreground tracking-tight truncate">{v.vehicle_name}</h4>
                     <p className="text-xs font-black text-muted-foreground/60 mt-1 uppercase tracking-widest">{v.registration_number}</p>
-                    <div className="flex gap-2 mt-2">
+                    <div className="flex gap-2 mt-2 flex-wrap items-center">
                       <span className="text-[9px] px-2 py-0.5 rounded-md bg-muted text-muted-foreground font-black uppercase tracking-widest">{v.fuel_type}</span>
+                      {v.purchase_price && (
+                        <span className="text-[9px] px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 font-black tracking-tight">
+                          ₹{v.purchase_price.toLocaleString()}
+                        </span>
+                      )}
+                      {v.purchase_date && (
+                        <span className="text-[9px] px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 font-black tracking-tight">
+                          Bought {v.purchase_date}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="flex flex-col gap-1 p-2">

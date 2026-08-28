@@ -21,6 +21,8 @@ interface VehicleStats {
   next_service_date: string | null;
   last_fuel_date: string | null;
   last_service_actual_date: string | null;
+  last_service_details: string | null;
+  last_service_center: string | null;
   total_fuel_spent: number;
   total_service_spent: number;
   total_spent: number;
@@ -257,6 +259,20 @@ function VehicleCard({ v, idx }: { v: VehicleStats; idx: number }) {
                 sub={v.last_service_actual_date ? `${differenceInDays(new Date(), new Date(v.last_service_actual_date))}d ago` : undefined}
               />
             </div>
+            {(v.last_service_details || v.last_service_center) && (
+              <div className="p-2.5 rounded-xl bg-amber-500/5 border border-amber-500/15 text-[10px]">
+                {v.last_service_center && (
+                  <span className="font-black text-amber-500 uppercase tracking-wider block mb-0.5">
+                    @ {v.last_service_center}
+                  </span>
+                )}
+                {v.last_service_details && (
+                  <span className="font-bold text-muted-foreground/80 line-clamp-2">
+                    Work: {v.last_service_details}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Compliance */}
@@ -320,7 +336,7 @@ export function VehicleDashboard() {
 
       const [{ data: allFuelLogsRaw }, { data: allServiceLogsRaw }] = await Promise.all([
         supabase.from('vehicle_fuel_logs').select('vehicle_id, odometer, mileage, full_tank_mileage, liters, amount, date'),
-        supabase.from('vehicle_service_logs').select('vehicle_id, odometer, date, amount'),
+        supabase.from('vehicle_service_logs').select('vehicle_id, odometer, date, amount, details, service_center'),
       ]);
 
       const results: VehicleStats[] = [];
@@ -362,6 +378,8 @@ export function VehicleDashboard() {
           next_service_date: v.next_service_date,
           last_fuel_date: fuelLogs[0]?.date || null,
           last_service_actual_date: serviceLogs[0]?.date || null,
+          last_service_details: serviceLogs[0]?.details || null,
+          last_service_center: serviceLogs[0]?.service_center || null,
           total_fuel_spent: totalFuel,
           total_service_spent: totalService,
           total_spent: totalFuel + totalService,
@@ -395,13 +413,6 @@ export function VehicleDashboard() {
             <div className="text-[10px] text-muted-foreground/60 font-semibold tracking-widest bg-muted/40 px-3 py-1.5 rounded-lg border border-border/40">
               {stats.length} vehicle{stats.length !== 1 ? 's' : ''} · ₹{totalFleetSpend.toLocaleString()} total
             </div>
-            <button
-              onClick={fetchStats}
-              className="p-2 bg-card rounded-xl shadow-sm text-muted-foreground/60 hover:text-primary border border-border/40 active:scale-95 transition-all flex items-center justify-center shrink-0"
-              title="Refresh"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
           </div>
         </div>
 

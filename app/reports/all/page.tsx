@@ -1701,15 +1701,10 @@ export default function ReportsPage() {
 
   return (
     <PageWrapper
-  title="Intelligence"
-  sectionTabs={REPORT_TABS}
-  activePath="/reports/all"
-  headerActions={
-    <button onClick={fetchAll} className="p-2 md:p-2.5 bg-card rounded-xl shadow-sm text-muted-foreground/60 hover:text-primary border border-border/40 active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0">
-          <RefreshCw className="w-4 h-4 md:w-[18px] md:h-[18px]" />
-        </button>
-  }
->
+      title="Intelligence"
+      sectionTabs={REPORT_TABS}
+      activePath="/reports/all"
+    >
 
       <div className="space-y-12 max-w-lg mx-auto">
         {/* ===================== SYSTEM ACTION CENTER ===================== */}

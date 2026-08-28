@@ -5,6 +5,7 @@ import Header from "./header";
 import Sidebar from "./sidebar";
 import { usePathname } from "next/navigation";
 import { DialogProvider } from "./dialog-provider";
+import { PullToRefresh } from "./PullToRefresh";
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -17,9 +18,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
         <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
         <main className="flex-1 overflow-y-auto no-scrollbar pt-[64px] w-full">
-          <div key={pathname} className="page-stagger-container min-h-full w-full">
-            {children}
-          </div>
+          <PullToRefresh>
+            <div key={pathname} className="page-stagger-container min-h-full w-full">
+              {children}
+            </div>
+          </PullToRefresh>
         </main>
       </div>
     </DialogProvider>

@@ -174,14 +174,6 @@ export default function NutritionReportsPage() {
       title="Intelligence"
       sectionTabs={REPORT_TABS}
       activePath="/reports/nutrition"
-      headerActions={
-        <button 
-          onClick={fetchReportsData} 
-          className="p-2 md:p-2.5 bg-card rounded-xl shadow-sm text-muted-foreground/60 hover:text-primary border border-border/40 active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0"
-        >
-          <RefreshCw className="w-4 h-4 md:w-[18px] md:h-[18px]" />
-        </button>
-      }
     >
       <div className="space-y-6 max-w-lg mx-auto">
         {biometricDefs.length === 0 ? (

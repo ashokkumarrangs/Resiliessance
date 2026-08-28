@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { Calendar, CreditCard, Gauge, Clock, Droplets, Store } from "lucide-react";
+import { Calendar, CreditCard, Gauge, Clock, Droplets, Store, Check, Fuel } from "lucide-react";
 import { format } from 'date-fns';
 import { PageWrapper } from "@/components/PageWrapper";
 import { SaveButton } from "@/components/ui/SaveButton";
@@ -346,9 +346,40 @@ function VehicleFuelServiceContent() {
                               className="w-full h-11 min-h-[44px] bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-accent/20 shadow-inner appearance-none" 
                            />
                         </div>
-                     </div>
+                      </div>
 
-                     <div className="flex justify-center pt-8">
+                      <div className="pt-1">
+                         <div 
+                            onClick={() => setFuelData(p => ({ ...p, full_tank: !p.full_tank }))}
+                            className={`flex items-center justify-between p-4 rounded-md border cursor-pointer select-none transition-all ${
+                               fuelData.full_tank 
+                                  ? "bg-emerald-500/10 border-emerald-500/30 text-foreground" 
+                                  : "bg-muted/40 border-border/60 text-muted-foreground"
+                            }`}
+                         >
+                            <div className="flex items-center gap-3">
+                               <div className={`w-5 h-5 rounded flex items-center justify-center transition-colors ${
+                                  fuelData.full_tank ? "bg-emerald-600 text-white" : "border-2 border-muted-foreground/40 bg-transparent"
+                               }`}>
+                                  {fuelData.full_tank && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                               </div>
+                               <div>
+                                  <div className="flex items-center gap-1.5">
+                                     <Fuel className="w-4 h-4 text-emerald-500" />
+                                     <span className="font-bold text-sm text-foreground">Tank Filled to Full</span>
+                                  </div>
+                                  <span className="text-xs text-muted-foreground block mt-0.5">Required for tank-to-tank mileage calculation</span>
+                               </div>
+                            </div>
+                            <span className={`text-[10px] font-black tracking-wider uppercase px-2.5 py-1 rounded-full ${
+                               fuelData.full_tank ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400" : "bg-muted text-muted-foreground"
+                            }`}>
+                               {fuelData.full_tank ? "Full Tank" : "Partial Fill"}
+                            </span>
+                         </div>
+                      </div>
+
+                      <div className="flex justify-center pt-8">
                       <SaveButton onClick={handleFuelSave} isSaving={saving} label="Save Fuel Log" className="w-full max-w-xs h-12 bg-emerald-600 text-white rounded-xl font-black text-sm shadow-xl shadow-emerald-900/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:bg-muted" />
                   </div>
                   </CardContent>

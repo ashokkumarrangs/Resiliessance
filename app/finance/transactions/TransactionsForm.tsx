@@ -1,10 +1,10 @@
 "use client";
 import { format } from 'date-fns';
 
-import { Banknote, CalendarDays, KeyIcon, Landmark, ListTodo, MapPin, NotebookPen, StickyNote, Store, Tag, Tags } from "lucide-react";
+import { Banknote, CalendarDays, KeyIcon, Landmark, ListTodo, MapPin, NotebookPen, StickyNote, Store, Tag, Tags, Gauge, Droplets, Check, Fuel, PawPrint, CalendarClock, Car } from "lucide-react";
 import { SaveButton } from "@/components/ui/SaveButton";
 import { useRouter } from "next/navigation";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { PageWrapper } from "@/components/PageWrapper";
@@ -63,9 +63,65 @@ export default function TransactionsForm({ type }: TransactionsFormProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [hierarchy, setHierarchy] = useState<any>({});
 
+  // ── Vehicle Module State ──────────────────────────────────────
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [vehicles, setVehicles] = useState<any[]>([]);
+  const [vehicleData, setVehicleData] = useState({
+    vehicle_id: "",
+    odometer: "",
+    liters: "",
+    station: "",
+    full_tank: true,
+  });
+
+  // ── Pet Module State ──────────────────────────────────────────
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [pets, setPets] = useState<any[]>([]);
+  const [petData, setPetData] = useState({
+    pet_id: "",
+    pet_category: "Wellness",
+    pet_log_type: "",
+    pet_next_due_date: "",
+    pet_notes: "",
+  });
+
+  const PET_CATEGORIES: Record<string, string[]> = {
+    Grooming: ['Bath', 'Nail Trim', 'Teeth Brushing', 'Ear Cleaning', 'Haircut', 'Coat Brushing'],
+    Activities: ['Beach Trip', 'Park Visit', 'Hike', 'Playdate', 'Swimming'],
+    Wellness: ['Flea/Tick Meds', 'Heartworm Meds', 'Vaccination', 'Deworming', 'Checkup', 'Vet Visit'],
+    Training: ['Training Session', 'Behavioral Incident'],
+    Supplies: ['Food', 'Toys', 'Accessories', 'Medicine'],
+  };
+
+  // Detect which contextual module to show based on selected category
+  const linkedModule = useMemo(() => {
+    const cat = formData.category?.toLowerCase() ?? "";
+    const sub = formData.subcategory?.toLowerCase() ?? "";
+    if (type === 'Expense' && (cat === 'vehicle' || cat === 'vehicles' || sub === 'fuel' || sub === 'service')) return 'vehicle';
+    if (type === 'Expense' && (cat === 'pet' || cat === 'pets')) return 'pet';
+    return null;
+  }, [formData.category, formData.subcategory, type]);
+
+  // Fetch vehicles & pets once on mount
+  useEffect(() => {
+    supabase.from('vehicle_config').select('id, vehicle_name, registration_number, initial_odometer').order('vehicle_name').then(({ data }) => {
+      if (data) {
+        setVehicles(data);
+        if (data.length > 0) setVehicleData(prev => ({ ...prev, vehicle_id: data[0].id }));
+      }
+    });
+    supabase.from('pet_profile').select('id, name, species').order('name').then(({ data }) => {
+      if (data) {
+        setPets(data);
+        if (data.length > 0) setPetData(prev => ({ ...prev, pet_id: data[0].id }));
+      }
+    });
+  }, []);
+
   useEffect(() => {
     fetchOptions().then((tree) => fetchLastEntry(tree));
   }, [type]);
+
 
   const fetchOptions = async () => {
     setOptions(prev => ({ ...prev, ...DEFAULT_OPTIONS }));
@@ -239,6 +295,38 @@ export default function TransactionsForm({ type }: TransactionsFormProps) {
       }
     }
 
+    // ── Vehicle module mandatory validation ───────────────────────
+    if (linkedModule === 'vehicle') {
+      if (!vehicleData.vehicle_id) {
+        toast.error("Please select a vehicle");
+        return;
+      }
+      if (!vehicleData.odometer || parseFloat(vehicleData.odometer) <= 0) {
+        toast.error("Odometer reading is mandatory for fuel expenses");
+        return;
+      }
+      if (!vehicleData.liters || parseFloat(vehicleData.liters) <= 0) {
+        toast.error("Liters filled is mandatory for fuel expenses");
+        return;
+      }
+    }
+
+    // ── Pet module mandatory validation ───────────────────────────
+    if (linkedModule === 'pet') {
+      if (!petData.pet_id) {
+        toast.error("Please select a pet");
+        return;
+      }
+      if (!petData.pet_log_type) {
+        toast.error("Care type / activity is mandatory for pet expenses");
+        return;
+      }
+      if (!petData.pet_next_due_date) {
+        toast.error("Next due date is mandatory for pet care expenses");
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       const amount = parseFloat(formData.amount);
@@ -313,15 +401,103 @@ export default function TransactionsForm({ type }: TransactionsFormProps) {
             .eq('account_name', formData.to_account);
           if (toUpdErr) throw toUpdErr;
         }
+
+        // 4. If Vehicle linked — compute mileage and insert fuel log
+        if (linkedModule === 'vehicle') {
+          const selectedVehicle = vehicles.find(v => v.id === vehicleData.vehicle_id);
+          const initialOdo = selectedVehicle?.initial_odometer || 0;
+          const currentOdo = parseFloat(vehicleData.odometer);
+          const currentLiters = parseFloat(vehicleData.liters);
+
+          // Get previous odometer reading
+          const { data: lastLog } = await supabase
+            .from('vehicle_fuel_logs')
+            .select('odometer, full_tank')
+            .eq('vehicle_id', vehicleData.vehicle_id)
+            .order('odometer', { ascending: false })
+            .limit(1);
+
+          const prevOdo = lastLog && lastLog.length > 0 ? lastLog[0].odometer : initialOdo;
+
+          if (currentOdo < prevOdo && prevOdo !== 0) {
+            throw new Error(`Odometer (${currentOdo}) cannot be less than previous reading (${prevOdo})`);
+          }
+
+          const tripDistance = currentOdo - prevOdo;
+          const reserveMileage = (tripDistance > 0 && currentLiters > 0)
+            ? parseFloat((tripDistance / currentLiters).toFixed(2))
+            : 0;
+
+          // Full tank mileage (tank-to-tank)
+          let ftMileage: number | null = null;
+          if (vehicleData.full_tank) {
+            const { data: lastFT } = await supabase
+              .from('vehicle_fuel_logs')
+              .select('odometer, liters, full_tank')
+              .eq('vehicle_id', vehicleData.vehicle_id)
+              .eq('full_tank', true)
+              .order('odometer', { ascending: false })
+              .limit(1);
+
+            if (lastFT && lastFT.length > 0) {
+              const { data: intermediateLogs } = await supabase
+                .from('vehicle_fuel_logs')
+                .select('odometer, liters')
+                .eq('vehicle_id', vehicleData.vehicle_id)
+                .gt('odometer', lastFT[0].odometer);
+
+              const ftDistance = currentOdo - lastFT[0].odometer;
+              const totalLiters = (intermediateLogs?.reduce((s, l) => s + (l.liters || 0), 0) || 0) + currentLiters;
+              ftMileage = ftDistance > 0 && totalLiters > 0 ? parseFloat((ftDistance / totalLiters).toFixed(2)) : null;
+            }
+          }
+
+          const { error: fuelErr } = await supabase.from('vehicle_fuel_logs').insert([{
+            vehicle_id: vehicleData.vehicle_id,
+            date: formData.date,
+            time: formData.time,
+            odometer: currentOdo,
+            liters: currentLiters,
+            amount: amount,
+            station: vehicleData.station || formData.vendor || "",
+            full_tank: vehicleData.full_tank,
+            mileage: reserveMileage,
+            full_tank_mileage: ftMileage,
+            expense_id: insertedHist?.id,
+          }]);
+          if (fuelErr) throw fuelErr;
+        }
+
+        // 5. If Pet linked — insert pet log
+        if (linkedModule === 'pet') {
+          const { error: petErr } = await supabase.from('pet_logs').insert([{
+            pet_id: petData.pet_id,
+            date: formData.date,
+            time: formData.time,
+            category: petData.pet_category,
+            log_type: petData.pet_log_type,
+            notes: petData.pet_notes || formData.notes || "",
+            cost: amount,
+            next_due_date: petData.pet_next_due_date || null,
+            expense_id: insertedHist?.id,
+          }]);
+          if (petErr) throw petErr;
+        }
       } catch (err) {
-        // ROLLBACK: Delete the inserted transaction log since the account balance update failed!
+        // ROLLBACK: Delete the inserted transaction log since downstream updates failed!
         if (insertedHist?.id) {
           await supabase.from('history_expenses').delete().eq('id', insertedHist.id);
         }
         throw err;
       }
 
-      toast.success("Entry saved successfully");
+      const successMsg = linkedModule === 'vehicle'
+        ? "Expense & Fuel Log saved!"
+        : linkedModule === 'pet'
+        ? "Expense & Pet Log saved!"
+        : "Entry saved successfully";
+
+      toast.success(successMsg);
       router.push("/");
     } catch (error: any) {
       toast.error(error.message || "Failed to save entry");
@@ -330,35 +506,46 @@ export default function TransactionsForm({ type }: TransactionsFormProps) {
     }
   };
 
+
   // Dynamic Filtering Logic (Strict Cascading)
   const getFilteredOptions = () => {
     const { category, subcategory, particular } = formData;
     const typeHistory = history.filter(h => h.type === type);
 
+    // Seed Vehicle & Pets so they always appear in Expense category dropdown
+    const categorySeed = type === 'Expense' ? ['Vehicle', 'Pets'] : [];
+
     const out = {
-      categories: Array.from(new Set(typeHistory.map(h => h.category).filter(Boolean))),
+      categories: Array.from(new Set([...categorySeed, ...typeHistory.map(h => h.category).filter(Boolean)])),
       subcategories: [] as string[],
       particulars: [] as string[],
       vendors: [] as string[]
     };
 
     if (category) {
-      const catMatches = typeHistory.filter(h => h.category === category);
-      out.subcategories = Array.from(new Set(catMatches.map(h => h.subcategory).filter(Boolean)));
-      
-      if (subcategory) {
-        const subMatches = catMatches.filter(h => h.subcategory === subcategory);
-        out.particulars = Array.from(new Set(subMatches.map(h => h.particular).filter(Boolean)));
-        
-        if (particular) {
-          const partMatches = subMatches.filter(h => h.particular === particular);
-          out.vendors = Array.from(new Set(partMatches.map(h => h.vendor).filter(Boolean)));
-        } else {
-          out.vendors = Array.from(new Set(subMatches.map(h => h.vendor).filter(Boolean)));
-        }
+      // Override subcategories with live vehicle/pet names from DB
+      if (type === 'Expense' && category === 'Vehicle') {
+        out.subcategories = vehicles.map(v => v.vehicle_name);
+      } else if (type === 'Expense' && category === 'Pets') {
+        out.subcategories = pets.map(p => p.name);
       } else {
-        out.particulars = Array.from(new Set(catMatches.map(h => h.particular).filter(Boolean)));
-        out.vendors = Array.from(new Set(catMatches.map(h => h.vendor).filter(Boolean)));
+        const catMatches = typeHistory.filter(h => h.category === category);
+        out.subcategories = Array.from(new Set(catMatches.map(h => h.subcategory).filter(Boolean)));
+
+        if (subcategory) {
+          const subMatches = catMatches.filter(h => h.subcategory === subcategory);
+          out.particulars = Array.from(new Set(subMatches.map(h => h.particular).filter(Boolean)));
+
+          if (particular) {
+            const partMatches = subMatches.filter(h => h.particular === particular);
+            out.vendors = Array.from(new Set(partMatches.map(h => h.vendor).filter(Boolean)));
+          } else {
+            out.vendors = Array.from(new Set(subMatches.map(h => h.vendor).filter(Boolean)));
+          }
+        } else {
+          out.particulars = Array.from(new Set(catMatches.map(h => h.particular).filter(Boolean)));
+          out.vendors = Array.from(new Set(catMatches.map(h => h.vendor).filter(Boolean)));
+        }
       }
     } else {
       out.subcategories = Array.from(new Set(typeHistory.map(h => h.subcategory).filter(Boolean)));
@@ -579,6 +766,199 @@ export default function TransactionsForm({ type }: TransactionsFormProps) {
                 />
               </div>
             </>
+          )}
+
+          {/* ── Vehicle Fuel Contextual Panel ─────────────────────── */}
+          {linkedModule === 'vehicle' && (
+            <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-4 space-y-4">
+              {/* Header */}
+              <div className="flex items-center gap-2">
+                <Car size={16} className="text-sky-500 shrink-0" />
+                <span className="text-sm font-black text-foreground tracking-wide">Vehicle Details</span>
+                <span className="ml-auto text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">Auto-Synced</span>
+              </div>
+
+              {/* Vehicle Selector */}
+              <div className="space-y-2">
+                <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                  <Car size={14} className="shrink-0" /> Vehicle <span className="text-rose-500 ml-0.5">*</span>
+                </label>
+                <select
+                  value={vehicleData.vehicle_id}
+                  onChange={e => setVehicleData(p => ({ ...p, vehicle_id: e.target.value }))}
+                  className="w-full h-11 bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-sky-500/20 shadow-inner appearance-none"
+                >
+                  <option value="">Select vehicle...</option>
+                  {vehicles.map(v => (
+                    <option key={v.id} value={v.id}>{v.vehicle_name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Odometer + Liters */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                    <Gauge size={14} className="shrink-0" /> Odometer <span className="text-rose-500 ml-0.5">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    placeholder="km reading"
+                    value={vehicleData.odometer}
+                    onChange={e => setVehicleData(p => ({ ...p, odometer: e.target.value }))}
+                    className="w-full h-11 bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-sky-500/20 shadow-inner appearance-none"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                    <Droplets size={14} className="shrink-0" /> Liters <span className="text-rose-500 ml-0.5">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    inputMode="decimal"
+                    placeholder="qty filled"
+                    value={vehicleData.liters}
+                    onChange={e => setVehicleData(p => ({ ...p, liters: e.target.value }))}
+                    className="w-full h-11 bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-sky-500/20 shadow-inner appearance-none"
+                  />
+                </div>
+              </div>
+
+              {/* Station */}
+              <div className="space-y-2">
+                <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                  <Store size={14} className="shrink-0" /> Fuel Station
+                </label>
+                <input
+                  type="text"
+                  placeholder="HP, Shell, Indian Oil..."
+                  value={vehicleData.station}
+                  onChange={e => setVehicleData(p => ({ ...p, station: e.target.value }))}
+                  className="w-full h-11 bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-sky-500/20 shadow-inner appearance-none"
+                />
+              </div>
+
+              {/* Full Tank Toggle */}
+              <div
+                onClick={() => setVehicleData(p => ({ ...p, full_tank: !p.full_tank }))}
+                className={`flex items-center justify-between p-3 rounded-md border cursor-pointer select-none transition-all ${
+                  vehicleData.full_tank
+                    ? "bg-emerald-500/10 border-emerald-500/30"
+                    : "bg-muted/40 border-border/60"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`w-5 h-5 rounded flex items-center justify-center transition-colors ${
+                    vehicleData.full_tank ? "bg-emerald-600 text-white" : "border-2 border-muted-foreground/40"
+                  }`}>
+                    {vehicleData.full_tank && <Check size={12} strokeWidth={3} />}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <Fuel size={13} className="text-emerald-500" />
+                      <span className="font-bold text-sm text-foreground">Tank Filled to Full</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">Required for tank-to-tank mileage</span>
+                  </div>
+                </div>
+                <span className={`text-[10px] font-black tracking-wider uppercase px-2 py-0.5 rounded-full ${
+                  vehicleData.full_tank ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400" : "bg-muted text-muted-foreground"
+                }`}>
+                  {vehicleData.full_tank ? "Full Tank" : "Partial"}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* ── Pet Contextual Panel ──────────────────────────────── */}
+          {linkedModule === 'pet' && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-4">
+              {/* Header */}
+              <div className="flex items-center gap-2">
+                <PawPrint size={16} className="text-amber-500 shrink-0" />
+                <span className="text-sm font-black text-foreground tracking-wide">Pet Care Details</span>
+                <span className="ml-auto text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">Auto-Synced</span>
+              </div>
+
+              {/* Pet Selector */}
+              <div className="space-y-2">
+                <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                  <PawPrint size={14} className="shrink-0" /> Pet <span className="text-rose-500 ml-0.5">*</span>
+                </label>
+                <select
+                  value={petData.pet_id}
+                  onChange={e => setPetData(p => ({ ...p, pet_id: e.target.value }))}
+                  className="w-full h-11 bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-amber-500/20 shadow-inner appearance-none"
+                >
+                  <option value="">Select pet...</option>
+                  {pets.map(p => (
+                    <option key={p.id} value={p.id}>{p.name} ({p.species})</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Category + Log Type */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                    Category
+                  </label>
+                  <select
+                    value={petData.pet_category}
+                    onChange={e => setPetData(p => ({ ...p, pet_category: e.target.value, pet_log_type: "" }))}
+                    className="w-full h-11 bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-amber-500/20 shadow-inner appearance-none"
+                  >
+                    {Object.keys(PET_CATEGORIES).map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                    Activity / Type <span className="text-rose-500 ml-0.5">*</span>
+                  </label>
+                  <select
+                    value={petData.pet_log_type}
+                    onChange={e => setPetData(p => ({ ...p, pet_log_type: e.target.value }))}
+                    className="w-full h-11 bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-amber-500/20 shadow-inner appearance-none"
+                  >
+                    <option value="">Select type...</option>
+                    {(PET_CATEGORIES[petData.pet_category] || []).map(t => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Next Due Date */}
+              <div className="space-y-2">
+                <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                  <CalendarClock size={14} className="shrink-0" /> Next Due Date <span className="text-rose-500 ml-0.5">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={petData.pet_next_due_date}
+                  onChange={e => setPetData(p => ({ ...p, pet_next_due_date: e.target.value }))}
+                  className="w-full h-11 bg-muted border-none rounded-md px-4 text-sm font-bold text-foreground focus:ring-2 focus:ring-amber-500/20 shadow-inner appearance-none"
+                />
+              </div>
+
+              {/* Pet Notes */}
+              <div className="space-y-2">
+                <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                  <StickyNote size={14} className="shrink-0" /> Pet Notes
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Rabies vaccine, 1ml dose..."
+                  value={petData.pet_notes}
+                  onChange={e => setPetData(p => ({ ...p, pet_notes: e.target.value }))}
+                  className="w-full h-11 bg-muted border-none rounded-md px-4 text-sm font-semibold text-foreground focus:ring-2 focus:ring-amber-500/20 shadow-inner outline-none"
+                />
+              </div>
+            </div>
           )}
 
           <div className="flex justify-center pt-8">

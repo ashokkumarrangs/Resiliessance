@@ -56,15 +56,6 @@ export default function LiquidityPage() {
       reportHref="/reports/finance"
       sectionTabs={EXPENSE_TABS}
       activePath="/finance/liquidity"
-      headerActions={
-        <button 
-          onClick={fetchAccounts}
-          className="p-2 md:p-2.5 bg-card rounded-xl shadow-sm text-muted-foreground/60 hover:text-primary border border-border/40 active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0"
-          title="Refresh"
-        >
-          <RefreshCw className={`w-4 h-4 md:w-[18px] md:h-[18px] ${isLoading ? "animate-spin" : ""}`} />
-        </button>
-      }
     >
         <div className="flex items-center justify-center relative mb-6 w-full">
           <SubNav 

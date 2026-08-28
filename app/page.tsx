@@ -728,12 +728,6 @@ export default function DashboardPage() {
               VERSION {pkg.version}
             </div>
           </div>
-          <button 
-            onClick={() => fetchDashboardData()}
-            className="p-3.5 bg-card rounded-md shadow-sm text-foreground hover:bg-muted transition-all active:scale-95 border border-border/40"
-          >
-            <RefreshCw size={18} className={isLoading ? "animate-spin" : ""} />
-          </button>
         </div>
       }
     >

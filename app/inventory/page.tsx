@@ -167,6 +167,7 @@ export default function InventoryPage() {
   const [editWarrantyDuration, setEditWarrantyDuration] = useState("");
   const [editWarrantyExpiry, setEditWarrantyExpiry] = useState("");
   const [editEnableAlerts, setEditEnableAlerts] = useState(true);
+  const [editWarrantyAlertDays, setEditWarrantyAlertDays] = useState("30, 7");
 
   // Form States for Maintenance
   const [showAddScheduleModal, setShowAddScheduleModal] = useState(false);
@@ -220,6 +221,7 @@ export default function InventoryPage() {
       setEditWarrantyDuration(selectedItem.warranty_duration_months ? String(selectedItem.warranty_duration_months) : "");
       setEditWarrantyExpiry(selectedItem.warranty_expiry_date || "");
       setEditEnableAlerts(selectedItem.enable_warranty_alerts !== false);
+      setEditWarrantyAlertDays(selectedItem.warranty_alert_days_before ? selectedItem.warranty_alert_days_before.join(", ") : "30, 7");
       setSelectedSubTab('details'); // Reset sub tab
     }
   }, [selectedItem]);
@@ -581,13 +583,19 @@ export default function InventoryPage() {
   const handleSaveWarranty = async () => {
     if (!selectedItem) return;
     try {
+      const parsedDays = editWarrantyAlertDays
+        .split(",")
+        .map(d => parseInt(d.trim()))
+        .filter(d => !isNaN(d) && d > 0);
+
       const payload = {
         warranty_provider: editWarrantyProvider || null,
         serial_number: editSerialNumber || null,
         model_number: editModelNumber || null,
         warranty_duration_months: editWarrantyDuration ? parseInt(editWarrantyDuration) : null,
         warranty_expiry_date: editWarrantyExpiry || null,
-        enable_warranty_alerts: editEnableAlerts
+        enable_warranty_alerts: editEnableAlerts,
+        warranty_alert_days_before: parsedDays.length > 0 ? parsedDays : [30, 7]
       };
 
       const { error } = await supabase
@@ -1789,6 +1797,19 @@ export default function InventoryPage() {
                         </label>
                       </div>
                     </div>
+
+                    {editEnableAlerts && (
+                      <div>
+                        <label className="text-[9px] font-black text-muted-foreground/60 block mb-1">ALERT DAYS BEFORE EXPIRY (e.g. 30, 15, 7)</label>
+                        <input 
+                          type="text"
+                          value={editWarrantyAlertDays}
+                          onChange={e => setEditWarrantyAlertDays(e.target.value)}
+                          placeholder="30, 7"
+                          className="w-full bg-card border border-border/40 rounded-xl px-3 py-1.5 text-xs font-bold outline-none focus:ring-1 focus:ring-primary font-mono"
+                        />
+                      </div>
+                    )}
 
                     <button 
                       onClick={handleSaveWarranty}

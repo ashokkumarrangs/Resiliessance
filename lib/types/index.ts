@@ -157,6 +157,7 @@ export interface VehicleFuelLog {
   price_per_liter: number;
   total_cost: number;
   full_tank?: boolean;
+  expense_id?: number;
 }
 
 export interface PetProfile {
@@ -171,9 +172,12 @@ export interface PetLog {
   id: string;
   pet_id: string;
   date: string;
+  category?: string;
   log_type: string;
   notes?: string;
   cost?: number;
+  next_due_date?: string;
+  expense_id?: number;
 }
 
 export interface InventoryItem {

@@ -149,17 +149,6 @@ export default function NetWorthPage() {
              onToggle={() => setExpanded(expanded === 'liabilities' ? null : 'liabilities')}
            />
         </div>
-
-        {/* Simple Refresh Action */}
-        <div className="pt-8 text-center">
-           <button 
-             onClick={fetchNetWorthData}
-             className="text-[10px] font-black text-muted-foreground/40 hover:text-indigo-600 transition-all flex items-center gap-2 mx-auto"
-           >
-              <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
-              <span>Update Valuations</span>
-           </button>
-         </div>
        </div>
       </PageWrapper>
   );

@@ -24,10 +24,14 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         <Menu size={22} />
       </button>
       
-      <div className="absolute left-1/2 -translate-x-1/2 text-2xl font-black tracking-tighter flex items-center gap-2">
+      <Link 
+        href="/" 
+        className="absolute left-1/2 -translate-x-1/2 text-2xl font-black tracking-tighter flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer select-none"
+        title="Home"
+      >
         <Image src="/logo.svg" alt="Resiliessance Logo" width={24} height={24} className="rounded-md object-contain" />
         <span>Resiliessance</span>
-      </div>
+      </Link>
       
       <div className="flex items-center gap-2">
         <div className="hidden sm:block text-[9px] font-black text-slate-400 text-right uppercase tracking-widest leading-tight">

@@ -125,13 +125,8 @@ export default function CurrentBudgetPage() {
       sectionTabs={EXPENSE_TABS}
       activePath="/finance/current-budget"
       headerActions={
-        <div className="flex items-center gap-3">
-          <div className="text-[10px] font-black text-indigo-600 tracking-[3px] bg-indigo-500/10 px-3 py-1.5 rounded-lg border border-indigo-500/20">
-            {monthString}
-          </div>
-          <button onClick={fetchData} className="p-2 md:p-2.5 bg-card rounded-xl shadow-sm text-muted-foreground/60 hover:text-primary border border-border/40 active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0">
-            <RefreshCw className="w-4 h-4 md:w-[18px] md:h-[18px]" />
-          </button>
+        <div className="text-[10px] font-black text-indigo-600 tracking-[3px] bg-indigo-500/10 px-3 py-1.5 rounded-lg border border-indigo-500/20">
+          {monthString}
         </div>
       }
     >
