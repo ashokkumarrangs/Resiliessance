@@ -6,6 +6,7 @@ import Sidebar from "./sidebar";
 import { usePathname } from "next/navigation";
 import { DialogProvider } from "./dialog-provider";
 import { PullToRefresh } from "./PullToRefresh";
+import { FloatingActionButton } from "./fab/FloatingActionButton";
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -24,6 +25,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </div>
           </PullToRefresh>
         </main>
+
+        {/* Global floating action button — persists on all screens */}
+        <FloatingActionButton />
       </div>
     </DialogProvider>
   );
