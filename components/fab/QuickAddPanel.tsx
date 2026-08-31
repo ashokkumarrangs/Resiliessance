@@ -128,6 +128,7 @@ export function QuickAddPanel({
   const [textInputValue, setTextInputValue] = useState("");
   const [customDateValue, setCustomDateValue] = useState("");
   const [suggestions, setSuggestions] = useState<Record<string, string>>({});
+  const [autoDetectedFields, setAutoDetectedFields] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -141,6 +142,7 @@ export function QuickAddPanel({
       setModule("unknown");
       setQuestions([]);
       setSuggestions({});
+      setAutoDetectedFields({});
       setLoadedOptions({});
       setTextInputValue("");
       setCustomDateValue("");
@@ -166,14 +168,45 @@ export function QuickAddPanel({
   // ── Start Q&A ────────────────────────────────────────────────
   const startQA = useCallback(
     (detectedModule: ModuleIntent, detectedSuggestions: Record<string, string>) => {
-      const queue = buildQuestionQueue(detectedModule, detectedSuggestions, {});
+      const fullQueue = buildQuestionQueue(detectedModule, detectedSuggestions, {});
+
+      // Pre-answer fields the user already stated explicitly in their input text.
+      // Rules:
+      //   - Only text/number/textarea questions can be pre-answered (chip questions
+      //     require the user to pick from a list they haven't seen yet).
+      //   - The extracted value must be non-empty.
+      // Everything else goes into the remaining question queue to be asked.
+      const preAnswered: Record<string, string> = {};
+      const remainingQueue: Question[] = [];
+
+      for (const q of fullQueue) {
+        const extracted = detectedSuggestions[q.id];
+        const canAutoAnswer =
+          extracted &&
+          extracted.trim() !== "" &&
+          (q.type === "text" || q.type === "number" || q.type === "textarea");
+
+        if (canAutoAnswer) {
+          preAnswered[q.id] = extracted.trim();
+        } else {
+          remainingQueue.push(q);
+        }
+      }
+
       setModule(detectedModule);
       setSuggestions(detectedSuggestions);
-      setQuestions(queue);
+      setQuestions(remainingQueue);
       setQuestionIndex(0);
-      setAnswers({});
-      setTextInputValue(detectedSuggestions[queue[0]?.id] ?? "");
-      setFlowState("asking");
+      setAnswers(preAnswered);
+      setAutoDetectedFields(preAnswered);
+      setTextInputValue(detectedSuggestions[remainingQueue[0]?.id] ?? "");
+
+      if (remainingQueue.length === 0) {
+        // All fields extracted from input — skip Q&A, go to confirmation
+        setFlowState("confirming");
+      } else {
+        setFlowState("asking");
+      }
     },
     []
   );
@@ -392,6 +425,32 @@ export function QuickAddPanel({
               </div>
             )}
 
+            {/* Detected fields summary — shows what NLP already picked up */}
+            {Object.keys(autoDetectedFields).length > 0 && (
+              <div className="bg-primary/8 border border-primary/20 rounded-xl px-3 py-2.5 shrink-0">
+                <p className="text-[10px] font-black uppercase tracking-widest text-primary/70 mb-1.5">
+                  Detected from your input
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {Object.entries(autoDetectedFields).map(([fieldId, value]) => (
+                    <span
+                      key={fieldId}
+                      className="inline-flex items-center gap-1 bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-lg"
+                    >
+                      <Check size={10} />
+                      {value}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  onClick={() => setFlowState("input")}
+                  className="text-[10px] font-bold text-primary/60 mt-1.5 cursor-pointer hover:text-primary"
+                >
+                  ← Edit input
+                </button>
+              </div>
+            )}
+
             {/* Question */}
             <div className="shrink-0">
               <h3 className="text-xl font-black tracking-tight text-foreground">
@@ -561,8 +620,28 @@ export function QuickAddPanel({
               </div>
             )}
 
-            {/* Summary card */}
+            {/* Summary card — shows ALL fields: auto-detected + Q&A answered */}
             <div className="bg-muted rounded-2xl divide-y divide-border overflow-hidden">
+              {/* Auto-detected fields from NLP */}
+              {Object.entries(autoDetectedFields).map(([fieldId, value]) => (
+                <div
+                  key={`auto-${fieldId}`}
+                  className="flex items-start justify-between px-4 py-3 gap-3"
+                >
+                  <span className="text-xs font-bold text-muted-foreground capitalize shrink-0">
+                    {fieldId.replace(/_/g, " ")}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-primary/60 bg-primary/10 px-1.5 py-0.5 rounded">
+                      from input
+                    </span>
+                    <span className="text-sm font-bold text-foreground text-right">
+                      {value}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              {/* Q&A answered fields */}
               {questions
                 .filter((q) => q.id !== "module" && answers[q.id] && answers[q.id] !== "__skipped__")
                 .map((q) => (
