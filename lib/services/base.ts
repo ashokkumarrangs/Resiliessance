@@ -11,7 +11,14 @@ export async function fetchQuery<T>(
       console.warn("Supabase query error:", error);
       throw error;
     }
-    if (data !== null) return data;
+    if (data !== null) {
+      if (fallbackLocalKey && typeof window !== "undefined") {
+        try {
+          localStorage.setItem(`resiliessance_${fallbackLocalKey}`, JSON.stringify(data));
+        } catch {}
+      }
+      return data;
+    }
     return fallbackValue;
   } catch (err) {
     if (fallbackLocalKey && typeof window !== "undefined") {
@@ -31,9 +38,11 @@ export async function mutateQuery<T>(
   localSyncKey?: string,
   localData?: any
 ): Promise<boolean> {
+  let localSaved = false;
   if (localSyncKey && localData !== undefined && typeof window !== "undefined") {
     try {
       localStorage.setItem(`resiliessance_${localSyncKey}`, JSON.stringify(localData));
+      localSaved = true;
     } catch (e) {
       console.error("Local storage sync error:", e);
     }
@@ -43,11 +52,13 @@ export async function mutateQuery<T>(
     const { error } = await mutateFn();
     if (error) {
       console.warn("Supabase mutation warning:", error);
-      return false;
+      // If local storage was saved, still return true so user flow is not broken
+      return localSaved;
     }
     return true;
   } catch (err) {
     console.error("Supabase mutation exception:", err);
-    return false;
+    return localSaved;
   }
 }
+

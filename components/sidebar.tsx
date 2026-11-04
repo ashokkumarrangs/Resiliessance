@@ -15,6 +15,7 @@ import {
   Clock,
   Apple,
   Settings,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -82,6 +83,9 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
           
           {/* Second Brain */}
           <NavItem href="/second-brain" icon={<Brain size={20} />} title="Second Brain" onClick={onClose} />
+
+          {/* People & Heritage */}
+          <NavItem href="/people/directory" icon={<Users size={20} />} title="People & Heritage" onClick={onClose} />
 
           {/* Inventory */}
           <NavItem href="/inventory" icon={<PackageCheck size={20} />} title="Inventory" onClick={onClose} />

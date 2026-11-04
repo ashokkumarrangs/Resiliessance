@@ -36,6 +36,9 @@ import {
   Apple,
   Timer,
   Clock,
+  Users,
+  GitFork,
+  Cake,
   } from "lucide-react";
 
 // ─── Finance ──────────────────────────────────────────────────────────────────
@@ -147,3 +150,12 @@ export const SQUARESHIFT_TABS = [
   { title: "Today", href: "/squareshift/today", icon: <Star size={16} /> },
   { title: "Notes", href: "/squareshift/notes", icon: <BookOpen size={16} /> },
 ];
+
+// ─── People & Heritage ────────────────────────────────────────────────────────
+export const PEOPLE_TABS = [
+  { title: "Directory", href: "/people/directory", icon: <Users size={16} /> },
+  { title: "Heritage Tree", href: "/people/heritage", icon: <GitFork size={16} /> },
+  { title: "Kinship Master", href: "/people/relationships", icon: <BookOpen size={16} /> },
+  { title: "Birthdays", href: "/people/birthdays", icon: <Cake size={16} /> },
+];
+

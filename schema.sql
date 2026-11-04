@@ -339,4 +339,71 @@ ALTER TABLE inventory_wishlist ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow anonymous read/write on wishlist"
 ON inventory_wishlist FOR ALL USING (true) WITH CHECK (true);
 
+-- ─── People & Directory ───────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS people (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ DEFAULT now(),
+  name TEXT NOT NULL,
+  phone TEXT,
+  email TEXT,
+  dob DATE,
+  category TEXT NOT NULL DEFAULT 'Personal',
+  job_title TEXT,
+  notes TEXT,
+  tags TEXT[] DEFAULT '{}',
+  avatar_color TEXT
+);
+
+ALTER TABLE people ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow anonymous read/write on people"
+ON people FOR ALL USING (true) WITH CHECK (true);
+
+-- ─── Heritage / Family Members ─────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS family_members (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ DEFAULT now(),
+  name TEXT NOT NULL,
+  dob DATE,
+  is_deceased BOOLEAN DEFAULT false,
+  dod DATE,
+  gender TEXT,
+  generation INTEGER DEFAULT 0,
+  relation_type TEXT,
+  father_id UUID REFERENCES family_members(id) ON DELETE SET NULL,
+  mother_id UUID REFERENCES family_members(id) ON DELETE SET NULL,
+  spouse_id UUID REFERENCES family_members(id) ON DELETE SET NULL,
+  sibling_ids UUID[] DEFAULT '{}',
+  person_id UUID REFERENCES people(id) ON DELETE SET NULL
+);
+
+ALTER TABLE family_members ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow anonymous read/write on family_members"
+ON family_members FOR ALL USING (true) WITH CHECK (true);
+
+-- ─── Tamil Family Relationship Master ──────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS tamil_relationship_master (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  code TEXT NOT NULL UNIQUE,
+  relationship_term TEXT NOT NULL,
+  tamil_script TEXT,
+  english_meaning TEXT NOT NULL,
+  category TEXT NOT NULL,
+  side TEXT NOT NULL,
+  relative_gender TEXT NOT NULL,
+  speaker_gender TEXT DEFAULT 'any',
+  generation_offset INTEGER NOT NULL,
+  relative_age_order TEXT DEFAULT 'any',
+  is_active BOOLEAN DEFAULT true,
+  notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE tamil_relationship_master ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow anonymous read/write on tamil_relationship_master"
+ON tamil_relationship_master FOR ALL USING (true) WITH CHECK (true);
+
+
 
