@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ocean">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resiliessance — Phased Implementation & Rollout Master Plan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --background: #f4f7fb;
+      --foreground: #1c2a38;
+      --card: #ffffff;
+      --card-border: #dbe4ee;
+      --primary: #2b5c8f;
+      --primary-light: #e8f0f8;
+      --primary-dark: #1e4267;
+      --accent: #0284c7;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --muted: #64748b;
+      --muted-light: #f1f5f9;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 16px -2px rgba(43,92,143,0.08), 0 2px 6px -1px rgba(43,92,143,0.04);
+      --shadow-lg: 0 12px 32px -4px rgba(43,92,143,0.12), 0 4px 12px -2px rgba(0,0,0,0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--background);
+      color: var(--foreground);
+      line-height: 1.6;
+      padding-bottom: 90px;
+    }
+
+    .top-hero {
+      background: linear-gradient(135deg, #1c2a38 0%, #2b5c8f 100%);
+      color: #ffffff;
+      padding: 48px 24px 38px;
+      position: relative;
+    }
+
+    .hero-container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      color: rgba(255,255,255,0.88);
+      max-width: 780px;
+      line-height: 1.55;
+    }
+
+    .phases-overview-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .mini-stat {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+    }
+
+    .mini-stat-val {
+      font-size: 22px;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      color: #ffffff;
+    }
+
+    .mini-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* Container */
+    .plan-container {
+      max-width: 1100px;
+      margin: 32px auto 0;
+      padding: 0 24px;
+    }
+
+    /* Sticky Phase Bar */
+    .sticky-phase-nav {
+      position: sticky;
+      top: 16px;
+      z-index: 50;
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 9999px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--card-border);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 28px;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Phase Card */
+    .phase-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease;
+      scroll-margin-top: 80px;
+    }
+
+    .phase-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .phase-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+
+    .phase-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .phase-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--foreground);
+      letter-spacing: -0.4px;
+    }
+
+    .phase-meta-tags {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .meta-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tag-effort {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-family: var(--font-mono);
+    }
+
+    .tag-risk-low {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .tag-risk-med {
+      background: var(--warning-bg);
+      color: #b45309;
+    }
+
+    /* User POV Box */
+    .pov-box {
+      background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    .pov-badge {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--success);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pov-text {
+      font-size: 14.5px;
+      color: #14532d;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+
+    /* Tasks Checklist */
+    .task-group-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid var(--primary);
+      margin-top: 3px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+
+    .code-ref {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--muted-light);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--card-border);
+      color: var(--primary);
+    }
+
+    /* Verification Box */
+    .verification-box {
+      background: var(--muted-light);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+    }
+
+    .verification-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .verification-steps {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    /* Callout */
+    .approval-callout {
+      background: #ffffff;
+      border: 2px solid #2b5c8f;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .approval-btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 14px 32px;
+      border-radius: 9999px;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(43,92,143,0.3);
+      margin-top: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Hero -->
+  <header class="top-hero">
+    <div class="hero-container">
+      <div class="pill-badge">Staged Implementation Master Plan • 8 Bite-Sized Phases</div>
+      <h1>Resiliessance Phased Rollout Blueprint</h1>
+      <p class="hero-desc">
+        To make execution completely safe and manageable, the full industry-standard transformation is broken down into <strong>8 incremental, self-contained micro-phases</strong>. Each phase can be tested and verified independently before proceeding to the next.
+      </p>
+
+      <div class="phases-overview-bar">
+        <div class="mini-stat">
+          <div class="mini-stat-val">8</div>
+          <div class="mini-stat-label">Micro-Phases</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val">2 - 4 hrs</div>
+          <div class="mini-stat-label">Avg. Effort / Phase</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val">Zero Downtime</div>
+          <div class="mini-stat-label">Safe Execution</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val">v1.0 Baseline</div>
+          <div class="mini-stat-label">Tagged & Protected</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="plan-container">
+
+    <!-- Sticky Navigation -->
+    <nav class="sticky-phase-nav">
+      <a href="#phase1" class="nav-pill active">Phase 1: Quick Wins</a>
+      <a href="#phase2" class="nav-pill">Phase 2: Security Vault</a>
+      <a href="#phase3" class="nav-pill">Phase 3: Reports Dedup</a>
+      <a href="#phase4" class="nav-pill">Phase 4: Unified Tasks</a>
+      <a href="#phase5" class="nav-pill">Phase 5: Sub-100ms Cache</a>
+      <a href="#phase6" class="nav-pill">Phase 6: Desktop & Dark Mode</a>
+      <a href="#phase7" class="nav-pill">Phase 7: Life OS Synergy</a>
+      <a href="#phase8" class="nav-pill">Phase 8: Offline & Export</a>
+    </nav>
+
+    <!-- PHASE 1 -->
+    <section id="phase1" class="phase-card">
+      <div class="phase-top">
+        <div>
+          <span class="phase-num">Phase 1</span>
+          <h2 class="phase-title">Quick Wins: Direct Routing, Toast Polish & Hook Cleanup</h2>
+        </div>
+        <div class="phase-meta-tags">
+          <span class="meta-tag tag-effort">⏱️ 2 - 3 Hours</span>
+          <span class="meta-tag tag-risk-low">🟢 Risk: Ultra-Low</span>
+        </div>
+      </div>
+
+      <div class="pov-box">
+        <div class="pov-badge">✨ User Point of View (What Changes For You)</div>
+        <div class="pov-text">
+          Clicking Finance, Tasks, or SquareShift opens the page instantly without flashing through two redirect screens. Success messages no longer pop up in the dead center of your screen blocking your taps—they slide in cleanly at the bottom-right.
+        </div>
+      </div>
+
+      <div class="task-group-title">Implementation Tasks</div>
+      <ul class="checklist">
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Eliminate Route Chaining:</strong> Direct route <span class="code-ref">app/finance/page.tsx</span> directly to <span class="code-ref">/finance/transactions/expense</span>, and <span class="code-ref">app/tasks/page.tsx</span> directly to <span class="code-ref">/tasks/inbox</span>.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Fix Sonner Toast Positioning:</strong> Remove the <span class="code-ref">top: 50% !important; left: 50% !important;</span> override from <span class="code-ref">app/globals.css</span> and set default position to <span class="code-ref">bottom-right</span> (desktop) and <span class="code-ref">bottom-center</span> (mobile).
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Deduplicate Habit Hooks:</strong> Retire duplicate <span class="code-ref">hooks/useHabits.ts</span> and standardize <span class="code-ref">app/page.tsx</span> on <span class="code-ref">hooks/use-habits.ts</span> (which has offline fallback).
+          </div>
+        </li>
+      </ul>
+
+      <div class="verification-box">
+        <div class="verification-title">Verification & Testing</div>
+        <div class="verification-steps">
+          Click every sidebar link: verify zero double-redirect flashes. Trigger a habit checkoff: verify toast appears at the bottom without blocking the screen.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 2 -->
+    <section id="phase2" class="phase-card">
+      <div class="phase-top">
+        <div>
+          <span class="phase-num">Phase 2</span>
+          <h2 class="phase-title">Security Vault: Zero-Knowledge Client Encryption</h2>
+        </div>
+        <div class="phase-meta-tags">
+          <span class="meta-tag tag-effort">⏱️ 3 - 4 Hours</span>
+          <span class="meta-tag tag-risk-low">🟢 Risk: Low</span>
+        </div>
+      </div>
+
+      <div class="pov-box">
+        <div class="pov-badge">✨ User Point of View (What Changes For You)</div>
+        <div class="pov-text">
+          Your sensitive banking passwords, card PINs, and CVVs are now encrypted like 1Password. On the Liquidity screen, card numbers and PINs appear masked with asterisks (<span style="font-family:monospace;">•••• 1234</span>). Tapping "Reveal" prompts for your 6-digit Master PIN. Copying a password automatically clears your phone's clipboard after 30 seconds.
+        </div>
+      </div>
+
+      <div class="task-group-title">Implementation Tasks</div>
+      <ul class="checklist">
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Client-Side Web Crypto Vault:</strong> Create <span class="code-ref">lib/vault.ts</span> utilizing browser native <span class="code-ref">crypto.subtle</span> (AES-GCM-256 with PBKDF2 key derivation).
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Update Liquidity Accounts UI:</strong> Add a masked view component with a "Reveal" button and Master PIN unlock modal in <span class="code-ref">app/finance/accounts/page.tsx</span> and <span class="code-ref">app/finance/liquidity/page.tsx</span>.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Clipboard Auto-Clear:</strong> Implement 30-second memory timeout when copying credentials.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Secure Public Key Route:</strong> Remove unauthenticated <span class="code-ref">app/api/generate-vapid/route.ts</span>.
+          </div>
+        </li>
+      </ul>
+
+      <div class="verification-box">
+        <div class="verification-title">Verification & Testing</div>
+        <div class="verification-steps">
+          Verify database row shows encrypted cipher string. Verify entering correct Master PIN reveals the credential in UI. Test clipboard auto-clear after 30s.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 3 -->
+    <section id="phase3" class="phase-card">
+      <div class="phase-top">
+        <div>
+          <span class="phase-num">Phase 3</span>
+          <h2 class="phase-title">Reports Engine Consolidation (~26,000 Lines Eliminated)</h2>
+        </div>
+        <div class="phase-meta-tags">
+          <span class="meta-tag tag-effort">⏱️ 3 - 4 Hours</span>
+          <span class="meta-tag tag-risk-low">🟢 Risk: Low</span>
+        </div>
+      </div>
+
+      <div class="pov-box">
+        <div class="pov-badge">✨ User Point of View (What Changes For You)</div>
+        <div class="pov-text">
+          Reports load instantly. Switching between Finance, Workout, Habits, and Vehicles feels like flipping a switch—smooth and instant, with zero screen stuttering or page re-downloading. The app bundle shrinks dramatically.
+        </div>
+      </div>
+
+      <div class="task-group-title">Implementation Tasks</div>
+      <ul class="checklist">
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Create Modular Report Components:</strong> Extract shared chart cards (<span class="code-ref">SectionCard</span>, <span class="code-ref">StatPill</span>, <span class="code-ref">CustomTooltip</span>) into reusable components in <span class="code-ref">components/reports/</span>.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Build UnifiedReportEngine.tsx:</strong> Create a single master reporting component that renders selected module reports dynamically based on URL / active tab.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Replace 8 Duplicate Files:</strong> Have <span class="code-ref">app/reports/[module]/page.tsx</span> render the shared engine with their respective preset tab, deleting ~26,000 redundant lines.
+          </div>
+        </li>
+      </ul>
+
+      <div class="verification-box">
+        <div class="verification-title">Verification & Testing</div>
+        <div class="verification-steps">
+          Navigate to all 8 report tabs (Finance, Habits, Workout, Vehicles, Tasks, Skills, Pets, All). Verify all charts, date filters, and stats render accurately with zero console errors.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 4 -->
+    <section id="phase4" class="phase-card">
+      <div class="phase-top">
+        <div>
+          <span class="phase-num">Phase 4</span>
+          <h2 class="phase-title">Unified Task Engine: Personal To-Dos & SquareShift Projects</h2>
+        </div>
+        <div class="phase-meta-tags">
+          <span class="meta-tag tag-effort">⏱️ 3 - 4 Hours</span>
+          <span class="meta-tag tag-risk-med">🟡 Risk: Moderate</span>
+        </div>
+      </div>
+
+      <div class="pov-box">
+        <div class="pov-badge">✨ User Point of View (What Changes For You)</div>
+        <div class="pov-text">
+          No more checking two separate apps for tasks! Your daily chores and your SquareShift project tasks appear together in one cohesive "Today's Agenda". You can filter by #work, #personal, or specific projects with a single tap, and check off any task with the same smooth modal.
+        </div>
+      </div>
+
+      <div class="task-group-title">Implementation Tasks</div>
+      <ul class="checklist">
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Harmonize Task Schema:</strong> Update <span class="code-ref">lib/services/tasks.ts</span> to support a unified item type with optional <span class="code-ref">project_id</span> and <span class="code-ref">category: 'personal' | 'work'</span>.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Unify Dashboard Panels:</strong> Combine <span class="code-ref">FocusTasksPanel</span> and <span class="code-ref">SquareShiftProjectsPanel</span> on the Home Dashboard into a unified "Today's Tasks" widget with filter pills.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Single Completion Modal:</strong> Standardize <span class="code-ref">TaskCompletionModal.tsx</span> to handle both personal chores and project tasks seamlessly.
+          </div>
+        </li>
+      </ul>
+
+      <div class="verification-box">
+        <div class="verification-title">Verification & Testing</div>
+        <div class="verification-steps">
+          Create a personal chore and a SquareShift task. Verify both appear in Today's Focus. Complete both and verify correct timestamp and database updates.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 5 -->
+    <section id="phase5" class="phase-card">
+      <div class="phase-top">
+        <div>
+          <span class="phase-num">Phase 5</span>
+          <h2 class="phase-title">Performance: Sub-100ms Query Caching & Dashboard Batching</h2>
+        </div>
+        <div class="phase-meta-tags">
+          <span class="meta-tag tag-effort">⏱️ 3 - 4 Hours</span>
+          <span class="meta-tag tag-risk-low">🟢 Risk: Low</span>
+        </div>
+      </div>
+
+      <div class="pov-box">
+        <div class="pov-badge">✨ User Point of View (What Changes For You)</div>
+        <div class="pov-text">
+          Navigating the app becomes blisteringly fast. Switching between tabs happens in under 100ms from memory cache without showing loading spinners. The home dashboard opens immediately with zero erratic popping of cards, and the Activity Timeline stays fast forever.
+        </div>
+      </div>
+
+      <div class="task-group-title">Implementation Tasks</div>
+      <ul class="checklist">
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Integrate SWR Query Cache:</strong> Add lightweight SWR cache across services (<span class="code-ref">lib/services/base.ts</span>) for automatic stale-while-revalidate data loading.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Dashboard Query Batching:</strong> Consolidate the 17+ individual queries in <span class="code-ref">app/page.tsx</span> into a single batch query or fast summary edge route.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Bound Activity Timeline Query:</strong> Fix <span class="code-ref">lib/services/activity.ts</span> by adding date constraints (<span class="code-ref">.gte('completed_at', dayStart).lte('completed_at', dayEnd)</span>) to eliminate historical task bloat.
+          </div>
+        </li>
+      </ul>
+
+      <div class="verification-box">
+        <div class="verification-title">Verification & Testing</div>
+        <div class="verification-steps">
+          Benchmark page transition times in DevTools Network tab: verify sub-100ms response on cached routes. Check Network waterfall on Dashboard to confirm single batched data request.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 6 -->
+    <section id="phase6" class="phase-card">
+      <div class="phase-top">
+        <div>
+          <span class="phase-num">Phase 6</span>
+          <h2 class="phase-title">Responsive UI: Desktop Multi-Column & OLED Dark Mode</h2>
+        </div>
+        <div class="phase-meta-tags">
+          <span class="meta-tag tag-effort">⏱️ 3 - 4 Hours</span>
+          <span class="meta-tag tag-risk-low">🟢 Risk: Low</span>
+        </div>
+      </div>
+
+      <div class="pov-box">
+        <div class="pov-badge">✨ User Point of View (What Changes For You)</div>
+        <div class="pov-text">
+          On your laptop or widescreen monitor, the app expands into an expansive desktop workspace with a collapsible left sidebar and side-by-side data cards. At night, an OLED Dark Mode reduces eye strain and saves phone battery life.
+        </div>
+      </div>
+
+      <div class="task-group-title">Implementation Tasks</div>
+      <ul class="checklist">
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Persistent Desktop Sidebar:</strong> Update <span class="code-ref">components/shell.tsx</span> to dock the sidebar on screens &ge;1024px and expand page layouts beyond <span class="code-ref">max-w-5xl</span>.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>OLED Dark Mode Tokens:</strong> Add complete dark mode CSS variables to <span class="code-ref">app/globals.css</span> with auto-switching based on OS theme preference.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Mobile Tab Streamlining:</strong> Consolidate 10-14 horizontal tabs in Finance into 3 primary groups with smooth sub-navigation.
+          </div>
+        </li>
+      </ul>
+
+      <div class="verification-box">
+        <div class="verification-title">Verification & Testing</div>
+        <div class="verification-steps">
+          Test on desktop screen width (1440px): verify sidebar docks cleanly and tables expand. Toggle dark mode in Settings: verify all cards, inputs, and chart colors adapt with high contrast.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 7 -->
+    <section id="phase7" class="phase-card">
+      <div class="phase-top">
+        <div>
+          <span class="phase-num">Phase 7</span>
+          <h2 class="phase-title">Connected Life OS: Cross-Module Automations & Review Widget</h2>
+        </div>
+        <div class="phase-meta-tags">
+          <span class="meta-tag tag-effort">⏱️ 3 - 4 Hours</span>
+          <span class="meta-tag tag-risk-med">🟡 Risk: Moderate</span>
+        </div>
+      </div>
+
+      <div class="pov-box">
+        <div class="pov-badge">✨ User Point of View (What Changes For You)</div>
+        <div class="pov-text">
+          When you log petrol or car service, a pre-checked box lets you post it straight to Finance Expenses with 1 click. Practicing a skill automatically credits your Daily Habit streak. Your Second Brain flashcards appear on your Home Dashboard so you never forget to review them.
+        </div>
+      </div>
+
+      <div class="task-group-title">Implementation Tasks</div>
+      <ul class="checklist">
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Vehicle & Pet Auto-Post Toggle:</strong> In <span class="code-ref">app/vehicles/fuel/</span>, <span class="code-ref">app/vehicles/service/</span>, and <span class="code-ref">app/pets/</span>, add a pre-checked toggle: <em>"Also log as ₹X Expense in Finance"</em> with payment account selector.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Skill & Habit Sync:</strong> In <span class="code-ref">lib/services/skills.ts</span>, when a practice session is logged, automatically match and mark the corresponding daily habit streak as complete in <span class="code-ref">habit_data</span>.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Dashboard Spaced Repetition Card:</strong> Add a "Brain Cards Due for Review Today" widget to <span class="code-ref">app/page.tsx</span> linking directly to <span class="code-ref">/second-brain/review</span>.
+          </div>
+        </li>
+      </ul>
+
+      <div class="verification-box">
+        <div class="verification-title">Verification & Testing</div>
+        <div class="verification-steps">
+          Log 20L petrol with auto-post toggle checked: verify entry appears in both Vehicles Fuel Log and Finance Expenses. Log 30m guitar practice in Skills: verify "Guitar" habit marks completed on Dashboard.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 8 -->
+    <section id="phase8" class="phase-card">
+      <div class="phase-top">
+        <div>
+          <span class="phase-num">Phase 8</span>
+          <h2 class="phase-title">Offline Reliability, Universal NLP & One-Click Backup Export</h2>
+        </div>
+        <div class="phase-meta-tags">
+          <span class="meta-tag tag-effort">⏱️ 3 - 4 Hours</span>
+          <span class="meta-tag tag-risk-low">🟢 Risk: Low</span>
+        </div>
+      </div>
+
+      <div class="pov-box">
+        <div class="pov-badge">✨ User Point of View (What Changes For You)</div>
+        <div class="pov-text">
+          The app opens and works even on airplane mode or in a basement gym with no signal. The quick-add bar understands anything you type (habits, skills, pets, tasks). In Settings, one tap downloads a complete JSON/CSV backup of your entire Life OS to your personal hard drive.
+        </div>
+      </div>
+
+      <div class="task-group-title">Implementation Tasks</div>
+      <ul class="checklist">
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>PWA Service Worker Asset Caching:</strong> Update <span class="code-ref">public/sw.js</span> to cache the app shell and static JS/CSS bundles so the app opens offline.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>Expand NLP Quick-Add:</strong> Extend <span class="code-ref">components/fab/nlp/intents.ts</span> to support skills, pets, inventory, and relationship notes.
+          </div>
+        </li>
+        <li class="check-item">
+          <div class="check-box"></div>
+          <div>
+            <strong>One-Click Backup & Export:</strong> Build an <span class="code-ref">/api/export-backup</span> endpoint and download button in Settings providing full JSON/CSV data dumps.
+          </div>
+        </li>
+      </ul>
+
+      <div class="verification-box">
+        <div class="verification-title">Verification & Testing</div>
+        <div class="verification-steps">
+          Turn off Wi-Fi/cellular: open app and verify shell renders offline. Click "Export Backup" in Settings: verify a complete timestamped JSON file downloads containing all table records.
+        </div>
+      </div>
+    </section>
+
+    <!-- Approval Callout -->
+    <div class="approval-callout">
+      <h3 style="font-size: 22px; font-weight: 900; color: var(--foreground); margin-bottom: 8px;">Ready to Begin Phase 1?</h3>
+      <p style="font-size: 15px; color: #475569; max-width: 600px; margin: 0 auto;">
+        Phase 1 focuses on zero-risk quick wins: fixing route redirect flashes, moving toasts out of the center of the screen, and cleaning up duplicate habit hooks.
+      </p>
+    </div>
+
+  </main>
+
+</body>
+</html>
