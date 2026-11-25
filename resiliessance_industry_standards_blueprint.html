@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ocean">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resiliessance — Industry Standards Architecture & User POV Transformation Blueprint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --background: #f4f7fb;
+      --foreground: #1c2a38;
+      --card: #ffffff;
+      --card-border: #dbe4ee;
+      --primary: #2b5c8f;
+      --primary-light: #e8f0f8;
+      --primary-dark: #1e4267;
+      --accent: #0284c7;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --muted: #64748b;
+      --muted-light: #f1f5f9;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 16px -2px rgba(43,92,143,0.08), 0 2px 6px -1px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 32px -4px rgba(43,92,143,0.12), 0 4px 12px -2px rgba(0,0,0,0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--background);
+      color: var(--foreground);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px;
+    }
+
+    /* Header & Navigation */
+    .top-header {
+      background: linear-gradient(135deg, #1c2a38 0%, #2b5c8f 100%);
+      color: #ffffff;
+      padding: 48px 24px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top-header::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .header-subtext {
+      font-size: 17px;
+      color: rgba(255,255,255,0.85);
+      max-width: 780px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .metric-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+    }
+
+    .metric-val {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      font-family: var(--font-mono);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Layout */
+    .main-container {
+      max-width: 1200px;
+      margin: 36px auto 0;
+      padding: 0 24px;
+    }
+
+    .nav-tabs-wrapper {
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+      margin-bottom: 32px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 9999px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--card-border);
+      overflow-x: auto;
+    }
+
+    .nav-tab-btn {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-tab-btn:hover {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(43,92,143,0.25);
+    }
+
+    /* Section Styles */
+    .section-block {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-sm);
+      padding: 36px;
+      margin-bottom: 36px;
+      scroll-margin-top: 90px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--foreground);
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pillar-tag {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .section-lead {
+      font-size: 15px;
+      color: var(--muted);
+      margin-top: 6px;
+      max-width: 900px;
+    }
+
+    /* POV Cards Comparison (Before vs After) */
+    .pov-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 24px 0;
+    }
+
+    @media (max-width: 768px) {
+      .pov-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 28px; }
+      .section-block { padding: 20px; }
+    }
+
+    .pov-card {
+      border-radius: var(--radius-md);
+      padding: 22px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pov-before {
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .pov-after {
+      background: var(--success-bg);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .pov-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pov-before .pov-label { color: var(--danger); }
+    .pov-after .pov-label { color: var(--success); }
+
+    .pov-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--foreground);
+    }
+
+    .pov-desc {
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.55;
+    }
+
+    .pov-list {
+      margin-top: 12px;
+      padding-left: 20px;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .pov-list li { margin-bottom: 6px; }
+
+    /* Architecture Breakdown & Code Callouts */
+    .tech-specs {
+      background: var(--muted-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 24px;
+      border: 1px solid var(--card-border);
+    }
+
+    .tech-specs h4 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--primary);
+      margin-bottom: 12px;
+      font-weight: 800;
+    }
+
+    .code-chip {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--primary);
+    }
+
+    /* Comparison Table */
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    .styled-table th {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      text-align: left;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--card-border);
+    }
+
+    .styled-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--card-border);
+      color: #334155;
+      vertical-align: top;
+    }
+
+    .styled-table tr:hover td {
+      background: #fafcff;
+    }
+
+    /* Checklist & Execution Plan */
+    .phase-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .phase-card {
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      background: #ffffff;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .phase-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .phase-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .phase-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: var(--primary);
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .phase-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--foreground);
+    }
+
+    .phase-time {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .task-checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid var(--primary);
+      margin-top: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .task-meta {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 8px;
+      background: var(--muted-light);
+      color: var(--muted);
+    }
+
+    /* Print styling */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .nav-tabs-wrapper { display: none; }
+      .section-block { border: 1px solid #ccc; box-shadow: none; page-break-inside: avoid; }
+      .top-header { background: #2b5c8f !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="header-container">
+      <div class="badge-pill">Enterprise Architectural Transformation • Resiliessance v2.0</div>
+      <h1>Industry Standards Architecture & User POV Transformation Blueprint</h1>
+      <p class="header-subtext">
+        A comprehensive, line-by-line roadmap elevating Resiliessance from a collection of custom-built feature silos into a cohesive, sub-second, enterprise-grade personal Life Operating System.
+      </p>
+
+      <div class="metrics-bar">
+        <div class="metric-card">
+          <div class="metric-val">104</div>
+          <div class="metric-label">Active App Pages</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">16</div>
+          <div class="metric-label">Domain Modules</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">~26,000</div>
+          <div class="metric-label">Redundant Duplicate Lines</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">&lt; 150ms</div>
+          <div class="metric-label">Target Page Load Time</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <div class="main-container">
+    <div class="nav-tabs-wrapper">
+      <nav class="nav-tabs">
+        <a href="#security" class="nav-tab-btn active">1. Security & Vault</a>
+        <a href="#dedup" class="nav-tab-btn">2. Deduplication & Cleanup</a>
+        <a href="#ui-ux" class="nav-tab-btn">3. UI/UX & Responsive</a>
+        <a href="#performance" class="nav-tab-btn">4. Performance & Caching</a>
+        <a href="#synergy" class="nav-tab-btn">5. Connected Life OS</a>
+        <a href="#reliability" class="nav-tab-btn">6. Offline & Data Sovereignty</a>
+        <a href="#roadmap" class="nav-tab-btn">7. Execution Roadmap</a>
+      </nav>
+    </div>
+
+
+    <!-- Confirmed Architecture Decisions Callout -->
+    <div style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 2px solid #2b5c8f; border-radius: var(--radius-lg); padding: 28px; margin-bottom: 36px; box-shadow: var(--shadow-md);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="background: #10b981; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase;">Confirmed Decisions</span>
+          <h3 style="font-size: 20px; font-weight: 900; color: var(--foreground); margin: 0;">User-Aligned Architectural Directives</h3>
+        </div>
+        <span style="font-size: 12px; font-weight: 700; color: var(--muted); font-family: var(--font-mono);">Status: Signed-Off</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+        <div style="background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 16px;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 6px;">1. Financial Vault</div>
+          <div style="font-size: 14px; font-weight: 800; color: var(--foreground); margin-bottom: 4px;">Zero-Knowledge Vault with Master PIN</div>
+          <div style="font-size: 13px; color: #475569;">Keep credentials inside the app, but protected with client-side Web Crypto (AES-GCM-256) and optional WebAuthn / TouchID unlock.</div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 16px;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 6px;">2. Task Engine</div>
+          <div style="font-size: 14px; font-weight: 800; color: var(--foreground); margin-bottom: 4px;">Single Unified Task Engine</div>
+          <div style="font-size: 13px; color: #475569;">Merge Personal Tasks (<span class="code-chip">tasks</span>) and SquareShift Tasks (<span class="code-chip">action_tasks</span>) into one consolidated data model with project tags and one inbox.</div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 16px;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 6px;">3. Cross-Module Flow</div>
+          <div style="font-size: 14px; font-weight: 800; color: var(--foreground); margin-bottom: 4px;">Verified Expense Posting Toggle</div>
+          <div style="font-size: 13px; color: #475569;">When logging vehicle fuel, service, or vet visits, display a pre-filled confirmation toggle with account & category selectors before saving.</div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 16px;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 6px;">4. Layout Paradigm</div>
+          <div style="font-size: 14px; font-weight: 800; color: var(--foreground); margin-bottom: 4px;">Desktop Responsive Multi-Column</div>
+          <div style="font-size: 13px; color: #475569;">Implement a persistent collapsible left sidebar on screens &ge;1024px with multi-column data views, while keeping touch-optimized bottom navigation on mobile.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PILLAR 1: SECURITY & VAULT -->
+    <section id="security" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="pillar-tag">Pillar 1 • Critical Foundation</span>
+          <h2 class="section-title">Enterprise Security & Zero-Knowledge Vault</h2>
+          <p class="section-lead">Protecting high-sensitivity financial and identity credentials through zero-knowledge encryption and granular database security policies.</p>
+        </div>
+      </div>
+
+      <!-- User POV -->
+      <div class="pov-grid">
+        <div class="pov-card pov-before">
+          <div class="pov-label">⚠️ Current User POV (The Vulnerability)</div>
+          <div class="pov-title">Unencrypted Sensitive Details in Plain View</div>
+          <div class="pov-desc">
+            When you type your bank PIN, card CVV, or NetBanking password in the Liquidity module, it is sent over the wire and saved in plain text directly in the database. Anyone inspecting browser dev tools or querying Supabase with your public key can read your bank credentials.
+          </div>
+          <ul class="pov-list">
+            <li>High risk of credential compromise if Supabase keys leak.</li>
+            <li>No biometric or master PIN gate to view bank card details.</li>
+            <li>Public endpoint can generate server cryptographic keys freely.</li>
+          </ul>
+        </div>
+
+        <div class="pov-card pov-after">
+          <div class="pov-label">🛡️ Industry Standard User POV (The Experience)</div>
+          <div class="pov-title">1Password-Grade Zero-Knowledge Vault</div>
+          <div class="pov-desc">
+            You set a 6-digit Master PIN or use FaceID/TouchID (WebAuthn). Bank passwords and CVVs are encrypted in your browser using AES-GCM 256-bit before leaving your phone. On the Liquidity screen, card numbers and CVVs appear masked with asterisks (•••• 1234) until you tap "Reveal" with your PIN.
+          </div>
+          <ul class="pov-list">
+            <li>Zero-Knowledge: Even Supabase administrators cannot see your PINs.</li>
+            <li>One-tap copy to clipboard with auto-clear after 30 seconds.</li>
+            <li>Row-Level Security (RLS) restricts access strictly to authorized tokens.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tech-specs">
+        <h4>Technical Architecture & Implementation Details</h4>
+        <p>1. In <span class="code-chip">lib/types/index.ts</span> and <span class="code-chip">app/finance/accounts/page.tsx</span>, purge raw plain-text credentials.</p>
+        <p>2. Implement client-side Web Crypto API (<span class="code-chip">crypto.subtle.encrypt</span> / <span class="code-chip">AES-GCM-256</span>) derived with PBKDF2 from a user master passphrase.</p>
+        <p>3. Remove public key exposure route <span class="code-chip">app/api/generate-vapid/route.ts</span> or gate it behind server-only CLI scripts.</p>
+      </div>
+    </section>
+
+    <!-- PILLAR 2: CODE DEDUPLICATION & ARCHITECTURE -->
+    <section id="dedup" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="pillar-tag">Pillar 2 • Code Health</span>
+          <h2 class="section-title">Reports Deduplication & Unified Task Engine</h2>
+          <p class="section-lead">Eliminating ~26,000 lines of copy-pasted charting code and unifying two divergent task tracking architectures.</p>
+        </div>
+      </div>
+
+      <!-- User POV -->
+      <div class="pov-grid">
+        <div class="pov-card pov-before">
+          <div class="pov-label">⚠️ Current User POV (Inconsistency & Slowdown)</div>
+          <div class="pov-title">Bloated Pages & Fragmented To-Dos</div>
+          <div class="pov-desc">
+            When you go to Reports, switching between "Finance Reports" and "Habit Reports" downloads massive identical bundles containing charts for every other module. Meanwhile, you have to look in two places for tasks: "Task Manager" has personal chores, while "SquareShift" has project tasks, each with different buttons and completion checkboxes.
+          </div>
+          <ul class="pov-list">
+            <li>Heavy lag when navigating between report tabs on mobile devices.</li>
+            <li>Personal tasks and work tasks cannot be seen together in one master timeline.</li>
+            <li>Bug fixes in one chart don't reflect on other report pages.</li>
+          </ul>
+        </div>
+
+        <div class="pov-card pov-after">
+          <div class="pov-label">🚀 Industry Standard User POV (Snappy & Unified)</div>
+          <div class="pov-title">Instant Reports Hub & Universal Task Inbox</div>
+          <div class="pov-desc">
+            Reports load instantly. You have one sleek reporting dashboard where filters (Finance, Habits, Vehicles, Workout) dynamically render crisp charts without reloading the page. In your tasks, you have a unified "Today's Agenda" where work projects and personal tasks live harmoniously with simple tags (#work, #personal).
+          </div>
+          <ul class="pov-list">
+            <li>Sub-100ms instant transitions between report categories.</li>
+            <li>One unified task modal with consistent swipe-to-complete gestures.</li>
+            <li>Codebase shrinks by 26,000 lines, speeding up browser execution.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tech-specs">
+        <h4>Technical Architecture & Implementation Details</h4>
+        <p>1. Replace 8 separate 3,400-line files in <span class="code-chip">app/reports/*</span> with a single dynamic <span class="code-chip">UnifiedReportEngine.tsx</span> component using modular sub-cards.</p>
+        <p>2. Merge <span class="code-chip">tasks</span> and <span class="code-chip">action_tasks</span> into a standardized data model with a polymorphic <span class="code-chip">project_id</span> and uniform status schema.</p>
+        <p>3. Delete redundant <span class="code-chip">hooks/useHabits.ts</span> and standardize entirely on <span class="code-chip">hooks/use-habits.ts</span>.</p>
+      </div>
+    </section>
+
+    <!-- PILLAR 3: UI/UX & RESPONSIVE DESIGN -->
+    <section id="ui-ux" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="pillar-tag">Pillar 3 • Design System</span>
+          <h2 class="section-title">Unified Multi-Device UI, Dark Mode & Frictionless Routing</h2>
+          <p class="section-lead">Transforming the interface into a desktop-native and mobile-optimized experience with dark mode and zero redirect hops.</p>
+        </div>
+      </div>
+
+      <!-- User POV -->
+      <div class="pov-grid">
+        <div class="pov-card pov-before">
+          <div class="pov-label">⚠️ Current User POV (Visual & Navigation Friction)</div>
+          <div class="pov-title">Screen Glares, Narrow Columns & Redirect Jumps</div>
+          <div class="pov-desc">
+            On your laptop or desktop monitor, the app is squished into a narrow phone-like column in the center of the screen with huge blank margins. At night, the bright white "Ocean Blue" theme strains your eyes because there is no dark mode. Clicking "Finance" flashes through two redirects before landing on expenses, and pop-up toasts block your screen right in the center.
+          </div>
+          <ul class="pov-list">
+            <li>Desktop widescreen space is wasted; tables and charts are cramped.</li>
+            <li>Tapping tabs on mobile requires continuous horizontal scrolling across 14 tabs.</li>
+            <li>Success toasts appear right in the middle of the screen (50% 50%), blocking clicks.</li>
+          </ul>
+        </div>
+
+        <div class="pov-card pov-after">
+          <div class="pov-label">✨ Industry Standard User POV (The Linear/Notion Feel)</div>
+          <div class="pov-title">Adaptive Dual-Pane Layout & OLED Dark Mode</div>
+          <div class="pov-desc">
+            On desktop, you get a clean collapsible left sidebar with expansive multi-column dashboards and data tables. On mobile, you get a thumb-friendly bottom bar with streamlined 3-tab groups. At sunset, the app automatically transitions to a deep slate OLED Dark Mode. Clicking any module opens it immediately with zero redirect hops.
+          </div>
+          <ul class="pov-list">
+            <li>True Dark Mode that reduces eye strain and saves OLED battery life.</li>
+            <li>Toasts slide subtly into the top-right or bottom-center without blocking work.</li>
+            <li>Instant 0-hop navigation across all 16 modules.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tech-specs">
+        <h4>Technical Architecture & Implementation Details</h4>
+        <p>1. Update <span class="code-chip">components/shell.tsx</span>: on screens &ge;1024px, expand beyond <span class="code-chip">max-w-5xl</span> and dock the sidebar into a persistent collapsible rail.</p>
+        <p>2. Define complete dark mode tokens in <span class="code-chip">app/globals.css</span> using <span class="code-chip">.dark</span> selector and wire with <span class="code-chip">next-themes</span>.</p>
+        <p>3. Reposition Sonner toaster from center to <span class="code-chip">bottom-center</span> on mobile and <span class="code-chip">bottom-right</span> on desktop without aggressive <span class="code-chip">!important</span> overrides.</p>
+        <p>4. Replace cascading redirects in <span class="code-chip">app/finance/page.tsx</span> and <span class="code-chip">app/tasks/page.tsx</span> with direct renders.</p>
+      </div>
+    </section>
+
+    <!-- PILLAR 4: PERFORMANCE & CACHING -->
+    <section id="performance" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="pillar-tag">Pillar 4 • Speed & Scalability</span>
+          <h2 class="section-title">Instant Caching, Query Batches & Zero Lag</h2>
+          <p class="section-lead">Moving away from client-side network waterfalls to sub-100ms cached views with TanStack Query / SWR.</p>
+        </div>
+      </div>
+
+      <!-- User POV -->
+      <div class="pov-grid">
+        <div class="pov-card pov-before">
+          <div class="pov-label">⚠️ Current User POV (The Loading Spinner Trap)</div>
+          <div class="pov-title">Re-fetching Everything Every Single Time</div>
+          <div class="pov-desc">
+            Every time you switch between Finance and Habits, the app re-queries the database from scratch and shows loading spinners. When you open the home dashboard, 17+ simultaneous database queries fire at once; if your connection is patchy, widgets pop in erratically or stall. In the Activity Timeline, loading a single day fetches every task you have completed since last year!
+          </div>
+          <ul class="pov-list">
+            <li>Noticeable loading delays whenever changing pages.</li>
+            <li>High data usage on cellular connections due to repetitive query firing.</li>
+            <li>Activity Timeline slows down more and more as your task history grows.</li>
+          </ul>
+        </div>
+
+        <div class="pov-card pov-after">
+          <div class="pov-label">⚡ Industry Standard User POV (Sub-100ms Instant Feel)</div>
+          <div class="pov-title">Instantaneous Transitions & Seamless Prefetching</div>
+          <div class="pov-desc">
+            Pages render instantaneously. When you switch back to Finance, your data is already on screen with zero lag. In the background, fresh updates are fetched silently ("stale-while-revalidate"). The dashboard loads via a single batched query, and the Activity Timeline queries only tasks for the specific day you are looking at.
+          </div>
+          <ul class="pov-list">
+            <li>Zero-latency page navigation with optimistic instant UI updates.</li>
+            <li>Smooth skeleton screens instead of jarring layout shifts.</li>
+            <li>Activity Timeline stays lightning fast forever, regardless of years of data.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tech-specs">
+        <h4>Technical Architecture & Implementation Details</h4>
+        <p>1. Install and integrate <span class="code-chip">@tanstack/react-query</span> or <span class="code-chip">swr</span> with a 5-minute <span class="code-chip">staleTime</span>.</p>
+        <p>2. Consolidate Dashboard 17-query waterfall in <span class="code-chip">app/page.tsx</span> into a single Supabase RPC function or Next.js Edge route <span class="code-chip">/api/dashboard-summary</span>.</p>
+        <p>3. In <span class="code-chip">lib/services/activity.ts</span>, add strict date bounds to task queries: <span class="code-chip">.gte("completed_at", dayStart).lte("completed_at", dayEnd)</span>.</p>
+        <p>4. Add PostgreSQL trigram indexes (<span class="code-chip">pg_trgm</span>) and expand <span class="code-chip">/api/global-search</span> across all 16 modules.</p>
+      </div>
+    </section>
+
+    <!-- PILLAR 5: CONNECTED LIFE OS SYNERGIES -->
+    <section id="synergy" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="pillar-tag">Pillar 5 • Force Multiplier</span>
+          <h2 class="section-title">Automated Cross-Module Synergies (Connect the Silos)</h2>
+          <p class="section-lead">Transforming independent modules into an interconnected, intelligent Life Operating System that eliminates duplicate entries.</p>
+        </div>
+      </div>
+
+      <!-- User POV -->
+      <div class="pov-grid">
+        <div class="pov-card pov-before">
+          <div class="pov-label">⚠️ Current User POV (Manual Double-Entry)</div>
+          <div class="pov-title">Isolated Apps Requiring Double Work</div>
+          <div class="pov-desc">
+            When you fill petrol in your car, you log it in Vehicles. Then you have to open Finance and log the exact same expense again. When you spend 45 minutes practicing guitar in Skills, you still have to go to Habits to check off your "Guitar" habit. Your Second Brain has brilliant flashcards with spaced repetition, but you never remember to review them because they never appear on your home dashboard.
+          </div>
+          <ul class="pov-list">
+            <li>Frustrating double-logging between Vehicles, Pets, and Finance.</li>
+            <li>Habits and Skills tracking compete with each other rather than working together.</li>
+            <li>Second Brain notes sit forgotten in an isolated drawer.</li>
+          </ul>
+        </div>
+
+        <div class="pov-card pov-after">
+          <div class="pov-label">🧠 Industry Standard User POV (Magical Automation)</div>
+          <div class="pov-title">One Action Updates the Entire System</div>
+          <div class="pov-desc">
+            Log fuel in Vehicles, and a toast confirms: <em>"Logged 30L petrol & auto-posted ₹3,100 to Transport Expenses."</em> Log a 30-minute practice session in Skills, and your "Practice Guitar" habit streak automatically increments. On your home dashboard, an Action Center card appears: <em>"🧠 4 Knowledge Cards Due for Review Today"</em>, and upcoming family birthdays automatically queue reminder tasks.
+          </div>
+          <ul class="pov-list">
+            <li>Zero double-entry: Fleet and Pet costs automatically flow to Cashflow.</li>
+            <li>Habit streaks automatically stay alive when practicing skills or completing workouts.</li>
+            <li>True Life OS: Everything connects to give you a coherent executive picture of your day.</li>
+          </ul>
+        </div>
+      </div>
+
+      <table class="styled-table">
+        <thead>
+          <tr>
+            <th>Module Trigger</th>
+            <th>Automatic Action Triggered</th>
+            <th>Life OS Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Vehicle Fuel / Service Log</strong></td>
+            <td>Auto-creates an Expense in Finance under "Transport / Fuel" or "Vehicle Maintenance".</td>
+            <td>Accurate net worth and monthly budget tracking without double entry.</td>
+          </tr>
+          <tr>
+            <td><strong>Pet Medical / Food Log</strong></td>
+            <td>Auto-creates an Expense in Finance under "Pets / Vet & Care".</td>
+            <td>Keeps pet healthcare logs and financial outflow completely in sync.</td>
+          </tr>
+          <tr>
+            <td><strong>Skills Practice Session</strong></td>
+            <td>Checks off corresponding Daily Habit in Habits module and adds practice time.</td>
+            <td>Practice momentum builds streak progress effortlessly.</td>
+          </tr>
+          <tr>
+            <td><strong>Workout Volume Logger</strong></td>
+            <td>Calculates estimated burn and adjusts Nutrition daily calorie/protein target.</td>
+            <td>True energy balance tracking based on actual physical exertion.</td>
+          </tr>
+          <tr>
+            <td><strong>People Directory Birthdays</strong></td>
+            <td>Surfaces in Action Center 7 days ahead & offers 1-click gift budget allocation.</td>
+            <td>Never forget a family milestone or scramble for last-minute gifts.</td>
+          </tr>
+          <tr>
+            <td><strong>Second Brain Quick Note</strong></td>
+            <td>Includes a 1-click "Convert to Task" or "Link to SquareShift Project" button.</td>
+            <td>Ideas naturally graduate from fleeting thoughts to executed projects.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- PILLAR 6: OFFLINE RELIABILITY & INTELLIGENCE -->
+    <section id="reliability" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="pillar-tag">Pillar 6 • Reliability & Autonomy</span>
+          <h2 class="section-title">Offline-First PWA, Universal NLP & Data Sovereignty</h2>
+          <p class="section-lead">Full offline support, voice/text quick-add across all 16 domains, automated push notifications, and 1-click full database backups.</p>
+        </div>
+      </div>
+
+      <!-- User POV -->
+      <div class="pov-grid">
+        <div class="pov-card pov-before">
+          <div class="pov-label">⚠️ Current User POV (Fragility & Manual Checks)</div>
+          <div class="pov-title">Offline Blanks, Limited NLP & No Backup Safety Net</div>
+          <div class="pov-desc">
+            If you open the app in a basement gym or parking garage with no cellular signal, the PWA fails with a "No Internet" screen because the service worker doesn't cache assets. Web Push notifications can only be triggered manually from a test button in Settings. You have no way to download or export your data, leaving your life logs vulnerable if a table gets damaged.
+          </div>
+          <ul class="pov-list">
+            <li>App fails to open when network connectivity drops.</li>
+            <li>NLP command bar only supports basic expenses and fuel; ignores other modules.</li>
+            <li>No data backup button to export your records to CSV or JSON.</li>
+          </ul>
+        </div>
+
+        <div class="pov-card pov-after">
+          <div class="pov-label">💎 Industry Standard User POV (Peace of Mind & Fluidity)</div>
+          <div class="pov-title">Rock-Solid Offline Sync & Automated Morning Briefing</div>
+          <div class="pov-desc">
+            The app opens instantly anywhere—even on an airplane. You can log workout sets or habits completely offline; a discreet badge shows <em>"3 changes saved locally"</em> and auto-syncs the moment you regain signal. Every morning at 8:00 AM, a gentle push notification arrives with your daily briefing. In Settings, one tap downloads a complete, timestamped JSON/CSV backup of your entire Life OS.
+          </div>
+          <ul class="pov-list">
+            <li>True offline reliability: Log anywhere, anytime without anxiety.</li>
+            <li>Universal NLP Quick-Add understands: <em>"Practiced guitar 30m"</em>, <em>"Bella vet vaccine 1200"</em>, or <em>"Buy air filter for Honda"</em>.</li>
+            <li>Full data sovereignty: 1-click export keeps your data permanently safe on your personal hard drive.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tech-specs">
+        <h4>Technical Architecture & Implementation Details</h4>
+        <p>1. Update <span class="code-chip">public/sw.js</span> with a cache-first strategy for static assets and an offline mutation sync queue via IndexedDB.</p>
+        <p>2. Expand NLP engine in <span class="code-chip">components/fab/nlp/intents.ts</span> to support skills, pet care, inventory items, and relationship notes.</p>
+        <p>3. Build an automated cron trigger (via Cloudflare Cron Triggers or Supabase pg_cron) sending daily push notifications for overdue tasks, birthdays, and habit reminders.</p>
+        <p>4. Build an <span class="code-chip">/api/export-backup</span> endpoint and UI button in Settings providing full zip/JSON data dumps.</p>
+      </div>
+    </section>
+
+    <!-- PILLAR 7: MASTER EXECUTION ROADMAP -->
+    <section id="roadmap" class="section-block">
+      <div class="section-header">
+        <div>
+          <span class="pillar-tag">Pillar 7 • Implementation Guide</span>
+          <h2 class="section-title">Master Phased Execution Roadmap</h2>
+          <p class="section-lead">A step-by-step engineering plan to implement these industry-standard enhancements without breaking current features.</p>
+        </div>
+      </div>
+
+      <div class="phase-timeline">
+        <!-- PHASE 1 -->
+        <div class="phase-card">
+          <div class="phase-header">
+            <div>
+              <span class="phase-badge">Phase 1</span>
+              <h3 class="phase-title">Security Vault & Critical Codebase Deduplication</h3>
+            </div>
+            <div class="phase-time">Week 1 • Est. 12-16 hrs</div>
+          </div>
+          <p style="font-size:14px; color:#475569; margin-bottom:14px;">Establish zero-knowledge encryption for credentials, purge duplicate code, and eliminate navigation redirect flashes.</p>
+          <ul class="task-list">
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Zero-Knowledge Vault:</strong> Encrypt banking PINs/CVVs/passwords using Web Crypto API (AES-GCM-256) and remove <span class="code-chip">generate-vapid</span> public route.
+                <span class="task-meta">Security</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Consolidate Reports Engine:</strong> Merge 8 separate 3,400-line report pages into a single modular <span class="code-chip">UnifiedReportEngine.tsx</span> (eliminating ~26,000 redundant lines).
+                <span class="task-meta">Refactoring</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Fix Route Chaining:</strong> Direct-route `/finance`, `/tasks`, `/squareshift`, and `/quick-add` to stop multi-redirect flashes.
+                <span class="task-meta">Navigation</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Deduplicate Hooks:</strong> Consolidate `useHabits.ts` into `use-habits.ts` with consistent offline handling.
+                <span class="task-meta">Code Health</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- PHASE 2 -->
+        <div class="phase-card">
+          <div class="phase-header">
+            <div>
+              <span class="phase-badge">Phase 2</span>
+              <h3 class="phase-title">Performance Optimization & Sub-100ms Caching</h3>
+            </div>
+            <div class="phase-time">Week 2 • Est. 14-18 hrs</div>
+          </div>
+          <p style="font-size:14px; color:#475569; margin-bottom:14px;">Eliminate client query waterfalls, add SWR/React Query caching, and protect the Activity Timeline from degradation.</p>
+          <ul class="task-list">
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Introduce Query Caching:</strong> Integrate TanStack Query / SWR across all 16 service modules for instant cached page transitions.
+                <span class="task-meta">Performance</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Dashboard Query Batching:</strong> Replace the 17+ simultaneous queries in <span class="code-chip">app/page.tsx</span> with a single batch RPC or edge summary endpoint.
+                <span class="task-meta">Optimization</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Bound Activity Timeline Query:</strong> Add strict date filters to task queries in <span class="code-chip">lib/services/activity.ts</span> to prevent historical task overload.
+                <span class="task-meta">Database</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Universal Global Search:</strong> Expand <span class="code-chip">/api/global-search</span> to cover Vehicles, Pets, People, Inventory, and Skills with trigram indexing.
+                <span class="task-meta">Search</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- PHASE 3 -->
+        <div class="phase-card">
+          <div class="phase-header">
+            <div>
+              <span class="phase-badge">Phase 3</span>
+              <h3 class="phase-title">UI/UX Unification, Responsive Design & Dark Mode</h3>
+            </div>
+            <div class="phase-time">Week 3 • Est. 14-18 hrs</div>
+          </div>
+          <p style="font-size:14px; color:#475569; margin-bottom:14px;">Deliver a true desktop experience, mobile tab consolidation, OLED dark mode, and standardized empty/loading states.</p>
+          <ul class="task-list">
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Desktop Responsive Layout:</strong> Unlock the desktop screen beyond <span class="code-chip">max-w-5xl</span> with a persistent collapsible sidebar and multi-column feeds.
+                <span class="task-meta">UI/UX</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Full Dark Mode Palette:</strong> Implement complete dark theme tokens in <span class="code-chip">app/globals.css</span> with auto-switching based on system preference.
+                <span class="task-meta">Theming</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Consolidate Mobile Tabs:</strong> Collapse 10-14 horizontal tabs in Finance and Reports into 3-4 structured top categories.
+                <span class="task-meta">Mobile</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Fix Toast Overlay:</strong> Move Sonner toasts to bottom-center / bottom-right and remove intrusive <span class="code-chip">!important</span> overrides.
+                <span class="task-meta">Polish</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- PHASE 4 -->
+        <div class="phase-card">
+          <div class="phase-header">
+            <div>
+              <span class="phase-badge">Phase 4</span>
+              <h3 class="phase-title">Connected Life OS Automation & Data Sovereignty</h3>
+            </div>
+            <div class="phase-time">Week 4 • Est. 16-20 hrs</div>
+          </div>
+          <p style="font-size:14px; color:#475569; margin-bottom:14px;">Wire cross-module automations, offline PWA caching, universal NLP, and 1-click full database export.</p>
+          <ul class="task-list">
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Cross-Module Auto-Posting:</strong> Vehicle fuel/service and pet vet logs auto-create corresponding expense entries in Finance.
+                <span class="task-meta">Automation</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Habits & Skills Sync:</strong> Logging skill practice automatically fulfills corresponding daily habit streak.
+                <span class="task-meta">Automation</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>Offline PWA Asset Caching:</strong> Equip <span class="code-chip">public/sw.js</span> with a fetch handler and offline sync queue for resilient zero-signal use.
+                <span class="task-meta">PWA</span>
+              </div>
+            </li>
+            <li class="task-item">
+              <div class="task-checkbox"></div>
+              <div>
+                <strong>One-Click Backup & Export:</strong> Add an "Export Entire Life OS (JSON/CSV)" feature in Settings for total data sovereignty.
+                <span class="task-meta">Reliability</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</body>
+</html>
