@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt and model configuration — Resiliessance Handover Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto+Condensed:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F1EA;
+  --text: #1C2A38;
+  --muted: #595959;
+  --heading: #0D5630;
+  --band: #1E3A8A;
+  --band-text: #FFFFFF;
+  --accent: #B8860B;
+  --gold: #D4AF37;
+  --rule: #C5B9AB;
+  --code-bg: #1E293B;
+  --code-text: #F8FAFC;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #1E3A8A; text-decoration: underline; text-decoration-color: var(--gold); }
+a:hover { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* Header band */
+.band { background: var(--band); color: var(--band-text); border-bottom: 6px solid var(--gold); }
+.band .wrap { padding-top: 36px; padding-bottom: 28px; }
+.nav-back { display: inline-flex; align-items: center; gap: 8px; color: #E2E8F0; text-decoration: none; font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+.nav-back:hover { color: #FFF; text-decoration: underline; }
+.band p.org { margin: 0 0 6px; font-weight: 500; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: #93C5FD; }
+.band h1 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.band p.meta { margin: 0; font-size: 16px; color: #CBD5E1; font-weight: 300; }
+
+main.content { padding: 40px 0 60px; }
+
+h1, h2, h3, h4 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--heading);
+  line-height: 1.2;
+}
+
+h2 { font-size: 28px; margin: 36px 0 14px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+h3 { font-size: 22px; margin: 24px 0 10px; color: #1E3A8A; }
+h4 { font-size: 18px; margin: 18px 0 8px; color: var(--accent); }
+
+p { margin: 0 0 16px; }
+
+ul, ol { margin: 0 0 20px; padding-left: 28px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 28px;
+  min-width: 480px;
+  background: #FFF;
+}
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--rule); border-radius: 4px; }
+th {
+  background: var(--surface);
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 14px;
+}
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  vertical-align: top;
+  font-size: 16px;
+}
+tr:nth-child(even) td { background: #FAFAF8; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 20px 0 26px;
+  border-left: 5px solid var(--gold);
+}
+code {
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 0.9em;
+  background: rgba(30, 58, 138, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #1E3A8A;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--gold);
+  font-style: normal;
+  color: var(--text);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 32px 0;
+}
+
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  border-top: 2px solid var(--rule);
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0 48px;
+  color: var(--muted);
+  font-size: 15px;
+  background: var(--surface);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .nav-back, .doc-nav { display: none; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  pre, table { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <a href="../handover_pack.html" class="nav-back">&larr; Back to Handover Pack Portal</a>
+    <p class="org">SquareShift Technologies &middot; Document 5 of 15</p>
+    <h1>Prompt and model configuration</h1>
+    <p class="meta">Resiliessance Personal Operating System &middot; Handover Documentation</p>
+  </div>
+</header>
+
+<main class="wrap content">
+<h1 id="prompt-model-configuration-rule-engines-ai-integration">Prompt & Model Configuration: Rule Engines & AI Integration</h1>
+<p><strong>Document Version:</strong> 2.0 (Complete Algorithmic Engines & AI Roadmap)</p>
+<p><strong>Project:</strong> Resiliessance (Personal Operating System & Life ERP)</p>
+<p><strong>Author / Delivered By:</strong> SquareShift Engineering Team</p>
+<p><strong>Status:</strong> Approved for Handover</p>
+<hr>
+<h2 id="1-overview-architecture">1. Overview & Architecture</h2>
+<p>Resiliessance employs a dual-tier intelligence architecture:</p>
+<ol>
+<li><strong>Deterministic Rule Engines (Production Delivered):</strong> Fast, mathematically rigorous TypeScript algorithms that power the Quick-Add block parser, habit scoring matrix, kinship tree resolution, vehicle wear calculations, and task recurrence schedules.</li>
+<li><strong>Generative AI & LLM Engine (Roadmap Specification):</strong> Grounded large language model interfaces for natural language querying ("Ask Resiliessance"), conversational life analytics, automated morning briefings, and receipt/invoice OCR data extraction.</li>
+</ol>
+<hr>
+<h2 id="2-deterministic-rule-engines-production-implemented">2. Deterministic Rule Engines (Production Implemented)</h2>
+<h3 id="2-1-natural-language-quick-add-parser-lib-blockparser-ts">2.1 Natural Language Quick-Add Parser (<code>lib/blockParser.ts</code>)</h3>
+<ul>
+<li><strong>Execution:</strong> Zero-latency client-side regex tokenizer.</li>
+<li><strong>Syntax Formats Supported:</strong></li>
+<li><code>expense [amount] [category] [vendor/notes]</code> $\implies$ Inserts into <code>history_expenses</code> and adjusts <code>liquidity</code>.</li>
+<li><code>petrol [amount] [station] odo [reading]</code> $\implies$ Tri-part transaction: creates expense, updates vehicle odometer, and inserts <code>vehicle_fuel_logs</code> entry.</li>
+<li><code>habit [habit_name] [value]</code> $\implies$ Upserts <code>habit_data</code> row and updates Life Score.</li>
+<li><code>task [description] due [date] priority [high|med|low]</code> $\implies$ Inserts into <code>tasks</code>.</li>
+<li><code>meal [name] cal [calories] pro [protein]</code> $\implies$ Creates instant food log in <code>diet_food_log</code>.</li>
+</ul>
+<h3 id="2-2-habit-adherence-scoring-engine-lib-habit-scoring-ts">2.2 Habit Adherence Scoring Engine (<code>lib/habit-scoring.ts</code>)</h3>
+<ul>
+<li><strong>Evaluation States:</strong></li>
+</ul>
+<ol>
+<li><code>Success</code> ($100\%$): Measurement reaches or exceeds threshold.</li>
+<li><code>Tolerance</code> ($70\%$): Measurement falls within configurable tolerance band (default $15\%$).</li>
+<li><code>Critical</code> ($30\%$): Measurement severely under target but recorded.</li>
+<li><code>Failure</code> ($0\%$): Missed entry or zero adherence.</li>
+<li><code>Joker</code>: Streak-preservation card claimed during sickness or travel (capped at <code>joker_days_limit</code>).</li>
+<li><code>Not Entered</code>: Off-schedule day for custom frequencies (e.g. non-workout days); excluded from streak penalties.</li>
+</ol>
+<h3 id="2-3-task-recurrence-scheduler-lib-task-recurrence-ts">2.3 Task Recurrence Scheduler (<code>lib/task-recurrence.ts</code>)</h3>
+<ul>
+<li><strong>Interval Calculations:</strong> Computes next due date upon completion:</li>
+<li>Daily: Current Date $+ 1$ Day.</li>
+<li>Weekly: Steps to next matching day in <code>recurrence_days</code> array.</li>
+<li>Monthly: Advances day-of-month anchor while handling 28/30/31 day month boundaries safely.</li>
+<li>Custom Interval: <code>anchor_date + (interval_count * interval_unit)</code>.</li>
+</ul>
+<h3 id="2-4-kinship-tamil-relationship-engine-lib-relationshipengine-ts">2.4 Kinship & Tamil Relationship Engine (<code>lib/relationshipEngine.ts</code>)</h3>
+<ul>
+<li><strong>Graph Traversal:</strong></li>
+<li>Builds graph from <code>family_members</code> table.</li>
+<li>Discovers Lowest Common Ancestor (LCA) using breadth-first search.</li>
+<li>Computes path vectors: generational difference $\Delta G$, gender sequence of intermediate connections, and relative chronological age.</li>
+<li>Matches signature against <code>tamil_relationship_master</code> to output culturally exact terms (<em>Periyappa, Chithi, Athai, Machan, Mama, Kolunthanar</em>).</li>
+</ul>
+<hr>
+<h2 id="3-generative-ai-assistant-integration-roadmap-group-05-insight-ai">3. Generative AI Assistant Integration Roadmap (Group 05 · Insight & AI)</h2>
+<h3 id="3-1-model-allocation-operational-specifications">3.1 Model Allocation & Operational Specifications</h3>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Proposed Model</th>
+<th>Temperature</th>
+<th>Context / Grounding Sources</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Natural Language Q&A ("Ask Resiliessance")</strong></td>
+<td>Claude 3.5 Sonnet / GPT-4o</td>
+<td>0.0</td>
+<td>Supabase SQL Schema DDL, Semantic Dictionary, read-only PostgREST view</td>
+</tr>
+<tr>
+<td><strong>Automated Morning Briefing</strong></td>
+<td>Claude 3.5 Haiku / Gemini 1.5 Flash</td>
+<td>0.3</td>
+<td>Today's Agenda, Due Subscriptions, Habit Streaks, Weather/Calendar APIs</td>
+</tr>
+<tr>
+<td><strong>Receipt & Invoice OCR</strong></td>
+<td>Claude 3.5 Sonnet Vision / GPT-4o</td>
+<td>0.0</td>
+<td>Uploaded image blob; extracts vendor, date, line items, and taxes</td>
+</tr>
+<tr>
+<td><strong>Second Brain Knowledge Synthesizer</strong></td>
+<td>Claude 3.5 Sonnet</td>
+<td>0.4</td>
+<td>User's linked <code>brain_cards</code> text bodies, source quotes, and tags</td>
+</tr>
+</tbody></table></div>
+<h3 id="3-2-system-prompt-template-ask-resiliessance-q-a-engine">3.2 System Prompt Template: "Ask Resiliessance" Q&A Engine</h3>
+<pre><code>You are the Resiliessance Personal Life Intelligence Assistant.
+Your sole responsibility is to translate user natural-language questions about their life, finances, habits, workouts, and tasks into accurate, deterministic, read-only SQL queries or structured analyses against their Supabase PostgreSQL database.
+
+Grounding Context:
+- Current Timestamp: {{CURRENT_TIMESTAMP}}
+- User Timezone: {{USER_TIMEZONE}}
+- Available Tables: liquidity, history_expenses, assets, liabilities, subscriptions, habit_data, scheduled_workout, diet_food_log, tasks, vehicle_components, inventory_items, people.
+
+Strict Guardrails:
+1. Only generate SELECT queries. NEVER propose, output, or execute INSERT, UPDATE, DELETE, DROP, TRUNCATE, or ALTER statements.
+2. If the user asks a question requiring assumptions (e.g. &quot;Am I spending too much on food?&quot;), calculate their 90-day baseline average first, cite specific numbers, and report standard deviations.
+3. Respect absolute user privacy. Never hallucinate financial balances or health metrics.
+4. If a calculation is ambiguous, provide the exact methodology used.</code></pre>
+<h3 id="3-3-security-guardrails-ast-query-validation">3.3 Security Guardrails & AST Query Validation</h3>
+<pre><code>[User Question]
+      │
+      ▼
+[LLM translates to SQL Query]
+      │
+      ▼
+[AST Parser Guardrail (lib/sqlValidator.ts)]
+      ├─ Does it contain DROP / DELETE / UPDATE / TRUNCATE? ──► REJECT (Throw 403 Forbidden)
+      ├─ Does it touch non-whitelisted internal tables? ───────► REJECT
+      └─ Is query execution time estimated &gt; 200ms? ──────────► CANCEL / REVISE
+      │
+      ▼
+[Execute Safe SELECT on Read-Only Supabase Connection]
+      │
+      ▼
+[Format Structured Visual Response &amp; Chart]</code></pre>
+<hr>
+<h2 id="4-operational-rules-for-model-prompt-maintenance">4. Operational Rules for Model & Prompt Maintenance</h2>
+<ol>
+<li><strong>Version Control:</strong> All prompts and rule engines must be maintained under version control in <code>lib/prompts/</code> and <code>lib/services/</code>.</li>
+<li><strong>Eval Harness Pre-Requisite:</strong> Any modification to prompt templates or scoring algorithms must pass the automated evaluation harness (<code>docs/09_eval_harness_document.md</code>) with 100% regression compatibility before deployment.</li>
+</ol>
+
+  <div class="doc-nav">
+    <a href="04_data_and_semantic_layer_document.html">&larr; Previous: Data and semantic layer document</a>
+    <a href="../handover_pack.html">Index</a>
+    <a href="06_features_document.html">Next: Features document &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    SquareShift Technologies &copy; 2026. Resiliessance Personal Operating System Handover Documentation. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>

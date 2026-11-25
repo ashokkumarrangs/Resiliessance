@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observability guide — Resiliessance Handover Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto+Condensed:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F1EA;
+  --text: #1C2A38;
+  --muted: #595959;
+  --heading: #0D5630;
+  --band: #1E3A8A;
+  --band-text: #FFFFFF;
+  --accent: #B8860B;
+  --gold: #D4AF37;
+  --rule: #C5B9AB;
+  --code-bg: #1E293B;
+  --code-text: #F8FAFC;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #1E3A8A; text-decoration: underline; text-decoration-color: var(--gold); }
+a:hover { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* Header band */
+.band { background: var(--band); color: var(--band-text); border-bottom: 6px solid var(--gold); }
+.band .wrap { padding-top: 36px; padding-bottom: 28px; }
+.nav-back { display: inline-flex; align-items: center; gap: 8px; color: #E2E8F0; text-decoration: none; font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+.nav-back:hover { color: #FFF; text-decoration: underline; }
+.band p.org { margin: 0 0 6px; font-weight: 500; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: #93C5FD; }
+.band h1 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.band p.meta { margin: 0; font-size: 16px; color: #CBD5E1; font-weight: 300; }
+
+main.content { padding: 40px 0 60px; }
+
+h1, h2, h3, h4 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--heading);
+  line-height: 1.2;
+}
+
+h2 { font-size: 28px; margin: 36px 0 14px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+h3 { font-size: 22px; margin: 24px 0 10px; color: #1E3A8A; }
+h4 { font-size: 18px; margin: 18px 0 8px; color: var(--accent); }
+
+p { margin: 0 0 16px; }
+
+ul, ol { margin: 0 0 20px; padding-left: 28px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 28px;
+  min-width: 480px;
+  background: #FFF;
+}
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--rule); border-radius: 4px; }
+th {
+  background: var(--surface);
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 14px;
+}
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  vertical-align: top;
+  font-size: 16px;
+}
+tr:nth-child(even) td { background: #FAFAF8; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 20px 0 26px;
+  border-left: 5px solid var(--gold);
+}
+code {
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 0.9em;
+  background: rgba(30, 58, 138, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #1E3A8A;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--gold);
+  font-style: normal;
+  color: var(--text);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 32px 0;
+}
+
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  border-top: 2px solid var(--rule);
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0 48px;
+  color: var(--muted);
+  font-size: 15px;
+  background: var(--surface);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .nav-back, .doc-nav { display: none; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  pre, table { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <a href="../handover_pack.html" class="nav-back">&larr; Back to Handover Pack Portal</a>
+    <p class="org">SquareShift Technologies &middot; Document 8 of 15</p>
+    <h1>Observability guide</h1>
+    <p class="meta">Resiliessance Personal Operating System &middot; Handover Documentation</p>
+  </div>
+</header>
+
+<main class="wrap content">
+<h1 id="observability-guide-monitoring-troubleshooting-resiliessance">Observability Guide: Monitoring & Troubleshooting Resiliessance</h1>
+<p><strong>Document Version:</strong> 2.0 (Telemetry, Query Optimization & Edge Monitoring)</p>
+<p><strong>Project:</strong> Resiliessance (Personal Operating System & Life ERP)</p>
+<p><strong>Author / Delivered By:</strong> SquareShift Engineering Team</p>
+<p><strong>Status:</strong> Approved for Handover</p>
+<hr>
+<h2 id="1-observability-architecture">1. Observability Architecture</h2>
+<p>Observability across Resiliessance spans three distributed layers:</p>
+<ol>
+<li><strong>Cloudflare Edge Analytics & Worker Tail Logs:</strong> Edge request volume, execution CPU time, response status codes, and unhandled runtime exceptions.</li>
+<li><strong>Supabase Database Metrics & PostgREST Logs:</strong> Connection pooling metrics, slow query logs, disk I/O, and PostgREST API latency.</li>
+<li><strong>Client-Side Telemetry & Diagnostic Feedback:</strong> In-app toast feedback (<code>sonner</code>), service worker push registration states, and React error boundary diagnostics.</li>
+</ol>
+<hr>
+<h2 id="2-cloudflare-edge-observability">2. Cloudflare Edge Observability</h2>
+<p>Edge observability is enabled natively in <code>wrangler.jsonc</code>:</p>
+<pre><code>&quot;observability&quot;: {
+  &quot;enabled&quot;: true
+}</code></pre>
+<h3 id="2-1-live-edge-log-tailing">2.1 Live Edge Log Tailing</h3>
+<p>To monitor live requests, console outputs, and errors across the Cloudflare global edge:</p>
+<pre><code># Stream all worker requests in real time
+npx wrangler tail --name resiliessance
+
+# Stream only error status codes (4xx and 5xx)
+npx wrangler tail --name resiliessance --status error</code></pre>
+<h3 id="2-2-key-performance-indicators-kpis-health-thresholds">2.2 Key Performance Indicators (KPIs) & Health Thresholds</h3>
+<ul>
+<li><strong>Cached Asset Latency:</strong> Target $< 50\text{ ms}$ globally.</li>
+<li><strong>SSR Edge Render Duration:</strong> Target $< 250\text{ ms}$.</li>
+<li><strong>Worker Error Rate (5xx):</strong> Must remain $< 0.05\%$.</li>
+<li><strong>Edge Subrequest Quota:</strong> Monitor subrequest counts per invocation to stay within Cloudflare limits.</li>
+</ul>
+<hr>
+<h2 id="3-supabase-database-query-performance">3. Supabase Database & Query Performance</h2>
+<p>Access the Supabase Dashboard (<code>https://supabase.com/dashboard/project/mfkzyryotmsmevnweuws</code>):</p>
+<h3 id="3-1-key-tables-to-monitor-for-index-optimization">3.1 Key Tables to Monitor for Index Optimization</h3>
+<p>As data accumulates over years of personal tracking, ensure indexes exist on heavy query targets:</p>
+<ul>
+<li><strong><code>habit_data</code>:</strong> Index on <code>(date, habit)</code> composite key.</li>
+<li><strong><code>history_expenses</code>:</strong> Index on <code>(created_at, account)</code> for rapid financial summaries.</li>
+<li><strong><code>activity_timeline</code>:</strong> Index on <code>created_at DESC</code> to ensure sub-50ms infinite scroll timeline loads.</li>
+<li><strong><code>brain_cards</code>:</strong> Full-text search index (<code>GIN(to_tsvector(&#x27;english&#x27;, title || &#x27; &#x27; || body))</code>) for instant search results.</li>
+</ul>
+<h3 id="3-2-isolating-slow-queries">3.2 Isolating Slow Queries</h3>
+<p>In Supabase SQL Editor:</p>
+<pre><code>SELECT query, calls, total_exec_time, mean_exec_time, rows
+FROM pg_stat_statements
+ORDER BY mean_exec_time DESC
+LIMIT 10;</code></pre>
+<hr>
+<h2 id="4-web-push-telemetry-token-pruning">4. Web Push Telemetry & Token Pruning</h2>
+<p>The push delivery endpoint (<code>/api/push/send</code>) tracks notification outcomes:</p>
+<ul>
+<li><strong>HTTP 201 Created:</strong> Successful receipt by FCM / Apple Push Notification Service.</li>
+<li><strong>HTTP 410 Gone / 404 Not Found:</strong> Stale or revoked device subscription. The service automatically prunes the dead token from <code>push_subscriptions</code>.</li>
+<li><strong>HTTP 401 Unauthorized:</strong> Invalid VAPID signature or expired token. Requires checking <code>VAPID_PRIVATE_KEY</code> configuration.</li>
+</ul>
+<hr>
+<h2 id="5-end-to-end-tracing-multi-domain-quick-add-action">5. End-to-End Tracing: Multi-Domain Quick-Add Action</h2>
+<pre><code>[User inputs: &quot;petrol 1200 shell odo 42150&quot; in Quick Add]
+                     │
+                     ▼ (Browser Client: lib/blockParser.ts parses tokens)
+[Edge API / PostgREST Batch Dispatch]
+                     │
+                     ▼ (Wrangler Tail: Edge Worker routes subrequests)
+[Supabase Database: 3 Coordinated Writes]
+   1. INSERT into history_expenses ($1200, &quot;Fuel&quot;, &quot;Shell&quot;)
+   2. UPDATE liquidity (deduct $1200 from primary account)
+   3. INSERT into vehicle_fuel_logs (odo: 42150, cost: $1200) &amp; UPDATE vehicle_config current_odometer
+                     │
+                     ▼ (lib/vehicle-calculations.ts checks wear thresholds)
+[Realtime WebSocket Broadcast + Sonner Toast: &quot;Fuel expense &amp; odometer logged!&quot;]</code></pre>
+
+  <div class="doc-nav">
+    <a href="07_security_guidelines.html">&larr; Previous: Security guidelines</a>
+    <a href="../handover_pack.html">Index</a>
+    <a href="09_eval_harness_document.html">Next: Eval harness document &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    SquareShift Technologies &copy; 2026. Resiliessance Personal Operating System Handover Documentation. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>

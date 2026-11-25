@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data and semantic layer document — Resiliessance Handover Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto+Condensed:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F1EA;
+  --text: #1C2A38;
+  --muted: #595959;
+  --heading: #0D5630;
+  --band: #1E3A8A;
+  --band-text: #FFFFFF;
+  --accent: #B8860B;
+  --gold: #D4AF37;
+  --rule: #C5B9AB;
+  --code-bg: #1E293B;
+  --code-text: #F8FAFC;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #1E3A8A; text-decoration: underline; text-decoration-color: var(--gold); }
+a:hover { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* Header band */
+.band { background: var(--band); color: var(--band-text); border-bottom: 6px solid var(--gold); }
+.band .wrap { padding-top: 36px; padding-bottom: 28px; }
+.nav-back { display: inline-flex; align-items: center; gap: 8px; color: #E2E8F0; text-decoration: none; font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+.nav-back:hover { color: #FFF; text-decoration: underline; }
+.band p.org { margin: 0 0 6px; font-weight: 500; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: #93C5FD; }
+.band h1 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.band p.meta { margin: 0; font-size: 16px; color: #CBD5E1; font-weight: 300; }
+
+main.content { padding: 40px 0 60px; }
+
+h1, h2, h3, h4 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--heading);
+  line-height: 1.2;
+}
+
+h2 { font-size: 28px; margin: 36px 0 14px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+h3 { font-size: 22px; margin: 24px 0 10px; color: #1E3A8A; }
+h4 { font-size: 18px; margin: 18px 0 8px; color: var(--accent); }
+
+p { margin: 0 0 16px; }
+
+ul, ol { margin: 0 0 20px; padding-left: 28px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 28px;
+  min-width: 480px;
+  background: #FFF;
+}
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--rule); border-radius: 4px; }
+th {
+  background: var(--surface);
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 14px;
+}
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  vertical-align: top;
+  font-size: 16px;
+}
+tr:nth-child(even) td { background: #FAFAF8; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 20px 0 26px;
+  border-left: 5px solid var(--gold);
+}
+code {
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 0.9em;
+  background: rgba(30, 58, 138, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #1E3A8A;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--gold);
+  font-style: normal;
+  color: var(--text);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 32px 0;
+}
+
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  border-top: 2px solid var(--rule);
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0 48px;
+  color: var(--muted);
+  font-size: 15px;
+  background: var(--surface);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .nav-back, .doc-nav { display: none; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  pre, table { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <a href="../handover_pack.html" class="nav-back">&larr; Back to Handover Pack Portal</a>
+    <p class="org">SquareShift Technologies &middot; Document 4 of 15</p>
+    <h1>Data and semantic layer document</h1>
+    <p class="meta">Resiliessance Personal Operating System &middot; Handover Documentation</p>
+  </div>
+</header>
+
+<main class="wrap content">
+<h1 id="data-semantic-layer-document-resiliessance-schemas-business-formulas">Data & Semantic Layer Document: Resiliessance Schemas & Business Formulas</h1>
+<p><strong>Document Version:</strong> 2.0 (Complete Relational Schema & Metric Definitions)</p>
+<p><strong>Project:</strong> Resiliessance (Personal Operating System & Life ERP)</p>
+<p><strong>Author / Delivered By:</strong> SquareShift Engineering Team</p>
+<p><strong>Status:</strong> Approved for Handover</p>
+<hr>
+<h2 id="1-database-architecture-standards">1. Database Architecture & Standards</h2>
+<p>Resiliessance utilizes PostgreSQL 15+ hosted on Supabase.</p>
+<ul>
+<li><strong>Primary Keys:</strong> Cryptographic UUIDs generated via <code>gen_random_uuid()</code>.</li>
+<li><strong>Temporal Tracking:</strong> Automated timestamps <code>created_at TIMESTAMPTZ DEFAULT now()</code>.</li>
+<li><strong>Row Level Security:</strong> Enabled on every table (<code>ALTER TABLE ... ENABLE ROW LEVEL SECURITY;</code>).</li>
+<li><strong>Integrity Constraints:</strong> Foreign keys with explicit <code>ON DELETE CASCADE</code> or <code>ON DELETE SET NULL</code> policies.</li>
+</ul>
+<hr>
+<h2 id="2-complete-relational-schema-inventory-30-entities">2. Complete Relational Schema Inventory (30+ Entities)</h2>
+<h3 id="2-1-personal-finance-wealth-ledger">2.1 Personal Finance & Wealth Ledger</h3>
+<ol>
+<li><strong><code>liquidity</code></strong>: Cash, checking accounts, digital wallets, and high-yield savings accounts.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>account_name TEXT UNIQUE</code>, <code>balance NUMERIC(14,2)</code>, <code>currency TEXT</code>, <code>tags TEXT[]</code>.</li>
+</ul>
+<ol>
+<li><strong><code>history_expenses</code></strong>: Historical transaction ledger for all outflow expenses and inflows.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>created_at TIMESTAMPTZ</code>, <code>amount NUMERIC(12,2)</code>, <code>category TEXT</code>, <code>subcategory TEXT</code>, <code>vendor TEXT</code>, <code>account TEXT REFERENCES liquidity(account_name)</code>, <code>payment_method TEXT</code>, <code>notes TEXT</code>, <code>tags TEXT[]</code>.</li>
+</ul>
+<ol>
+<li><strong><code>assets</code></strong>: Fixed assets, real estate, physical items, and investment portfolios.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>asset_name TEXT</code>, <code>valuation NUMERIC(14,2)</code>, <code>category TEXT</code>, <code>updated_at TIMESTAMPTZ</code>.</li>
+</ul>
+<ol>
+<li><strong><code>liabilities</code></strong>: Debts, mortgages, personal loans, and credit card balances.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>name TEXT</code>, <code>outstanding_amount NUMERIC(14,2)</code>, <code>interest_rate NUMERIC(5,2)</code>, <code>minimum_payment NUMERIC(10,2)</code>, <code>due_date DATE</code>.</li>
+</ul>
+<ol>
+<li><strong><code>subscriptions</code></strong>: Recurring contracts, software licenses, memberships, and bills.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>name TEXT</code>, <code>amount NUMERIC(12,2)</code>, <code>frequency TEXT</code> ('monthly'|'quarterly'|'yearly'), <code>next_due_date DATE</code>, <code>category TEXT</code>, <code>subcategory TEXT</code>, <code>vendor TEXT</code>, <code>account TEXT</code>, <code>status TEXT</code> ('active'|'paused'), <code>type TEXT</code> ('Subscription'|'Loan'|'Payment').</li>
+</ul>
+<ol>
+<li><strong><code>savings_goals</code></strong>: High-level financial target buckets.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>name TEXT</code>, <code>target_amount NUMERIC(12,2)</code>, <code>target_date DATE</code>, <code>category TEXT</code>, <code>status TEXT</code> ('active'|'completed'|'paused'), <code>notes TEXT</code>.</li>
+</ul>
+<ol>
+<li><strong><code>savings_allocations</code></strong>: Virtual envelope allocations partitioning liquid account balances.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>goal_id UUID REFERENCES savings_goals(id) ON DELETE CASCADE</code>, <code>account_name TEXT REFERENCES liquidity(account_name) ON UPDATE CASCADE ON DELETE CASCADE</code>, <code>allocated_amount NUMERIC(12,2)</code>, <code>UNIQUE(goal_id, account_name)</code>.</li>
+</ul>
+<ol>
+<li><strong><code>budget_plans</code></strong>: Monthly category expenditure ceilings.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>month TEXT</code> ('YYYY-MM'), <code>category TEXT</code>, <code>subcategory TEXT</code>, <code>budgeted_amount NUMERIC(12,2)</code>, <code>UNIQUE(category, subcategory, month)</code>.</li>
+</ul>
+<h3 id="2-2-habits-adherence-tracking">2.2 Habits & Adherence Tracking</h3>
+<ol>
+<li><strong><code>habit_config</code></strong>: Master definitions for tracked habits.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>name TEXT NOT NULL</code>, <code>category TEXT</code>, <code>target_value NUMERIC</code>, <code>unit TEXT</code>, <code>frequency_type TEXT</code> ('fixed'|'flexible'), <code>days_of_week INTEGER[]</code>, <code>interval_count INT</code>, <code>interval_unit TEXT</code>, <code>interval_anchor DATE</code>, <code>flexible_target_count INT</code>, <code>joker_days_limit INT DEFAULT 0</code>, <code>is_active BOOLEAN DEFAULT true</code>.</li>
+</ul>
+<ol>
+<li><strong><code>habit_data</code></strong>: Historical execution logs.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>date DATE NOT NULL</code>, <code>habit TEXT NOT NULL</code>, <code>value NUMERIC</code>, <code>status TEXT</code> ('Success'|'Tolerance'|'Critical'|'Failure'|'Joker'), <code>notes TEXT</code>, <code>UNIQUE(date, habit)</code>.</li>
+</ul>
+<h3 id="2-3-resistance-training-fitness">2.3 Resistance Training & Fitness</h3>
+<ol>
+<li><strong><code>workout_template</code></strong>: Routine blueprints.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>name TEXT NOT NULL</code>, <code>description TEXT</code>, <code>created_at TIMESTAMPTZ</code>.</li>
+</ul>
+<ol>
+<li><strong><code>workout_template_exercise</code></strong>: Ordered exercise sequences within a routine.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>template_id UUID REFERENCES workout_template(id) ON DELETE CASCADE</code>, <code>exercise_name TEXT NOT NULL</code>, <code>sort_order INT DEFAULT 0</code>, <code>notes TEXT</code>.</li>
+</ul>
+<ol>
+<li><strong><code>workout_template_set</code></strong>: Prescribed target sets, weight, and repetition brackets.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>template_exercise_id UUID REFERENCES workout_template_exercise(id) ON DELETE CASCADE</code>, <code>set_no INT NOT NULL</code>, <code>target_weight NUMERIC</code>, <code>target_reps INT</code>.</li>
+</ul>
+<ol>
+<li><strong><code>scheduled_workout</code></strong>: Planned workout sessions mapped to the calendar.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>template_id UUID REFERENCES workout_template(id) ON DELETE CASCADE</code>, <code>scheduled_date DATE NOT NULL</code>, <code>status TEXT DEFAULT &#x27;planned&#x27;</code>, <code>created_at TIMESTAMPTZ</code>.</li>
+</ul>
+<h3 id="2-4-nutrition-diet-biometrics">2.4 Nutrition, Diet & Biometrics</h3>
+<ol>
+<li><strong><code>diet_food_log</code></strong>: Daily food and meal consumption logs.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>date DATE NOT NULL</code>, <code>meal_type TEXT</code> ('Breakfast'|'Lunch'|'Dinner'|'Snack'), <code>food_name TEXT NOT NULL</code>, <code>serving_qty NUMERIC</code>, <code>serving_unit TEXT</code>, <code>calories NUMERIC</code>, <code>protein NUMERIC</code>, <code>carbs NUMERIC</code>, <code>fat NUMERIC</code>, <code>created_at TIMESTAMPTZ</code>.</li>
+</ul>
+<ol>
+<li><strong><code>food_library</code></strong>: Calibrated database of known food items.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>name TEXT NOT NULL UNIQUE</code>, <code>calories NUMERIC</code>, <code>protein NUMERIC</code>, <code>carbs NUMERIC</code>, <code>fat NUMERIC</code>, <code>default_serving_unit TEXT</code>.</li>
+</ul>
+<ol>
+<li><strong><code>nutrition_combos</code></strong>: Multi-item grouped recipes for batch logging.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>combo_name TEXT NOT NULL</code>, <code>items JSONB</code>, <code>total_calories NUMERIC</code>, <code>total_protein NUMERIC</code>.</li>
+</ul>
+<ol>
+<li><strong><code>nutrition_biometrics</code></strong>: Physical body weight and body measurement logs.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>date DATE NOT NULL</code>, <code>weight_kg NUMERIC(5,2)</code>, <code>body_fat_pct NUMERIC(4,1)</code>, <code>waist_cm NUMERIC(5,1)</code>, <code>notes TEXT</code>.</li>
+</ul>
+<h3 id="2-5-second-brain-knowledge-graph">2.5 Second Brain (Knowledge Graph)</h3>
+<ol>
+<li><strong><code>brain_cards</code></strong>: Atomic Zettelkasten knowledge notes.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>title TEXT NOT NULL</code>, <code>type TEXT DEFAULT &#x27;idea&#x27;</code>, <code>body TEXT</code>, <code>source TEXT</code>, <code>tags TEXT[]</code>, <code>icon TEXT</code>, <code>next_review_date DATE</code>, <code>review_interval_days INT DEFAULT 7</code>, <code>review_count INT DEFAULT 0</code>, <code>created_at TIMESTAMPTZ</code>, <code>updated_at TIMESTAMPTZ</code>.</li>
+</ul>
+<ol>
+<li><strong><code>brain_links</code></strong>: Two-way directional edges in the knowledge graph.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>from_card_id UUID REFERENCES brain_cards(id) ON DELETE CASCADE</code>, <code>to_card_id UUID REFERENCES brain_cards(id) ON DELETE CASCADE</code>, <code>UNIQUE(from_card_id, to_card_id)</code>.</li>
+</ul>
+<h3 id="2-6-people-kinship-tamil-heritage">2.6 People, Kinship & Tamil Heritage</h3>
+<ol>
+<li><strong><code>people</code></strong>: Unified contacts and relationship directory.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>name TEXT NOT NULL</code>, <code>phone TEXT</code>, <code>email TEXT</code>, <code>dob DATE</code>, <code>category TEXT DEFAULT &#x27;Personal&#x27;</code>, <code>job_title TEXT</code>, <code>notes TEXT</code>, <code>tags TEXT[]</code>, <code>avatar_color TEXT</code>.</li>
+</ul>
+<ol>
+<li><strong><code>family_members</code></strong>: Pedigree graph for blood tree generation.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>name TEXT NOT NULL</code>, <code>dob DATE</code>, <code>is_deceased BOOLEAN DEFAULT false</code>, <code>dod DATE</code>, <code>gender TEXT</code>, <code>generation INT DEFAULT 0</code>, <code>relation_type TEXT</code>, <code>father_id UUID REFERENCES family_members(id) ON DELETE SET NULL</code>, <code>mother_id UUID REFERENCES family_members(id) ON DELETE SET NULL</code>, <code>spouse_id UUID REFERENCES family_members(id) ON DELETE SET NULL</code>, <code>sibling_ids UUID[] DEFAULT &#x27;{}&#x27;</code>, <code>person_id UUID REFERENCES people(id) ON DELETE SET NULL</code>.</li>
+</ul>
+<ol>
+<li><strong><code>tamil_relationship_master</code></strong>: Comprehensive cultural relationship terminology dictionary.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>code TEXT UNIQUE NOT NULL</code>, <code>relationship_term TEXT NOT NULL</code>, <code>tamil_script TEXT</code>, <code>english_meaning TEXT NOT NULL</code>, <code>category TEXT NOT NULL</code>, <code>side TEXT NOT NULL</code> ('paternal'|'maternal'|'direct'|'in-law'), <code>relative_gender TEXT NOT NULL</code>, <code>speaker_gender TEXT DEFAULT &#x27;any&#x27;</code>, <code>generation_offset INT NOT NULL</code>, <code>relative_age_order TEXT DEFAULT &#x27;any&#x27;</code>, <code>is_active BOOLEAN DEFAULT true</code>, <code>notes TEXT</code>.</li>
+</ul>
+<h3 id="2-7-vehicles-fleet-maintenance">2.7 Vehicles & Fleet Maintenance</h3>
+<ol>
+<li><strong><code>vehicle_config</code></strong>: Fleet master registry.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>make TEXT NOT NULL</code>, <code>model TEXT NOT NULL</code>, <code>year INT</code>, <code>license_plate TEXT</code>, <code>vin TEXT</code>, <code>current_odometer INT NOT NULL DEFAULT 0</code>, <code>created_at TIMESTAMPTZ</code>.</li>
+</ul>
+<ol>
+<li><strong><code>vehicle_components</code></strong>: Installed wear items under degradation monitoring.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>vehicle_id UUID REFERENCES vehicle_config(id) ON DELETE CASCADE</code>, <code>component_name TEXT NOT NULL</code>, <code>category TEXT NOT NULL</code>, <code>brand_model TEXT</code>, <code>cost NUMERIC(12,2)</code>, <code>installed_date DATE NOT NULL</code>, <code>installed_odometer INT NOT NULL</code>, <code>limit_odometer INT</code>, <code>limit_months INT</code>, <code>is_active BOOLEAN DEFAULT true</code>.</li>
+</ul>
+<ol>
+<li><strong><code>vehicle_component_history</code></strong>: Audit trail of retired wear items.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>component_id UUID REFERENCES vehicle_components(id) ON DELETE SET NULL</code>, <code>vehicle_id UUID REFERENCES vehicle_config(id) ON DELETE CASCADE</code>, <code>component_name TEXT NOT NULL</code>, <code>category TEXT NOT NULL</code>, <code>installed_date DATE NOT NULL</code>, <code>installed_odometer INT NOT NULL</code>, <code>replaced_date DATE NOT NULL</code>, <code>replaced_odometer INT NOT NULL</code>, <code>distance_traveled INT NOT NULL</code>, <code>months_in_service INT NOT NULL</code>, <code>cost NUMERIC(12,2)</code>, <code>replacement_reason TEXT</code>.</li>
+</ul>
+<ol>
+<li><strong><code>vehicle_fuel_logs</code></strong>: Fuel receipts and mileage calculations.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>vehicle_id UUID REFERENCES vehicle_config(id) ON DELETE CASCADE</code>, <code>date DATE NOT NULL</code>, <code>odometer INT NOT NULL</code>, <code>liters NUMERIC(8,2) NOT NULL</code>, <code>total_cost NUMERIC(10,2) NOT NULL</code>, <code>station TEXT</code>, <code>full_tank BOOLEAN DEFAULT true</code>.</li>
+</ul>
+<ol>
+<li><strong><code>vehicle_service_logs</code></strong>: Maintenance and repair receipts.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>vehicle_id UUID REFERENCES vehicle_config(id) ON DELETE CASCADE</code>, <code>service_date DATE NOT NULL</code>, <code>odometer INT NOT NULL</code>, <code>service_center TEXT</code>, <code>work_performed TEXT NOT NULL</code>, <code>cost NUMERIC(12,2)</code>, <code>notes TEXT</code>.</li>
+</ul>
+<h3 id="2-8-inventory-warranties-maintenance">2.8 Inventory, Warranties & Maintenance</h3>
+<ol>
+<li><strong><code>inventory_items</code></strong>: Physical item catalog.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>name TEXT NOT NULL</code>, <code>category TEXT</code>, <code>location TEXT</code>, <code>purchase_date DATE</code>, <code>purchase_price NUMERIC(12,2)</code>, <code>warranty_provider TEXT</code>, <code>serial_number TEXT</code>, <code>model_number TEXT</code>, <code>warranty_duration_months INT</code>, <code>warranty_expiry_date DATE</code>, <code>enable_warranty_alerts BOOLEAN DEFAULT true</code>, <code>warranty_alert_days_before INT[] DEFAULT &#x27;{30,7}&#x27;</code>.</li>
+</ul>
+<ol>
+<li><strong><code>asset_maintenance_schedules</code></strong>: Recurring servicing cycles for appliances and tools.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>item_id UUID REFERENCES inventory_items(id) ON DELETE CASCADE</code>, <code>task_name TEXT NOT NULL</code>, <code>frequency_value INT NOT NULL</code>, <code>frequency_unit TEXT NOT NULL</code>, <code>last_performed_at TIMESTAMPTZ</code>, <code>next_due_at TIMESTAMPTZ NOT NULL</code>, <code>notes TEXT</code>.</li>
+</ul>
+<ol>
+<li><strong><code>asset_maintenance_logs</code></strong>: Executed maintenance records.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>schedule_id UUID REFERENCES asset_maintenance_schedules(id) ON DELETE CASCADE</code>, <code>item_id UUID REFERENCES inventory_items(id) ON DELETE CASCADE</code>, <code>performed_at TIMESTAMPTZ DEFAULT now()</code>, <code>notes TEXT</code>, <code>cost NUMERIC(12,2)</code>.</li>
+</ul>
+<ol>
+<li><strong><code>inventory_wishlist</code></strong>: Planned purchases with priority flags.</li>
+</ol>
+<ul>
+<li><em>Columns:</em> <code>id UUID</code>, <code>name TEXT NOT NULL</code>, <code>estimated_price NUMERIC(12,2)</code>, <code>priority TEXT DEFAULT &#x27;medium&#x27;</code>, <code>buy_url TEXT</code>, <code>savings_goal_id UUID REFERENCES savings_goals(id) ON DELETE SET NULL</code>, <code>notes TEXT</code>.</li>
+</ul>
+<h3 id="2-9-skills-pets-tasks-system-infrastructure">2.9 Skills, Pets, Tasks & System Infrastructure</h3>
+<ol>
+<li><strong><code>skills</code> & <code>skill_logs</code></strong>: Deliberate practice hours and competency progression logs.</li>
+<li><strong><code>pets</code>, <code>pet_logs</code>, <code>pet_medications</code></strong>: Pet health, dietary logs, vet visits, and medication dosages.</li>
+<li><strong><code>tasks</code> & <code>action_tasks</code></strong>: GTD tasks and SquareShift project action items with recurrence and priority metadata.</li>
+<li><strong><code>push_subscriptions</code></strong>: VAPID Web Push client device subscriptions (<code>endpoint</code>, <code>p256dh</code>, <code>auth</code>, <code>device_name</code>).</li>
+<li><strong><code>activity_timeline</code></strong>: Multi-domain event stream unifying historical logs across all tables.</li>
+</ol>
+<hr>
+<h2 id="3-mathematical-formulas-semantic-metric-definitions">3. Mathematical Formulas & Semantic Metric Definitions</h2>
+<h3 id="3-1-net-worth-equation">3.1 Net Worth Equation</h3>
+<p>$$\text{Net Worth} = \sum_{a \in \text{Liquidity}} \text{balance}(a) + \sum_{ast \in \text{Assets}} \text{valuation}(ast) + \sum_{r \in \text{Receivables}} \text{amount}(r) - \sum_{l \in \text{Liabilities}} \text{outstanding}(l)$$</p>
+<h3 id="3-2-savings-envelope-allocations">3.2 Savings Envelope Allocations</h3>
+<p>For any liquidity account $A$, the unallocated available liquidity $L_{\text{free}}(A)$ is defined as:</p>
+<p>$$L_{\text{free}}(A) = \text{balance}(A) - \sum_{g \in \text{Goals}} \text{allocated}(g, A)$$</p>
+<p><em>Invariant:</em> $L_{\text{free}}(A) \ge 0$ must hold at all times to prevent virtual overdrafts.</p>
+<h3 id="3-3-vehicle-component-dual-threshold-wear-calculation">3.3 Vehicle Component Dual-Threshold Wear Calculation</h3>
+<p>$$\text{Wear}_{\text{odometer}} = \left( \frac{\text{Current Odometer} - \text{Installed Odometer}}{\text{Limit Odometer}} \right) \times 100\%$$</p>
+<p>$$\text{Wear}_{\text{temporal}} = \left( \frac{\text{Current Date} - \text{Installed Date (in Months)}}{\text{Limit Months}} \right) \times 100\%$$</p>
+<p>$$\text{Effective Component Wear} = \max\left(\text{Wear}_{\text{odometer}}, \text{Wear}_{\text{temporal}}\right)$$</p>
+<ul>
+<li>If $\text{Effective Wear} \ge 85\% \implies \text{Status: Amber Warning}$.</li>
+<li>If $\text{Effective Wear} \ge 100\% \implies \text{Status: Red Critical Service Due}$.</li>
+</ul>
+<h3 id="3-4-spaced-repetition-review-interval-sm-2-adapted">3.4 Spaced Repetition Review Interval (SM-2 Adapted)</h3>
+<p>Given card repetition count $n$ and user recall grade $q \in [0, 5]$:</p>
+<p>$$I(1) = 1 \text{ day}, \quad I(2) = 6 \text{ days}, \quad I(n) = I(n-1) \times EF$$</p>
+<p>$$EF' = EF + (0.1 - (5 - q) \times (0.08 + (5 - q) \times 0.02))$$</p>
+<p>where $EF$ (Ease Factor) has a lower bound of $1.3$.</p>
+<h3 id="3-5-cross-domain-pearson-correlation-coefficient-r">3.5 Cross-Domain Pearson Correlation Coefficient ($r$)</h3>
+<p>In <code>/reports/correlations</code>, correlation between two life metrics $X$ (e.g. daily workout volume) and $Y$ (e.g. habit adherence score) across $N$ matched calendar days is calculated via:</p>
+<p>$$r = \frac{\sum_{i=1}^N (X_i - \bar{X})(Y_i - \bar{Y})}{\sqrt{\sum_{i=1}^N (X_i - \bar{X})^2 \sum_{i=1}^N (Y_i - \bar{Y})^2}}$$</p>
+<p>Statistical significance is reported alongside scatter plot distributions.</p>
+
+  <div class="doc-nav">
+    <a href="03_code_review_report.html">&larr; Previous: Code review report</a>
+    <a href="../handover_pack.html">Index</a>
+    <a href="05_prompt_and_model_configuration.html">Next: Prompt and model configuration &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    SquareShift Technologies &copy; 2026. Resiliessance Personal Operating System Handover Documentation. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known limitations and roadmap — Resiliessance Handover Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto+Condensed:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F1EA;
+  --text: #1C2A38;
+  --muted: #595959;
+  --heading: #0D5630;
+  --band: #1E3A8A;
+  --band-text: #FFFFFF;
+  --accent: #B8860B;
+  --gold: #D4AF37;
+  --rule: #C5B9AB;
+  --code-bg: #1E293B;
+  --code-text: #F8FAFC;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #1E3A8A; text-decoration: underline; text-decoration-color: var(--gold); }
+a:hover { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* Header band */
+.band { background: var(--band); color: var(--band-text); border-bottom: 6px solid var(--gold); }
+.band .wrap { padding-top: 36px; padding-bottom: 28px; }
+.nav-back { display: inline-flex; align-items: center; gap: 8px; color: #E2E8F0; text-decoration: none; font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+.nav-back:hover { color: #FFF; text-decoration: underline; }
+.band p.org { margin: 0 0 6px; font-weight: 500; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: #93C5FD; }
+.band h1 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.band p.meta { margin: 0; font-size: 16px; color: #CBD5E1; font-weight: 300; }
+
+main.content { padding: 40px 0 60px; }
+
+h1, h2, h3, h4 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--heading);
+  line-height: 1.2;
+}
+
+h2 { font-size: 28px; margin: 36px 0 14px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+h3 { font-size: 22px; margin: 24px 0 10px; color: #1E3A8A; }
+h4 { font-size: 18px; margin: 18px 0 8px; color: var(--accent); }
+
+p { margin: 0 0 16px; }
+
+ul, ol { margin: 0 0 20px; padding-left: 28px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 28px;
+  min-width: 480px;
+  background: #FFF;
+}
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--rule); border-radius: 4px; }
+th {
+  background: var(--surface);
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 14px;
+}
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  vertical-align: top;
+  font-size: 16px;
+}
+tr:nth-child(even) td { background: #FAFAF8; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 20px 0 26px;
+  border-left: 5px solid var(--gold);
+}
+code {
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 0.9em;
+  background: rgba(30, 58, 138, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #1E3A8A;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--gold);
+  font-style: normal;
+  color: var(--text);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 32px 0;
+}
+
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  border-top: 2px solid var(--rule);
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0 48px;
+  color: var(--muted);
+  font-size: 15px;
+  background: var(--surface);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .nav-back, .doc-nav { display: none; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  pre, table { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <a href="../handover_pack.html" class="nav-back">&larr; Back to Handover Pack Portal</a>
+    <p class="org">SquareShift Technologies &middot; Document 14 of 15</p>
+    <h1>Known limitations and roadmap</h1>
+    <p class="meta">Resiliessance Personal Operating System &middot; Handover Documentation</p>
+  </div>
+</header>
+
+<main class="wrap content">
+<h1 id="known-limitations-strategic-product-roadmap-resiliessance">Known Limitations & Strategic Product Roadmap: Resiliessance</h1>
+<p><strong>Document Version:</strong> 2.0 (Complete System Boundaries & Future Registry)</p>
+<p><strong>Project:</strong> Resiliessance (Personal Operating System & Life ERP)</p>
+<p><strong>Author / Delivered By:</strong> SquareShift Engineering Team</p>
+<p><strong>Status:</strong> Approved for Handover</p>
+<hr>
+<h2 id="1-known-technical-functional-limitations">1. Known Technical & Functional Limitations</h2>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Limitation</th>
+<th>Technical Context</th>
+<th>Architectural Mitigation / Recommended Solution</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Single-User RLS Scope</strong></td>
+<td>Database policies allow read/write using Supabase anonymous client key.</td>
+<td>Execute multi-tenant migration adding <code>auth.uid() = user_id</code> policies (detailed in <code>docs/07_security_guidelines.md</code>).</td>
+</tr>
+<tr>
+<td><strong>Offline Mutations</strong></td>
+<td>Creating records without network connection requires connectivity for PostgREST inserts.</td>
+<td>Implement IndexedDB outbox queue synced via the Background Sync API.</td>
+</tr>
+<tr>
+<td><strong>Edge Webpack Build Memory</strong></td>
+<td>Extensive TypeScript schemas require Node heap expansion during local build.</td>
+<td>Keep <code>NODE_OPTIONS=&#x27;--max-old-space-size=2048&#x27;</code> in <code>package.json</code> build scripts; implement dynamic code-splitting for Recharts.</td>
+</tr>
+<tr>
+<td><strong>iOS Safari Push Background Delivery</strong></td>
+<td>iOS Safari requires users to add the PWA to their Home Screen before push events can fire.</td>
+<td>Display an in-app banner explaining the "Add to Home Screen" requirement to iOS users.</td>
+</tr>
+<tr>
+<td><strong>Manual Bank Feeds</strong></td>
+<td>Bank accounts require manual balance updates or CSV imports.</td>
+<td>Integrate Open Banking APIs (Plaid / Tink / Salt Edge) in Phase 4.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="2-comprehensive-product-roadmap-all-17-enhancement-groups">2. Comprehensive Product Roadmap (All 17 Enhancement Groups)</h2>
+<p>The future development roadmap is directly aligned with the Resiliessance Future Feature Registry:</p>
+<h3 id="group-01-foundation-safety-phase-1-target">🛡️ Group 01 · Foundation & Safety (Phase 1 Target)</h3>
+<ol>
+<li><strong>User Authentication:</strong> Supabase Auth integration supporting Magic Links and WebAuthn Passkeys.</li>
+<li><strong>Lock Down the Database:</strong> Transition RLS policies from permissive anon to strict user-isolated policies (<code>auth.uid() = user_id</code>).</li>
+<li><strong>Leaked Key Replacement:</strong> Complete key rotation procedure for VAPID private keys and Supabase credentials.</li>
+<li><strong>Offline Working Mode:</strong> Local-first caching of habit logs and expenses with automatic background sync when connection resumes.</li>
+<li><strong>Full Backup & One-Click Export:</strong> Automated cloud backup snapshots plus a user-facing button to export all personal data as JSON/CSV.</li>
+</ol>
+<h3 id="group-02-faster-logging-phase-2-target">⚡ Group 02 · Faster Logging (Phase 2 Target)</h3>
+<ol>
+<li><strong>Universal One-Line Command Box:</strong> Home screen input parsing compound actions (e.g., <em>"petrol 1200 shell odo 42150"</em> files fuel log, expense, and odometer reading simultaneously).</li>
+<li><strong>Voice Dictation Input:</strong> Web Speech API integration to hold a button, speak an entry, and auto-populate forms.</li>
+<li><strong>Wearables & Health Sync:</strong> Connect Apple HealthKit and Google Fit APIs to automatically import sleep, steps, resting heart rate, and weight.</li>
+<li><strong>Sticky Smart Defaults:</strong> Pre-fill entry forms with previous values and provide a 1-click <em>"Same as yesterday"</em> button.</li>
+<li><strong>Expanded Quick-Add Launchers:</strong> Dedicated monthly quick-add tab alongside daily and weekly grids.</li>
+</ol>
+<h3 id="group-03-joining-the-modules-up-phase-2-target">🔗 Group 03 · Joining the Modules Up (Phase 2 Target)</h3>
+<ol>
+<li><strong>Unified Shared Event Stream:</strong> Single common record capturing every event across all 18 modules (action, timestamp, category, cost).</li>
+<li><strong>Universal Entity Master View:</strong> Dedicated page for every owned asset or pet showing its complete history: total expenditures, maintenance records, and upcoming schedules.</li>
+<li><strong>Omni-Tagging & Unified Search:</strong> Universal tag taxonomy that works across Second Brain cards, expenses, tasks, and inventory items.</li>
+<li><strong>Undo Stack & 30-Day Recycle Bin:</strong> Reversible action history with soft-deletes held in a 30-day recovery bin.</li>
+</ol>
+<h3 id="group-04-planning-ahead-phase-3-target">🎯 Group 04 · Planning Ahead (Phase 3 Target)</h3>
+<ol>
+<li><strong>Connected OKR Goals:</strong> Connect annual goals to quarters, months, daily habits, and savings envelopes so progress is measured automatically from daily logs.</li>
+<li><strong>Unified Master Calendar:</strong> Consolidated interactive calendar displaying workouts, bills, task deadlines, vehicle servicing, and pet appointments with drag-and-drop rescheduling.</li>
+<li><strong>Guided Review Walkthroughs:</strong> Structured step-by-step weekly and monthly life review wizards.</li>
+</ol>
+<h3 id="group-05-insight-ai-phase-3-target">🤖 Group 05 · Insight & AI (Phase 3 Target)</h3>
+<ol>
+<li><strong>Confidence Scoring:</strong> Display confidence indicators for data estimates and health metrics.</li>
+<li><strong>Heuristic Anomaly Detection:</strong> Real-time flagging of unusual spending spikes, sudden weight shifts, or broken habit streaks.</li>
+<li><strong>Single Composite Life Score:</strong> Unified resilience index balancing physical training, habit adherence, and financial stability into a single daily score.</li>
+<li><strong>Conversational Plain English Q&A:</strong> "Ask Resiliessance" natural language interface powered by Claude/GPT generating read-only analytical queries.</li>
+</ol>
+<h3 id="group-06-reminders-that-work-phase-2-target">🔔 Group 06 · Reminders That Work (Phase 2 Target)</h3>
+<ol>
+<li><strong>Automated Scheduled Push Cron:</strong> Serverless cron dispatching push notifications on exact schedules.</li>
+<li><strong>Morning Executive Brief:</strong> Automated 8:00 AM push notification summarizing the day's agenda, due subscriptions, and focus habits.</li>
+<li><strong>Streak Rescue & Quiet Hours:</strong> Proactive evening alerts for incomplete habits with quiet hours enforcement.</li>
+</ol>
+<h3 id="group-07-deeper-money-tools-phase-4-target">💰 Group 07 · Deeper Money Tools (Phase 4 Target)</h3>
+<ol>
+<li><strong>Multi-Currency Support:</strong> Auto-converting foreign currencies with real-time exchange rates.</li>
+<li><strong>Asset Depreciation Engine:</strong> Automated straight-line or declining-balance depreciation on vehicles and electronics.</li>
+<li><strong>Savings Envelope Rollovers:</strong> Automatic end-of-month rollover of unspent budget capacity into savings goals.</li>
+</ol>
+<h3 id="group-08-more-than-one-person-phase-4-target">👥 Group 08 · More Than One Person (Phase 4 Target)</h3>
+<ol>
+<li><strong>Household Accounts:</strong> Shared household budgets, collaborative grocery wishlists, and shared chore assignments.</li>
+<li><strong>Public REST API & Webhooks:</strong> Secure API keys allowing personal automations (e.g. Zapier, Shortcuts, Home Assistant) to write to Resiliessance.</li>
+</ol>
+<h3 id="group-09-what-to-drop-postpone">✂️ Group 09 · What to Drop / Postpone</h3>
+<ol>
+<li><strong>Postpone Gamification Engine:</strong> Defer virtual avatars and XP systems to preserve clean productivity focus.</li>
+<li><strong>Consolidate Report Timeframes:</strong> Focus on Weekly and Monthly reviews, deprecating redundant timeframe tabs.</li>
+<li><strong>Standardize Navigation Tabs:</strong> Unify tab styling across all modules.</li>
+</ol>
+<h3 id="groups-10-17-ux-ergonomics-polish">🎨 Groups 10–17 · UX Ergonomics & Polish</h3>
+<ul>
+<li><strong>Group 10 (Typography):</strong> Standardize on 5 explicit type scale sizes; eliminate micro all-caps labels; unify chart color palettes.</li>
+<li><strong>Group 11 (Navigation):</strong> Bottom navigation dock on mobile; type-to-jump (<code>Cmd+K</code>) shortcut; computer-optimized desktop sidebar.</li>
+<li><strong>Group 12 (Forms):</strong> Bottom-sheet sliding drawers on mobile; instant auto-save; number-pad triggers; iOS zoom fix (<code>16px</code> base inputs).</li>
+<li><strong>Group 13 (Speed):</strong> Optimistic skeleton screens; instant yesterday cache; corner toast feedback.</li>
+<li><strong>Group 14 (App Feel):</strong> Safe-area notch padding; pull-to-refresh; tactile haptic vibrations on task completion; swipe actions on table rows.</li>
+<li><strong>Group 15 (Accessibility):</strong> Accessible contrast ratios; pinch-to-zoom support; screen-reader aria labels; standard Lucide/Phosphor iconography.</li>
+<li><strong>Group 16 (Themes):</strong> True OLED black dark mode; user-selectable accent color themes.</li>
+<li><strong>Group 17 (Home Screen):</strong> Priority-ranked "Needs Attention" feed; prominent single Life Score; beautifully designed empty states.</li>
+</ul>
+
+  <div class="doc-nav">
+    <a href="13_user_guide_and_admin_guide.html">&larr; Previous: User guide and admin guide</a>
+    <a href="../handover_pack.html">Index</a>
+    <a href="15_handover_checklist_and_signoff_sheet.html">Next: Handover checklist and sign-off sheet &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    SquareShift Technologies &copy; 2026. Resiliessance Personal Operating System Handover Documentation. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>

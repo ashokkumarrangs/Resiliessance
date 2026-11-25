@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations runbook — Resiliessance Handover Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto+Condensed:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F1EA;
+  --text: #1C2A38;
+  --muted: #595959;
+  --heading: #0D5630;
+  --band: #1E3A8A;
+  --band-text: #FFFFFF;
+  --accent: #B8860B;
+  --gold: #D4AF37;
+  --rule: #C5B9AB;
+  --code-bg: #1E293B;
+  --code-text: #F8FAFC;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #1E3A8A; text-decoration: underline; text-decoration-color: var(--gold); }
+a:hover { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* Header band */
+.band { background: var(--band); color: var(--band-text); border-bottom: 6px solid var(--gold); }
+.band .wrap { padding-top: 36px; padding-bottom: 28px; }
+.nav-back { display: inline-flex; align-items: center; gap: 8px; color: #E2E8F0; text-decoration: none; font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+.nav-back:hover { color: #FFF; text-decoration: underline; }
+.band p.org { margin: 0 0 6px; font-weight: 500; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: #93C5FD; }
+.band h1 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.band p.meta { margin: 0; font-size: 16px; color: #CBD5E1; font-weight: 300; }
+
+main.content { padding: 40px 0 60px; }
+
+h1, h2, h3, h4 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--heading);
+  line-height: 1.2;
+}
+
+h2 { font-size: 28px; margin: 36px 0 14px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+h3 { font-size: 22px; margin: 24px 0 10px; color: #1E3A8A; }
+h4 { font-size: 18px; margin: 18px 0 8px; color: var(--accent); }
+
+p { margin: 0 0 16px; }
+
+ul, ol { margin: 0 0 20px; padding-left: 28px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 28px;
+  min-width: 480px;
+  background: #FFF;
+}
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--rule); border-radius: 4px; }
+th {
+  background: var(--surface);
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 14px;
+}
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  vertical-align: top;
+  font-size: 16px;
+}
+tr:nth-child(even) td { background: #FAFAF8; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 20px 0 26px;
+  border-left: 5px solid var(--gold);
+}
+code {
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 0.9em;
+  background: rgba(30, 58, 138, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #1E3A8A;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--gold);
+  font-style: normal;
+  color: var(--text);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 32px 0;
+}
+
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  border-top: 2px solid var(--rule);
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0 48px;
+  color: var(--muted);
+  font-size: 15px;
+  background: var(--surface);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .nav-back, .doc-nav { display: none; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  pre, table { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <a href="../handover_pack.html" class="nav-back">&larr; Back to Handover Pack Portal</a>
+    <p class="org">SquareShift Technologies &middot; Document 12 of 15</p>
+    <h1>Operations runbook</h1>
+    <p class="meta">Resiliessance Personal Operating System &middot; Handover Documentation</p>
+  </div>
+</header>
+
+<main class="wrap content">
+<h1 id="operations-runbook-resiliessance-system-maintenance">Operations Runbook: Resiliessance System Maintenance</h1>
+<p><strong>Document Version:</strong> 2.0 (Day-to-Day Maintenance & Incident Remediation)</p>
+<p><strong>Project:</strong> Resiliessance (Personal Operating System & Life ERP)</p>
+<p><strong>Author / Delivered By:</strong> SquareShift Engineering Team</p>
+<p><strong>Status:</strong> Approved for Handover</p>
+<hr>
+<h2 id="1-routine-operational-schedule">1. Routine Operational Schedule</h2>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Task</th>
+<th>Frequency</th>
+<th>Automated / Manual</th>
+<th>Procedure</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Database Vacuum & Index Maintenance</strong></td>
+<td>Monthly</td>
+<td>Automated (Supabase)</td>
+<td>Run <code>VACUUM ANALYZE;</code> manually in SQL editor after large bulk imports.</td>
+</tr>
+<tr>
+<td><strong>Prune Dead Push Subscriptions</strong></td>
+<td>Bi-weekly</td>
+<td>Automated</td>
+<td>System auto-deletes on HTTP 410; or run <code>DELETE FROM push_subscriptions WHERE created_at &lt; NOW() - INTERVAL &#x27;180 days&#x27;;</code>.</td>
+</tr>
+<tr>
+<td><strong>Verify Backup Snapshots</strong></td>
+<td>Weekly</td>
+<td>Manual</td>
+<td>Verify snapshot health in Supabase Dashboard -> Database -> Backups.</td>
+</tr>
+<tr>
+<td><strong>Dependency & Vulnerability Audit</strong></td>
+<td>Monthly</td>
+<td>Manual</td>
+<td>Run <code>pnpm audit</code> and apply security patches.</td>
+</tr>
+<tr>
+<td><strong>Review Vehicle Wear Warnings</strong></td>
+<td>Weekly</td>
+<td>In-App</td>
+<td>Check <code>/vehicles/components</code> for any parts reaching $\ge 85\%$ threshold.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="2-health-check-procedures">2. Health Check Procedures</h2>
+<h3 id="2-1-daily-3-minute-health-check">2.1 Daily 3-Minute Health Check</h3>
+<ol>
+<li>Open the platform home screen (<code>/</code>) on mobile or desktop.</li>
+<li>Confirm the <strong>Today's Agenda</strong> renders without network error toasts.</li>
+<li>Check the <strong>Activity Timeline</strong> (<code>/activity-timeline</code>) to verify recent entries are logged properly.</li>
+<li>Verify one push notification arrives or trigger a test notification in <strong>Settings</strong> (<code>/settings</code>).</li>
+</ol>
+<h3 id="2-2-weekly-review-health-check">2.2 Weekly Review Health Check</h3>
+<ol>
+<li>Navigate to <strong>Reports</strong> (<code>/reports</code>) and review weekly score aggregates.</li>
+<li>Verify <strong>Finance</strong> liquidity balances match active bank accounts.</li>
+<li>Check <strong>Vehicle</strong> odometer warnings to confirm no critical maintenance alerts are unacknowledged.</li>
+<li>Review <strong>Second Brain</strong> spaced repetition review queue (<code>/second-brain/review</code>).</li>
+</ol>
+<hr>
+<h2 id="3-incident-troubleshooting-matrix">3. Incident Troubleshooting Matrix</h2>
+<h3 id="incident-1-failed-to-fetch-or-postgrest-network-errors">Incident 1: "Failed to Fetch" or PostgREST Network Errors</h3>
+<ul>
+<li><strong>Symptom:</strong> UI displays red toast alert: "Failed to load data".</li>
+<li><strong>Root Cause:</strong> Supabase project paused due to free-tier inactivity, or network firewall blocking WebSocket connections.</li>
+<li><strong>Remedy:</strong></li>
+</ul>
+<ol>
+<li>Open Supabase Dashboard: <code>https://supabase.com/dashboard/project/mfkzyryotmsmevnweuws</code>.</li>
+<li>If project status is "Paused", click <strong>Restore project</strong> (takes ~60 seconds).</li>
+<li>Verify <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> match active settings.</li>
+</ol>
+<h3 id="incident-2-web-push-notifications-not-delivering">Incident 2: Web Push Notifications Not Delivering</h3>
+<ul>
+<li><strong>Symptom:</strong> Test push notification in <code>/settings</code> fails to appear on mobile or desktop.</li>
+<li><strong>Root Cause:</strong> Expired VAPID keys, missing Service Worker permissions, or iOS PWA not installed to Home Screen.</li>
+<li><strong>Remedy:</strong></li>
+</ul>
+<ol>
+<li>On iOS: Ensure the site is added to Home Screen via Safari Share sheet (required for iOS Web Push).</li>
+<li>In browser settings: Confirm notification permissions are set to "Allow".</li>
+<li>Navigate to <code>/settings</code>, click <strong>Generate New Keypair</strong>, and update <code>VAPID_PRIVATE_KEY</code> in Cloudflare Worker secrets.</li>
+</ol>
+<h3 id="incident-3-cloudflare-500-worker-error">Incident 3: Cloudflare 500 Worker Error</h3>
+<ul>
+<li><strong>Symptom:</strong> Browser shows Cloudflare 500 Internal Server Error.</li>
+<li><strong>Root Cause:</strong> Missing environment variable in <code>wrangler.jsonc</code> or unhandled edge promise rejection.</li>
+<li><strong>Remedy:</strong></li>
+</ul>
+<ol>
+<li>Execute <code>npx wrangler tail --name resiliessance --status error</code> in terminal.</li>
+<li>Inspect stack trace. Confirm all 4 environment variables are present in <code>vars</code>.</li>
+<li>If regression occurred following a deployment, execute zero-downtime rollback in Cloudflare Dashboard.</li>
+</ol>
+<hr>
+<h2 id="4-emergency-support-escalation-contacts">4. Emergency Support & Escalation Contacts</h2>
+<ul>
+<li><strong>Primary Support Channel:</strong> SquareShift Engineering Operations</li>
+<li><strong>Infrastructure Lead:</strong> SquareShift Cloud Operations Team</li>
+<li><strong>Database Administrator:</strong> Supabase Managed Cloud Platform Support</li>
+</ul>
+
+  <div class="doc-nav">
+    <a href="11_deployment_and_infrastructure_guide.html">&larr; Previous: Deployment and infrastructure guide</a>
+    <a href="../handover_pack.html">Index</a>
+    <a href="13_user_guide_and_admin_guide.html">Next: User guide and admin guide &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    SquareShift Technologies &copy; 2026. Resiliessance Personal Operating System Handover Documentation. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>

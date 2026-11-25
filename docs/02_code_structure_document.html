@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code structure document — Resiliessance Handover Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto+Condensed:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F1EA;
+  --text: #1C2A38;
+  --muted: #595959;
+  --heading: #0D5630;
+  --band: #1E3A8A;
+  --band-text: #FFFFFF;
+  --accent: #B8860B;
+  --gold: #D4AF37;
+  --rule: #C5B9AB;
+  --code-bg: #1E293B;
+  --code-text: #F8FAFC;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #1E3A8A; text-decoration: underline; text-decoration-color: var(--gold); }
+a:hover { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* Header band */
+.band { background: var(--band); color: var(--band-text); border-bottom: 6px solid var(--gold); }
+.band .wrap { padding-top: 36px; padding-bottom: 28px; }
+.nav-back { display: inline-flex; align-items: center; gap: 8px; color: #E2E8F0; text-decoration: none; font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+.nav-back:hover { color: #FFF; text-decoration: underline; }
+.band p.org { margin: 0 0 6px; font-weight: 500; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: #93C5FD; }
+.band h1 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.band p.meta { margin: 0; font-size: 16px; color: #CBD5E1; font-weight: 300; }
+
+main.content { padding: 40px 0 60px; }
+
+h1, h2, h3, h4 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--heading);
+  line-height: 1.2;
+}
+
+h2 { font-size: 28px; margin: 36px 0 14px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+h3 { font-size: 22px; margin: 24px 0 10px; color: #1E3A8A; }
+h4 { font-size: 18px; margin: 18px 0 8px; color: var(--accent); }
+
+p { margin: 0 0 16px; }
+
+ul, ol { margin: 0 0 20px; padding-left: 28px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 28px;
+  min-width: 480px;
+  background: #FFF;
+}
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--rule); border-radius: 4px; }
+th {
+  background: var(--surface);
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 14px;
+}
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  vertical-align: top;
+  font-size: 16px;
+}
+tr:nth-child(even) td { background: #FAFAF8; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 20px 0 26px;
+  border-left: 5px solid var(--gold);
+}
+code {
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 0.9em;
+  background: rgba(30, 58, 138, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #1E3A8A;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--gold);
+  font-style: normal;
+  color: var(--text);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 32px 0;
+}
+
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  border-top: 2px solid var(--rule);
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0 48px;
+  color: var(--muted);
+  font-size: 15px;
+  background: var(--surface);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .nav-back, .doc-nav { display: none; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  pre, table { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <a href="../handover_pack.html" class="nav-back">&larr; Back to Handover Pack Portal</a>
+    <p class="org">SquareShift Technologies &middot; Document 2 of 15</p>
+    <h1>Code structure document</h1>
+    <p class="meta">Resiliessance Personal Operating System &middot; Handover Documentation</p>
+  </div>
+</header>
+
+<main class="wrap content">
+<h1 id="code-structure-document-resiliessance-complete-repository-map">Code Structure Document: Resiliessance Complete Repository Map</h1>
+<p><strong>Document Version:</strong> 2.0 (Exhaustive Codebase Inventory)</p>
+<p><strong>Project:</strong> Resiliessance (Personal Operating System & Life ERP)</p>
+<p><strong>Author / Delivered By:</strong> SquareShift Engineering Team</p>
+<p><strong>Status:</strong> Approved for Handover</p>
+<hr>
+<h2 id="1-complete-repository-directory-tree">1. Complete Repository Directory Tree</h2>
+<pre><code>Resiliessance/
+├── app/                                # Next.js 16 App Router pages, layouts, and API routes
+│   ├── activity-timeline/              # Cross-domain chronological event stream
+│   │   ├── add-activity/               # Manual event logging form
+│   │   ├── day/                        # Single-day executive summary view
+│   │   ├── timeline/                   # Infinite scroll multi-domain event feed
+│   │   └── page.tsx                    # Activity timeline index
+│   ├── api/                            # Edge Serverless API route handlers
+│   │   ├── generate-vapid/             # Generates VAPID public/private keypairs
+│   │   ├── global-search/              # Omni full-text search across all modules
+│   │   └── push/                       # Web Push notification endpoints
+│   │       ├── config/                 # Returns public VAPID configuration
+│   │       ├── send/                   # Encrypts and dispatches push payloads
+│   │       └── subscribe/              # Registers/unregisters client push subscriptions
+│   ├── finance/                        # Personal finance, treasury &amp; wealth management
+│   │   ├── accounts/                   # Account management overview
+│   │   ├── add-asset/                  # Asset creation form
+│   │   ├── add-liability/              # Debt &amp; liability registration
+│   │   ├── add-receivable/             # Debtors &amp; loans given entry form
+│   │   ├── budget-plan/                # Monthly spending target setup
+│   │   ├── capital/                    # Capital breakdown overview
+│   │   │   ├── assets/                 # Fixed &amp; liquid assets balance sheet
+│   │   │   ├── liabilities/            # Amortization and liability tracking
+│   │   │   └── receivables/            # Outstanding receivables
+│   │   ├── current-budget/             # Real-time spend vs budget variance
+│   │   ├── daily-entry/                # End-of-day rapid transaction reconciliation
+│   │   ├── liquidity/                  # Cash, checking, savings, and wallets
+│   │   ├── net-worth/                  # Aggregated historical wealth trajectory
+│   │   ├── savings/                    # Virtual envelope savings allocations &amp; goals
+│   │   ├── subscriptions/              # Recurring bills, utilities, and subscriptions
+│   │   ├── transactions/               # Unified transaction processing
+│   │   │   ├── expense/                # Outflow transaction logger
+│   │   │   ├── income/                 # Inflow credit logger
+│   │   │   └── transfer/               # Inter-account fund transfers
+│   │   ├── update-asset/               # Asset revaluation &amp; updates
+│   │   ├── view-assets/                # Asset portfolio view
+│   │   ├── view-liability/             # Liability detail view
+│   │   └── view-receivable/            # Receivable detail view
+│   ├── habits/                         # Behavioral habit adherence system
+│   │   ├── add/                        # Habit registration wizard
+│   │   ├── daily-log/                  # Daily completion matrix
+│   │   ├── event-log/                  # Chronological habit execution log
+│   │   ├── manage/                     # Habit lifecycle manager
+│   │   │   ├── [id]/                   # Habit configuration editor
+│   │   │   ├── groups/                 # Category and group organizer
+│   │   │   └── inactive/               # Paused and seasonal habits
+│   │   └── view/                       # Multi-month heatmaps and streak analytics
+│   ├── inventory/                      # Physical inventory, warranties, and maintenance
+│   │   └── page.tsx                    # Asset registry, warranties, and wishlist
+│   ├── nutrition/                      # Nutrition, meal sequencing, and biometrics
+│   │   ├── biometrics/                 # Body weight, body fat, and measurements
+│   │   ├── library/                    # Food and recipe database
+│   │   │   ├── combos/                 # Grouped meal recipes
+│   │   │   └── foods/                  # Calibrated food items database
+│   │   └── logs/                       # Daily meal logger &amp; macronutrient summary
+│   ├── people/                         # Contact directory, family tree, and Tamil kinship
+│   │   ├── birthdays/                  # Upcoming birthdays calendar
+│   │   ├── directory/                  # Rolodex with tags, categories, and contact info
+│   │   ├── heritage/                   # Graphical ancestral blood tree canvas
+│   │   └── relationships/              # Tamil relationship calculator &amp; dictionary
+│   ├── pets/                           # Pet profiles, daily logs, and veterinary health
+│   │   ├── add/                        # Pet registration form
+│   │   ├── pets/                       # Pet profiles list
+│   │   │   └── [id]/                   # Individual pet medical &amp; feeding log
+│   │   └── page.tsx                    # Pet module overview
+│   ├── quick-add/                      # High-speed omni-entry modal interface
+│   │   ├── daily/                      # Rapid daily shortcut launcher
+│   │   ├── monthly/                    # Monthly targets entry sheet
+│   │   └── weekly/                     # Weekly planning sheet
+│   ├── reports/                        # Multi-timeframe analytics &amp; correlation intelligence
+│   │   ├── all/                        # Master KPI executive dashboard
+│   │   ├── correlations/               # Cross-domain statistical correlation engine
+│   │   ├── finance/                    # Spending trends, income, and category breakdown
+│   │   ├── habits/                     # Habit consistency &amp; adherence reports
+│   │   ├── nutrition/                  # Caloric and macronutrient distribution reports
+│   │   ├── pets/                       # Pet expense and health logs report
+│   │   ├── skills/                     # Skill practice hours &amp; milestone trajectory
+│   │   ├── summary/                    # Executive roll-up summaries
+│   │   │   ├── monthly/                # Monthly comparative reviews
+│   │   │   ├── weekly/                 # Weekly progress summaries
+│   │   │   └── yearly/                 # Annual year-in-review analytics
+│   │   ├── tasks/                      # Task completion velocity and backlog stats
+│   │   ├── vehicles/                   # Fuel consumption, mileage, and cost reports
+│   │   └── workout/                    # Strength progression and volume reports
+│   ├── second-brain/                   # Zettelkasten knowledge base &amp; spaced repetition
+│   │   ├── cards/                      # Atomic knowledge card repository
+│   │   ├── inbox/                      # Quick capture inbox
+│   │   └── review/                     # Spaced repetition review queue (SM-2)
+│   ├── settings/                       # System settings, notifications, theme engine
+│   ├── skills/                         # Skill acquisition &amp; mastery ledger
+│   │   ├── archive/                    # Mastered and inactive skills
+│   │   ├── focus/                      # Active skills under deliberate practice
+│   │   └── plan/                       # Structured learning curriculum
+│   ├── squareshift/                    # SquareShift workspace &amp; deep-work projects
+│   │   ├── [id]/                       # Project workspace, action tasks, and milestones
+│   │   ├── notes/                      # Markdown project documentation
+│   │   └── today/                      # Today&#x27;s action tasks focus list
+│   ├── tasks/                          # General GTD task management suite
+│   │   ├── inbox/                      # Unsorted task triage
+│   │   ├── today/                      # Priority today to-dos
+│   │   ├── week/                       # 7-day schedule calendar
+│   │   └── workspace/                  # Categorized task grid
+│   ├── vehicles/                       # Fleet manager, fuel logs, and component wear
+│   │   ├── components/                 # Dual-threshold wear degradation engine
+│   │   ├── fuel/                       # Fuel receipts and efficiency calculation
+│   │   ├── master/                     # Fleet registry and vehicle profiles
+│   │   ├── mileage/                    # Odometer log history
+│   │   └── service/                    # Maintenance records and repair receipts
+│   ├── workout/                        # Resistance training suite
+│   │   ├── history/                    # Historical workout logs
+│   │   │   ├── day/                    # Single workout detailed breakdown
+│   │   │   └── week/                   # Weekly training volume view
+│   │   ├── logger/                     # Real-time workout execution sheet
+│   │   ├── stopwatch/                  # High-contrast precision workout stopwatch
+│   │   ├── templates/                  # Routine builder (exercises, sets, target reps)
+│   │   └── timer/                      # Recovery interval rest countdown timer
+│   ├── globals.css                     # Tailwind CSS v4 design tokens and base styles
+│   ├── layout.tsx                      # Root HTML shell, providers, theme script
+│   ├── manifest.ts                     # Web App Manifest for mobile PWA installation
+│   └── page.tsx                        # Dashboard home: Today&#x27;s agenda, Life Score, metrics
+├── components/                         # Reusable React UI components and layouts
+│   ├── ui/                             # Primitives (Dialog, Button, Card, Dropdown, Table, Input, etc.)
+│   ├── dock/                           # Floating bottom navigation dock for mobile/desktop
+│   ├── finance/                        # Financial visual widgets, charts, and budget bars
+│   ├── habits/                         # Habit matrices, adherence heatmaps, streak badges
+│   ├── people/                         # Blood tree canvas, relationship cards
+│   └── reports/                        # Recharts correlation graphs and executive summary cards
+├── hooks/                              # Custom React hooks (useDialog, usePush, useMobile, etc.)
+├── lib/                                # Shared libraries, utilities, algorithms, and services
+│   ├── services/                       # Typed business domain services (PostgREST queries)
+│   │   ├── activity.ts                 # Activity timeline aggregation
+│   │   ├── base.ts                     # Shared query base class
+│   │   ├── bloodTree.ts                # Kinship graph generation &amp; ancestor linking
+│   │   ├── diet.ts                     # Nutrition, calories, and macros
+│   │   ├── finance.ts                  # Accounts, expenses, assets, liabilities, envelopes
+│   │   ├── habits.ts                   # Habit data logging and management
+│   │   ├── inventory.ts                # Inventory items, maintenance, warranties, wishlist
+│   │   ├── people.ts                   # Contacts, family members, birthdays
+│   │   ├── pets.ts                     # Pet profiles, daily logs, medications
+│   │   ├── relationshipEngine.ts       # Kinship LCA traversal and Tamil terminology resolution
+│   │   ├── relationships.ts            # Relationship graph utilities
+│   │   ├── skills.ts                   # Practice logs and skill mastery
+│   │   ├── tasks.ts                    # Task manager and action tasks
+│   │   ├── vehicles.ts                 # Fleet config, fuel, mileage, and components
+│   │   └── workout.ts                  # Templates, exercises, sets, and scheduled sessions
+│   ├── types/                          # TypeScript interface definitions across all domains
+│   ├── blockParser.ts                  # One-line natural language quick-entry parser
+│   ├── habit-scoring.ts                # Deterministic habit scoring &amp; streak evaluation
+│   ├── habit-ui-utils.tsx              # Habit visual color and icon utilities
+│   ├── navigation.tsx                  # Tab navigation registry and routing metadata
+│   ├── supabase.ts                     # Supabase client singleton initialization
+│   ├── task-recurrence.ts              # Recurrence rules engine calculating next due dates
+│   ├── utils.ts                        # Styling (cn / clsx / twMerge) utilities
+│   └── vehicle-calculations.ts         # Dual-threshold vehicle component wear calculations
+├── public/                             # Static assets, favicon, service worker (sw.js)
+├── open-next.config.ts                 # OpenNext configuration for Cloudflare Workers
+├── wrangler.jsonc                      # Cloudflare Wrangler deployment configuration
+├── next.config.mjs                     # Next.js configuration
+├── package.json                        # Dependencies, build scripts, and engine specs
+└── schema.sql                          # Complete PostgreSQL database DDL schema and RLS policies</code></pre>
+<hr>
+<h2 id="2-domain-services-breakdown-lib-services">2. Domain Services Breakdown (<code>lib/services/</code>)</h2>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Service File</th>
+<th>Domain</th>
+<th>Key Methods & Exported Responsibilities</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong><code>finance.ts</code></strong></td>
+<td>Personal Finance</td>
+<td><code>getLiquidityAccounts()</code>, <code>saveLiquidityAccount()</code>, <code>getExpenses()</code>, <code>insertExpense()</code>, <code>getAssets()</code>, <code>saveAsset()</code>, <code>getLiabilities()</code>, <code>saveLiability()</code>, <code>getBudgetPlans()</code>, <code>saveBudgetPlan()</code>, <code>getSubscriptions()</code>, <code>saveSubscription()</code></td>
+</tr>
+<tr>
+<td><strong><code>habits.ts</code></strong></td>
+<td>Habits</td>
+<td><code>getHabits()</code>, <code>getHabitData(date)</code>, <code>upsertHabitData()</code>, <code>deleteHabitData()</code>, <code>saveHabitConfig()</code></td>
+</tr>
+<tr>
+<td><strong><code>diet.ts</code></strong></td>
+<td>Nutrition</td>
+<td><code>getDailyLogs(date)</code>, <code>logMeal()</code>, <code>deleteMeal()</code>, <code>getFoodLibrary()</code>, <code>saveFood()</code>, <code>getCombos()</code>, <code>saveCombo()</code>, <code>getBiometrics()</code>, <code>logBiometrics()</code></td>
+</tr>
+<tr>
+<td><strong><code>workout.ts</code></strong></td>
+<td>Workouts</td>
+<td><code>getTemplates()</code>, <code>saveTemplate()</code>, <code>deleteTemplate()</code>, <code>getScheduledWorkouts()</code>, <code>scheduleWorkout()</code>, <code>logWorkoutSession()</code></td>
+</tr>
+<tr>
+<td><strong><code>tasks.ts</code></strong></td>
+<td>Tasks</td>
+<td><code>getTasks()</code>, <code>saveTask()</code>, <code>updateTaskStatus()</code>, <code>deleteTask()</code>, <code>getActionTasks()</code>, <code>toggleActionTaskToday()</code>, <code>toggleActionTaskPriority()</code></td>
+</tr>
+<tr>
+<td><strong><code>relationshipEngine.ts</code></strong></td>
+<td>Heritage & Kinship</td>
+<td><code>findShortestKinshipPath()</code>, <code>resolveTamilKinshipTerm()</code>, <code>calculateGenerationOffset()</code>, <code>getLowestCommonAncestor()</code></td>
+</tr>
+<tr>
+<td><strong><code>bloodTree.ts</code></strong></td>
+<td>Family Tree</td>
+<td><code>buildFamilyGraph()</code>, <code>getGenerationalLevels()</code>, <code>resolveSpousalBranches()</code></td>
+</tr>
+<tr>
+<td><strong><code>vehicles.ts</code></strong></td>
+<td>Vehicles</td>
+<td><code>getVehicles()</code>, <code>saveVehicle()</code>, <code>getFuelLogs()</code>, <code>insertFuelLog()</code>, <code>getComponents()</code>, <code>saveComponent()</code>, <code>retireComponent()</code></td>
+</tr>
+<tr>
+<td><strong><code>inventory.ts</code></strong></td>
+<td>Inventory</td>
+<td><code>getItems()</code>, <code>saveItem()</code>, <code>getMaintenanceSchedules()</code>, <code>logMaintenance()</code>, <code>getWishlist()</code>, <code>saveWishlistItem()</code></td>
+</tr>
+<tr>
+<td><strong><code>skills.ts</code></strong></td>
+<td>Skills</td>
+<td><code>getSkills()</code>, <code>saveSkill()</code>, <code>logPracticeSession()</code>, <code>archiveSkill()</code></td>
+</tr>
+<tr>
+<td><strong><code>pets.ts</code></strong></td>
+<td>Pets</td>
+<td><code>getPets()</code>, <code>savePet()</code>, <code>getPetLogs()</code>, <code>logPetCare()</code>, <code>getMedications()</code></td>
+</tr>
+<tr>
+<td><strong><code>activity.ts</code></strong></td>
+<td>Timeline</td>
+<td><code>getTimelineActivities()</code>, <code>logManualActivity()</code>, <code>aggregateCrossDomainEvents()</code></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="3-algorithmic-engines-in-lib">3. Algorithmic Engines in <code>lib/</code></h2>
+<ol>
+<li><strong><code>lib/blockParser.ts</code>:</strong> Natural language tokenizer and entity extractor converting strings like <code>&quot;expense 45 Groceries Whole Foods&quot;</code> or <code>&quot;petrol 1200 shell odo 42150&quot;</code> into structured database records.</li>
+<li><strong><code>lib/habit-scoring.ts</code>:</strong> Pure algorithmic engine evaluating habit targets against discrete performance categories: <code>Success</code>, <code>Tolerance</code>, <code>Critical</code>, <code>Failure</code>, <code>Joker</code>, and <code>Not Entered</code>.</li>
+<li><strong><code>lib/task-recurrence.ts</code>:</strong> Calculates next due date for recurrent tasks across fixed intervals, specific days of week, or calendar months.</li>
+<li><strong><code>lib/vehicle-calculations.ts</code>:</strong> Computes component degradation based on dual thresholds:</li>
+</ol>
+<p>$$\text{Wear} = \max\left(\frac{\Delta \text{Odometer}}{\text{Limit Odo}}, \frac{\Delta \text{Months}}{\text{Limit Months}}\right) \times 100\%$$</p>
+<hr>
+<h2 id="4-configuration-files-environment-variables">4. Configuration Files & Environment Variables</h2>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Variable / File</th>
+<th>Environment</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>NEXT_PUBLIC_SUPABASE_URL</code></td>
+<td>Public / Client</td>
+<td>PostgREST endpoint URL</td>
+</tr>
+<tr>
+<td><code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code></td>
+<td>Public / Client</td>
+<td>Supabase public anonymous access key</td>
+</tr>
+<tr>
+<td><code>NEXT_PUBLIC_VAPID_PUBLIC_KEY</code></td>
+<td>Public / Client</td>
+<td>Web Push subscription public key</td>
+</tr>
+<tr>
+<td><code>VAPID_PRIVATE_KEY</code></td>
+<td>Secret / Server</td>
+<td>Web Push payload signing private key</td>
+</tr>
+<tr>
+<td><code>wrangler.jsonc</code></td>
+<td>Build / Cloudflare</td>
+<td>Worker entry (<code>.open-next/worker.js</code>), compatibility date, edge assets binding</td>
+</tr>
+<tr>
+<td><code>open-next.config.ts</code></td>
+<td>Build / OpenNext</td>
+<td>Directs OpenNext compiler to package Next.js 16 into Cloudflare Worker bundle</td>
+</tr>
+<tr>
+<td><code>next.config.mjs</code></td>
+<td>Next.js Engine</td>
+<td>Next.js bundler settings, image domains, and optimizations</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="5-third-party-dependencies-versions">5. Third-Party Dependencies & Versions</h2>
+<ul>
+<li><strong>Next.js:</strong> <code>16.2.4</code> (App Router, Server Components)</li>
+<li><strong>React & React-DOM:</strong> <code>19.2.4</code></li>
+<li><strong>Supabase Client:</strong> <code>@supabase/supabase-js</code> <code>^2.100.1</code></li>
+<li><strong>Cloudflare & OpenNext:</strong> <code>@opennextjs/cloudflare</code> <code>^1.19.3</code>, <code>wrangler</code> <code>^4.59.2</code></li>
+<li><strong>Tailwind CSS:</strong> <code>tailwindcss</code> <code>^4.2.1</code>, <code>@tailwindcss/postcss</code> <code>^4.2.1</code></li>
+<li><strong>UI Primitives:</strong> <code>radix-ui</code> <code>^1.4.3</code>, <code>class-variance-authority</code> <code>^0.7.1</code>, <code>clsx</code> <code>^2.1.1</code>, <code>tailwind-merge</code> <code>^3.5.0</code></li>
+<li><strong>Iconography:</strong> <code>lucide-react</code> <code>^1.7.0</code>, <code>@phosphor-icons/react</code> <code>^2.1.10</code></li>
+<li><strong>Charts & Visualization:</strong> <code>recharts</code> <code>^3.8.1</code></li>
+<li><strong>Push Notification Encryption:</strong> <code>@block65/webcrypto-web-push</code> <code>^1.0.2</code>, <code>web-push</code> <code>^3.6.7</code></li>
+<li><strong>Toasts & Feedback:</strong> <code>sonner</code> <code>^2.0.7</code></li>
+<li><strong>Date Arithmetic:</strong> <code>date-fns</code> <code>^4.1.0</code></li>
+</ul>
+<hr>
+<h2 id="6-how-to-run-test-and-build-locally">6. How to Run, Test, and Build Locally</h2>
+<pre><code># 1. Install dependencies
+pnpm install
+
+# 2. Start local development server (runs with 2GB Node heap allocated)
+pnpm dev
+
+# 3. Run TypeScript typecheck
+pnpm typecheck
+
+# 4. Run ESLint code quality checks
+pnpm lint
+
+# 5. Build Cloudflare Worker production bundle
+pnpm pages:build</code></pre>
+
+  <div class="doc-nav">
+    <a href="01_technical_design_document.html">&larr; Previous: Technical design document</a>
+    <a href="../handover_pack.html">Index</a>
+    <a href="03_code_review_report.html">Next: Code review report &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    SquareShift Technologies &copy; 2026. Resiliessance Personal Operating System Handover Documentation. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>

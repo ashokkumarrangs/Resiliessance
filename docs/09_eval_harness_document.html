@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eval harness document — Resiliessance Handover Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto+Condensed:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F1EA;
+  --text: #1C2A38;
+  --muted: #595959;
+  --heading: #0D5630;
+  --band: #1E3A8A;
+  --band-text: #FFFFFF;
+  --accent: #B8860B;
+  --gold: #D4AF37;
+  --rule: #C5B9AB;
+  --code-bg: #1E293B;
+  --code-text: #F8FAFC;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #1E3A8A; text-decoration: underline; text-decoration-color: var(--gold); }
+a:hover { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* Header band */
+.band { background: var(--band); color: var(--band-text); border-bottom: 6px solid var(--gold); }
+.band .wrap { padding-top: 36px; padding-bottom: 28px; }
+.nav-back { display: inline-flex; align-items: center; gap: 8px; color: #E2E8F0; text-decoration: none; font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+.nav-back:hover { color: #FFF; text-decoration: underline; }
+.band p.org { margin: 0 0 6px; font-weight: 500; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: #93C5FD; }
+.band h1 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.band p.meta { margin: 0; font-size: 16px; color: #CBD5E1; font-weight: 300; }
+
+main.content { padding: 40px 0 60px; }
+
+h1, h2, h3, h4 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--heading);
+  line-height: 1.2;
+}
+
+h2 { font-size: 28px; margin: 36px 0 14px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+h3 { font-size: 22px; margin: 24px 0 10px; color: #1E3A8A; }
+h4 { font-size: 18px; margin: 18px 0 8px; color: var(--accent); }
+
+p { margin: 0 0 16px; }
+
+ul, ol { margin: 0 0 20px; padding-left: 28px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 28px;
+  min-width: 480px;
+  background: #FFF;
+}
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--rule); border-radius: 4px; }
+th {
+  background: var(--surface);
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 14px;
+}
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  vertical-align: top;
+  font-size: 16px;
+}
+tr:nth-child(even) td { background: #FAFAF8; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 20px 0 26px;
+  border-left: 5px solid var(--gold);
+}
+code {
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 0.9em;
+  background: rgba(30, 58, 138, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #1E3A8A;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--gold);
+  font-style: normal;
+  color: var(--text);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 32px 0;
+}
+
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  border-top: 2px solid var(--rule);
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0 48px;
+  color: var(--muted);
+  font-size: 15px;
+  background: var(--surface);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .nav-back, .doc-nav { display: none; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  pre, table { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <a href="../handover_pack.html" class="nav-back">&larr; Back to Handover Pack Portal</a>
+    <p class="org">SquareShift Technologies &middot; Document 9 of 15</p>
+    <h1>Eval harness document</h1>
+    <p class="meta">Resiliessance Personal Operating System &middot; Handover Documentation</p>
+  </div>
+</header>
+
+<main class="wrap content">
+<h1 id="eval-harness-algorithmic-verification-document">Eval Harness & Algorithmic Verification Document</h1>
+<p><strong>Document Version:</strong> 2.0 (Deterministic Test Suites & Verification Gates)</p>
+<p><strong>Project:</strong> Resiliessance (Personal Operating System & Life ERP)</p>
+<p><strong>Author / Delivered By:</strong> SquareShift Engineering Team</p>
+<p><strong>Status:</strong> Approved for Handover</p>
+<hr>
+<h2 id="1-overview-verification-scope">1. Overview & Verification Scope</h2>
+<p>Resiliessance contains multiple interconnected algorithmic engines where logic regressions could compromise financial balance sheets, habit streaks, or genealogical calculations. The evaluation harness validates:</p>
+<ol>
+<li><strong>Habit Scoring & Streak Protection (<code>lib/habit-scoring.ts</code>)</strong></li>
+<li><strong>Kinship & Tamil Nomenclature Resolution (<code>lib/relationshipEngine.ts</code>)</strong></li>
+<li><strong>Task Recurrence Forward Scheduling (<code>lib/task-recurrence.ts</code>)</strong></li>
+<li><strong>Vehicle Wear Dual-Threshold Degradation (<code>lib/vehicle-calculations.ts</code>)</strong></li>
+<li><strong>Nutrition Macronutrient & Caloric Aggregation (<code>lib/services/diet.ts</code>)</strong></li>
+<li><strong>Savings Envelope Liquidity Allocation Balance (<code>lib/services/finance.ts</code>)</strong></li>
+<li><strong>Quick-Add Natural Language Block Tokenizer (<code>lib/blockParser.ts</code>)</strong></li>
+</ol>
+<hr>
+<h2 id="2-comprehensive-test-suites-expected-outcomes">2. Comprehensive Test Suites & Expected Outcomes</h2>
+<h3 id="2-1-habit-scoring-engine-test-cases">2.1 Habit Scoring Engine Test Cases</h3>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Test Case</th>
+<th>Configuration</th>
+<th>Logged Input</th>
+<th>Expected Status</th>
+<th>Streak Effect</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Target Met</td>
+<td>Target: 2000 ml water</td>
+<td>2000 ml</td>
+<td><code>Success</code></td>
+<td>Increments (+1)</td>
+</tr>
+<tr>
+<td>Within Tolerance</td>
+<td>Target: 10,000 steps, tol: 15%</td>
+<td>8,800 steps</td>
+<td><code>Tolerance</code></td>
+<td>Increments (+1)</td>
+</tr>
+<tr>
+<td>Severe Underperformance</td>
+<td>Target: 10,000 steps</td>
+<td>4,000 steps</td>
+<td><code>Critical</code></td>
+<td>Breaks streak</td>
+</tr>
+<tr>
+<td>Zero / Missed</td>
+<td>Target: 45 min reading</td>
+<td>0 min</td>
+<td><code>Failure</code></td>
+<td>Breaks streak</td>
+</tr>
+<tr>
+<td>Joker Rest Day</td>
+<td>Target: Workout, Joker Claimed: true</td>
+<td>Missed</td>
+<td><code>Joker</code></td>
+<td><strong>Streak Preserved</strong></td>
+</tr>
+<tr>
+<td>Off-Schedule Day</td>
+<td>Frequency: Mon/Wed/Fri, Current: Tuesday</td>
+<td>null</td>
+<td><code>Not Entered</code></td>
+<td><strong>No Penalty</strong></td>
+</tr>
+</tbody></table></div>
+<h3 id="2-2-kinship-resolution-tamil-terminology-test-cases">2.2 Kinship Resolution & Tamil Terminology Test Cases</h3>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Relationship Test</th>
+<th>Source Person</th>
+<th>Target Relative</th>
+<th>Generational Offset</th>
+<th>Expected English</th>
+<th>Expected Tamil Nomenclature</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Paternal Uncle</td>
+<td>Self</td>
+<td>Father's Elder Brother</td>
+<td>$+1$</td>
+<td>Paternal Elder Uncle</td>
+<td><em>Periyappa</em></td>
+</tr>
+<tr>
+<td>Paternal Uncle</td>
+<td>Self</td>
+<td>Father's Younger Brother</td>
+<td>$+1$</td>
+<td>Paternal Younger Uncle</td>
+<td><em>Chithappa</em></td>
+</tr>
+<tr>
+<td>Maternal Aunt</td>
+<td>Self</td>
+<td>Mother's Younger Sister</td>
+<td>$+1$</td>
+<td>Maternal Younger Aunt</td>
+<td><em>Chithi</em></td>
+</tr>
+<tr>
+<td>Maternal Uncle</td>
+<td>Self</td>
+<td>Mother's Brother</td>
+<td>$+1$</td>
+<td>Maternal Uncle</td>
+<td><em>Mama</em></td>
+</tr>
+<tr>
+<td>Cross-Cousin</td>
+<td>Male Speaker</td>
+<td>Father's Sister's Son (Elder)</td>
+<td>$0$</td>
+<td>Paternal Cross-Cousin</td>
+<td><em>Athan / Machan</em></td>
+</tr>
+<tr>
+<td>Cross-Cousin</td>
+<td>Male Speaker</td>
+<td>Mother's Brother's Daughter</td>
+<td>$0$</td>
+<td>Maternal Cross-Cousin</td>
+<td><em>Machi / Kolundiyaal</em></td>
+</tr>
+<tr>
+<td>Grandfather</td>
+<td>Self</td>
+<td>Mother's Father</td>
+<td>$+2$</td>
+<td>Maternal Grandfather</td>
+<td><em>Thatha</em></td>
+</tr>
+</tbody></table></div>
+<h3 id="2-3-task-recurrence-scheduling-test-cases">2.3 Task Recurrence Scheduling Test Cases</h3>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Pattern</th>
+<th>Base Due Date</th>
+<th>Completed At</th>
+<th>Next Generated Due Date</th>
+<th>Validation Rule</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Daily</td>
+<td>2026-11-18</td>
+<td>2026-11-18</td>
+<td>2026-11-19</td>
+<td>Exactly $+1$ Calendar Day</td>
+</tr>
+<tr>
+<td>Weekly (Mon & Thu)</td>
+<td>2026-11-16 (Mon)</td>
+<td>2026-11-16</td>
+<td>2026-11-19 (Thu)</td>
+<td>Steps to next scheduled day</td>
+</tr>
+<tr>
+<td>Monthly</td>
+<td>2026-01-31</td>
+<td>2026-01-31</td>
+<td>2026-02-28</td>
+<td>Clamps to valid end-of-month</td>
+</tr>
+<tr>
+<td>Interval Anchor</td>
+<td>2026-11-01 (Every 10 days)</td>
+<td>2026-11-03</td>
+<td>2026-11-11</td>
+<td>Advances from base anchor</td>
+</tr>
+</tbody></table></div>
+<h3 id="2-4-vehicle-wear-dual-threshold-degradation-test-cases">2.4 Vehicle Wear Dual-Threshold Degradation Test Cases</h3>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Component</th>
+<th>Installed Odo</th>
+<th>Current Odo</th>
+<th>Limit Odo</th>
+<th>Installed Date</th>
+<th>Current Date</th>
+<th>Limit Months</th>
+<th>Odo Wear %</th>
+<th>Time Wear %</th>
+<th>Effective Wear % & Status</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Engine Oil</td>
+<td>40,000 km</td>
+<td>49,000 km</td>
+<td>10,000 km</td>
+<td>2026-01-01</td>
+<td>2026-06-01</td>
+<td>12 mo</td>
+<td>$90\%$</td>
+<td>$41.6\%$</td>
+<td><strong>90% (Amber Warning)</strong></td>
+</tr>
+<tr>
+<td>Brake Pads</td>
+<td>30,000 km</td>
+<td>35,000 km</td>
+<td>20,000 km</td>
+<td>2024-01-01</td>
+<td>2026-11-01</td>
+<td>24 mo</td>
+<td>$25\%$</td>
+<td>$141.6\%$</td>
+<td><strong>141.6% (Red Critical Due)</strong></td>
+</tr>
+</tbody></table></div>
+<h3 id="2-5-quick-add-block-parser-tokenizer-test-cases">2.5 Quick-Add Block Parser Tokenizer Test Cases</h3>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Input String</th>
+<th>Parsed Module</th>
+<th>Extracted Attributes</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>&quot;expense 45 Groceries Whole Foods&quot;</code></td>
+<td>Finance</td>
+<td>Amount: 45, Category: "Groceries", Vendor: "Whole Foods"</td>
+</tr>
+<tr>
+<td><code>&quot;petrol 1200 Shell odo 42150&quot;</code></td>
+<td>Vehicle & Finance</td>
+<td>Cost: 1200, Station: "Shell", Odometer: 42150</td>
+</tr>
+<tr>
+<td><code>&quot;habit Water 2500&quot;</code></td>
+<td>Habits</td>
+<td>Habit: "Water", Value: 2500</td>
+</tr>
+<tr>
+<td><code>&quot;task Finish Q4 report due 2026-11-25 priority high&quot;</code></td>
+<td>Tasks</td>
+<td>Title: "Finish Q4 report", Due: 2026-11-25, Priority: "high"</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="3-running-verification-release-pass-gates">3. Running Verification & Release Pass Gates</h2>
+<p>To execute all TypeScript checks and code validations before committing a release:</p>
+<pre><code># 1. Strict TypeScript compile verification
+pnpm typecheck
+
+# 2. ESLint code quality scan
+pnpm lint
+
+# 3. Production build test
+pnpm pages:build</code></pre>
+<h3 id="release-criteria">Release Criteria:</h3>
+<ul>
+<li>Zero typecheck errors (<code>tsc --noEmit</code> exits with status 0).</li>
+<li>Zero ESLint syntax errors.</li>
+<li>100% test case pass rate on all deterministic rule tables above.</li>
+</ul>
+
+  <div class="doc-nav">
+    <a href="08_observability_guide.html">&larr; Previous: Observability guide</a>
+    <a href="../handover_pack.html">Index</a>
+    <a href="10_test_report_and_uat_signoff.html">Next: Test report and UAT sign-off &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    SquareShift Technologies &copy; 2026. Resiliessance Personal Operating System Handover Documentation. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>

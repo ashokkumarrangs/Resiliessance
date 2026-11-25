@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security guidelines — Resiliessance Handover Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto+Condensed:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F1EA;
+  --text: #1C2A38;
+  --muted: #595959;
+  --heading: #0D5630;
+  --band: #1E3A8A;
+  --band-text: #FFFFFF;
+  --accent: #B8860B;
+  --gold: #D4AF37;
+  --rule: #C5B9AB;
+  --code-bg: #1E293B;
+  --code-text: #F8FAFC;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #1E3A8A; text-decoration: underline; text-decoration-color: var(--gold); }
+a:hover { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* Header band */
+.band { background: var(--band); color: var(--band-text); border-bottom: 6px solid var(--gold); }
+.band .wrap { padding-top: 36px; padding-bottom: 28px; }
+.nav-back { display: inline-flex; align-items: center; gap: 8px; color: #E2E8F0; text-decoration: none; font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+.nav-back:hover { color: #FFF; text-decoration: underline; }
+.band p.org { margin: 0 0 6px; font-weight: 500; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: #93C5FD; }
+.band h1 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.band p.meta { margin: 0; font-size: 16px; color: #CBD5E1; font-weight: 300; }
+
+main.content { padding: 40px 0 60px; }
+
+h1, h2, h3, h4 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--heading);
+  line-height: 1.2;
+}
+
+h2 { font-size: 28px; margin: 36px 0 14px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+h3 { font-size: 22px; margin: 24px 0 10px; color: #1E3A8A; }
+h4 { font-size: 18px; margin: 18px 0 8px; color: var(--accent); }
+
+p { margin: 0 0 16px; }
+
+ul, ol { margin: 0 0 20px; padding-left: 28px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 28px;
+  min-width: 480px;
+  background: #FFF;
+}
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--rule); border-radius: 4px; }
+th {
+  background: var(--surface);
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 14px;
+}
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  vertical-align: top;
+  font-size: 16px;
+}
+tr:nth-child(even) td { background: #FAFAF8; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 20px 0 26px;
+  border-left: 5px solid var(--gold);
+}
+code {
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 0.9em;
+  background: rgba(30, 58, 138, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #1E3A8A;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--gold);
+  font-style: normal;
+  color: var(--text);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 32px 0;
+}
+
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  border-top: 2px solid var(--rule);
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0 48px;
+  color: var(--muted);
+  font-size: 15px;
+  background: var(--surface);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .nav-back, .doc-nav { display: none; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  pre, table { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <a href="../handover_pack.html" class="nav-back">&larr; Back to Handover Pack Portal</a>
+    <p class="org">SquareShift Technologies &middot; Document 7 of 15</p>
+    <h1>Security guidelines</h1>
+    <p class="meta">Resiliessance Personal Operating System &middot; Handover Documentation</p>
+  </div>
+</header>
+
+<main class="wrap content">
+<h1 id="security-guidelines-resiliessance-platform-protection">Security Guidelines: Resiliessance Platform Protection</h1>
+<p><strong>Document Version:</strong> 2.0 (Comprehensive Security & Compliance Protocol)</p>
+<p><strong>Project:</strong> Resiliessance (Personal Operating System & Life ERP)</p>
+<p><strong>Author / Delivered By:</strong> SquareShift Engineering Team</p>
+<p><strong>Status:</strong> Approved for Handover</p>
+<hr>
+<h2 id="1-security-architecture-threat-model">1. Security Architecture & Threat Model</h2>
+<p>Resiliessance centralizes highly sensitive personal data: financial account balances, net worth, liabilities, personal health logs, dietary biometrics, physical vehicle telemetry, and genealogical family records. Security is enforced through multi-layered defenses:</p>
+<pre><code>[Client PWA / Browser]
+        │  HTTPS Strict TLS 1.3 / Strict-Transport-Security (HSTS)
+        ▼
+[Cloudflare Edge Network &amp; WAF]
+  - Cloudflare Worker Edge Sandbox (nodejs_compat + OpenNext)
+  - Environment Secret Isolation (vars vs wrangler secrets)
+        │
+        ▼  PostgREST HTTPS API over TLS with JWT Bearer
+[Supabase Relational Cloud Engine]
+  - PostgreSQL 15+ with Row Level Security (RLS) on all 30+ tables
+  - Automated Daily Backups &amp; Point-in-Time Recovery (PITR)
+  - Data Encrypted at Rest (AES-256) and in Transit (TLS 1.3)</code></pre>
+<hr>
+<h2 id="2-row-level-security-rls-multi-user-hardening">2. Row Level Security (RLS) & Multi-User Hardening</h2>
+<h3 id="2-1-baseline-single-user-implementation">2.1 Baseline Single-User Implementation</h3>
+<p>Currently, all tables in <code>schema.sql</code> have RLS explicitly enabled:</p>
+<pre><code>ALTER TABLE table_name ENABLE ROW LEVEL SECURITY;
+CREATE POLICY &quot;Allow anonymous read/write&quot; ON table_name FOR ALL USING (true) WITH CHECK (true);</code></pre>
+<p>This architecture facilitates streamlined single-user development while establishing the structural requirement that no queries bypass the RLS engine.</p>
+<h3 id="2-2-production-multi-user-hardening-migration-group-01-foundation-safety">2.2 Production Multi-User Hardening Migration (Group 01 · Foundation & Safety)</h3>
+<p>To enforce strict multi-tenant isolation, execute the following SQL migration:</p>
+<ol>
+<li><strong>Add <code>user_id</code> Foreign Key Column to All Tables:</strong></li>
+</ol>
+<p>```sql</p>
+<p>ALTER TABLE liquidity ADD COLUMN user_id UUID REFERENCES auth.users(id) DEFAULT auth.uid();</p>
+<p>ALTER TABLE history_expenses ADD COLUMN user_id UUID REFERENCES auth.users(id) DEFAULT auth.uid();</p>
+<p>ALTER TABLE habit_data ADD COLUMN user_id UUID REFERENCES auth.users(id) DEFAULT auth.uid();</p>
+<p>-- (Repeat across all application tables)</p>
+<p>```</p>
+<ol>
+<li><strong>Replace Permissive Policies with User-Isolated Policies:</strong></li>
+</ol>
+<p>```sql</p>
+<p>DROP POLICY IF EXISTS "Allow anonymous read/write" ON liquidity;</p>
+<p>CREATE POLICY "User isolated access on liquidity" ON liquidity</p>
+<p>FOR ALL</p>
+<p>USING (auth.uid() = user_id)</p>
+<p>WITH CHECK (auth.uid() = user_id);</p>
+<p>```</p>
+<ol>
+<li><strong>Supabase Auth Integration:</strong> Enable Supabase Email Magic Links or Passkeys (<code>@supabase/auth-ui-react</code>) to restrict access exclusively to authenticated owners.</li>
+</ol>
+<hr>
+<h2 id="3-secret-api-key-management-protocol">3. Secret & API Key Management Protocol</h2>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Credential</th>
+<th>Exposure</th>
+<th>Storage Location</th>
+<th>Sensitivity</th>
+<th>Rotation Procedure</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>NEXT_PUBLIC_SUPABASE_URL</code></td>
+<td>Public / Client</td>
+<td><code>.env.local</code>, <code>wrangler.jsonc</code></td>
+<td>Low</td>
+<td>Supabase Project Settings -> API</td>
+</tr>
+<tr>
+<td><code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code></td>
+<td>Public / Client</td>
+<td><code>.env.local</code>, <code>wrangler.jsonc</code></td>
+<td>Medium</td>
+<td>Regenerate in Supabase Dashboard (Update all clients)</td>
+</tr>
+<tr>
+<td><code>NEXT_PUBLIC_VAPID_PUBLIC_KEY</code></td>
+<td>Public / Client</td>
+<td><code>.env.local</code>, <code>wrangler.jsonc</code></td>
+<td>Low</td>
+<td>Regenerate via <code>/api/generate-vapid</code></td>
+</tr>
+<tr>
+<td><code>VAPID_PRIVATE_KEY</code></td>
+<td>Server-Only</td>
+<td>Cloudflare Secrets / <code>.env.local</code></td>
+<td><strong>Critical</strong></td>
+<td>Regenerate via <code>/api/generate-vapid</code>, set via <code>wrangler secret put</code></td>
+</tr>
+<tr>
+<td>Supabase <code>service_role</code> Key</td>
+<td>Server-Only</td>
+<td>Never in Git / Cloudflare Worker</td>
+<td><strong>Critical</strong></td>
+<td>Bypasses all RLS; used only for administrative migrations</td>
+</tr>
+</tbody></table></div>
+<h3 id="key-rotation-steps-for-leaked-keys">Key Rotation Steps for Leaked Keys:</h3>
+<ol>
+<li>Open Resiliessance at <code>/settings</code>.</li>
+<li>Click <strong>Generate New Keypair</strong> in the Push Notifications module.</li>
+<li>Update <code>wrangler.jsonc</code> with the new public key and execute:</li>
+</ol>
+<p>```bash</p>
+<p>npx wrangler secret put VAPID_PRIVATE_KEY</p>
+<p>```</p>
+<ol>
+<li>Update client <code>.env.local</code> and redeploy the Cloudflare Worker.</li>
+</ol>
+<hr>
+<h2 id="4-web-push-notification-security-rfc-8291-8292">4. Web Push Notification Security (RFC 8291 / 8292)</h2>
+<ul>
+<li>Payloads dispatched through <code>/api/push/send</code> are encrypted end-to-end between the Cloudflare Worker and the user device using Elliptic Curve Diffie-Hellman (<code>ECDH prime256v1</code>) and HMAC-based Key Derivation (<code>HKDF</code>).</li>
+<li>All push endpoints are sanitized and validated. If a client endpoint responds with HTTP 410 (Gone) or 404 (Not Found), the subscription record is immediately deleted from <code>push_subscriptions</code> to prevent replay attempts and resource waste.</li>
+</ul>
+<hr>
+<h2 id="5-data-privacy-pii-safeguards">5. Data Privacy & PII Safeguards</h2>
+<ol>
+<li><strong>Financial Ledgers:</strong> Liquidity account numbers and financial balances must never be logged in client console output or Cloudflare Worker tail logs.</li>
+<li><strong>Genealogical & Relationship Records:</strong> Family tree records containing sensitive biological data (e.g. deceased status, parentage) are isolated behind RLS policies.</li>
+<li><strong>Health & Biometrics:</strong> Weight and body measurements in <code>nutrition_biometrics</code> are strictly scoped to the user profile.</li>
+</ol>
+<hr>
+<h2 id="6-developer-security-checklist">6. Developer Security Checklist</h2>
+<ul>
+<li>[ ] Ensure no server secrets (such as <code>VAPID_PRIVATE_KEY</code> or <code>service_role</code>) are prefixed with <code>NEXT_PUBLIC_</code>.</li>
+<li>[ ] Verify <code>.env.local</code> is listed in <code>.gitignore</code> and never committed to version control.</li>
+<li>[ ] Run <code>pnpm audit</code> monthly to identify and patch vulnerable Node dependencies.</li>
+<li>[ ] Ensure automated daily backups are active in Supabase with Point-in-Time Recovery (PITR) configured.</li>
+<li>[ ] Enforce HTTPS strict transport security (HSTS) on the Cloudflare custom domain.</li>
+</ul>
+
+  <div class="doc-nav">
+    <a href="06_features_document.html">&larr; Previous: Features document</a>
+    <a href="../handover_pack.html">Index</a>
+    <a href="08_observability_guide.html">Next: Observability guide &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    SquareShift Technologies &copy; 2026. Resiliessance Personal Operating System Handover Documentation. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>

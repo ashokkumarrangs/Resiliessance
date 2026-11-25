@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features document — Resiliessance Handover Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto+Condensed:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F1EA;
+  --text: #1C2A38;
+  --muted: #595959;
+  --heading: #0D5630;
+  --band: #1E3A8A;
+  --band-text: #FFFFFF;
+  --accent: #B8860B;
+  --gold: #D4AF37;
+  --rule: #C5B9AB;
+  --code-bg: #1E293B;
+  --code-text: #F8FAFC;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #1E3A8A; text-decoration: underline; text-decoration-color: var(--gold); }
+a:hover { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* Header band */
+.band { background: var(--band); color: var(--band-text); border-bottom: 6px solid var(--gold); }
+.band .wrap { padding-top: 36px; padding-bottom: 28px; }
+.nav-back { display: inline-flex; align-items: center; gap: 8px; color: #E2E8F0; text-decoration: none; font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+.nav-back:hover { color: #FFF; text-decoration: underline; }
+.band p.org { margin: 0 0 6px; font-weight: 500; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: #93C5FD; }
+.band h1 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.band p.meta { margin: 0; font-size: 16px; color: #CBD5E1; font-weight: 300; }
+
+main.content { padding: 40px 0 60px; }
+
+h1, h2, h3, h4 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--heading);
+  line-height: 1.2;
+}
+
+h2 { font-size: 28px; margin: 36px 0 14px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+h3 { font-size: 22px; margin: 24px 0 10px; color: #1E3A8A; }
+h4 { font-size: 18px; margin: 18px 0 8px; color: var(--accent); }
+
+p { margin: 0 0 16px; }
+
+ul, ol { margin: 0 0 20px; padding-left: 28px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 28px;
+  min-width: 480px;
+  background: #FFF;
+}
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--rule); border-radius: 4px; }
+th {
+  background: var(--surface);
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 14px;
+}
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  vertical-align: top;
+  font-size: 16px;
+}
+tr:nth-child(even) td { background: #FAFAF8; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 20px 0 26px;
+  border-left: 5px solid var(--gold);
+}
+code {
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 0.9em;
+  background: rgba(30, 58, 138, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #1E3A8A;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--gold);
+  font-style: normal;
+  color: var(--text);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 32px 0;
+}
+
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  border-top: 2px solid var(--rule);
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0 48px;
+  color: var(--muted);
+  font-size: 15px;
+  background: var(--surface);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .nav-back, .doc-nav { display: none; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  pre, table { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <a href="../handover_pack.html" class="nav-back">&larr; Back to Handover Pack Portal</a>
+    <p class="org">SquareShift Technologies &middot; Document 6 of 15</p>
+    <h1>Features document</h1>
+    <p class="meta">Resiliessance Personal Operating System &middot; Handover Documentation</p>
+  </div>
+</header>
+
+<main class="wrap content">
+<h1 id="features-document-resiliessance-comprehensive-product-catalogue">Features Document: Resiliessance Comprehensive Product Catalogue</h1>
+<p><strong>Document Version:</strong> 2.0 (Exhaustive System Audit)</p>
+<p><strong>Project:</strong> Resiliessance (Personal Operating System & Life ERP)</p>
+<p><strong>Author / Delivered By:</strong> SquareShift Engineering Team</p>
+<p><strong>Status:</strong> Approved for Handover</p>
+<hr>
+<h2 id="1-product-overview-architecture-philosophy">1. Product Overview & Architecture Philosophy</h2>
+<p>Resiliessance is an enterprise-grade personal operating system that eliminates fragmented life-tracking tools by unifying 18 interconnected functional domains into a cohesive, high-performance web and PWA platform.</p>
+<p>Every module is built with optimistic client updates, domain-driven services, relational data integrity, and a unified design system powered by Tailwind CSS v4 and Radix UI.</p>
+<hr>
+<h2 id="2-exhaustive-feature-matrix-by-domain">2. Exhaustive Feature Matrix by Domain</h2>
+<h3 id="2-1-personal-finance-finance">2.1 Personal Finance (<code>/finance</code>)</h3>
+<p>A complete double-entry-capable personal treasury management and wealth tracking suite.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Transactions Engine</strong></td>
+<td><code>/finance/transactions/expense</code></td>
+<td>Delivered</td>
+<td>Logs and categorizes daily expenses, income credits, and inter-account transfers. Supports payment method, vendor, notes, and tags.</td>
+</tr>
+<tr>
+<td><strong>Income Tracker</strong></td>
+<td><code>/finance/transactions/income</code></td>
+<td>Delivered</td>
+<td>Records regular salaries, freelance disbursements, dividends, and windfalls with liquidity allocation.</td>
+</tr>
+<tr>
+<td><strong>Account Transfers</strong></td>
+<td><code>/finance/transactions/transfer</code></td>
+<td>Delivered</td>
+<td>Atomically moves funds between accounts (e.g., Checking to High-Yield Savings) with zero double-counting.</td>
+</tr>
+<tr>
+<td><strong>Subscriptions & Recurring Outflows</strong></td>
+<td><code>/finance/subscriptions</code></td>
+<td>Delivered</td>
+<td>Monitors software, memberships, utilities, and loan repayments with frequency (<code>monthly</code>, <code>quarterly</code>, <code>yearly</code>), next due date, status (<code>active</code>, <code>paused</code>), and linked liquidity account.</td>
+</tr>
+<tr>
+<td><strong>Liquidity & Treasury</strong></td>
+<td><code>/finance/liquidity</code></td>
+<td>Delivered</td>
+<td>Real-time balance sheet of cash, checking accounts, digital wallets, and high-yield savings accounts with currency and tagging.</td>
+</tr>
+<tr>
+<td><strong>Liabilities & Debt Management</strong></td>
+<td><code>/finance/view-liability</code>, <code>/finance/add-liability</code></td>
+<td>Delivered</td>
+<td>Tracks credit card balances, mortgages, personal loans, and credit lines including interest rates and minimum monthly obligations.</td>
+</tr>
+<tr>
+<td><strong>Receivables & Debtors</strong></td>
+<td><code>/finance/view-receivable</code>, <code>/finance/add-receivable</code></td>
+<td>Delivered</td>
+<td>Manages money lent to individuals or entities, expected repayment dates, and settlement logs.</td>
+</tr>
+<tr>
+<td><strong>Fixed & Investment Assets</strong></td>
+<td><code>/finance/view-assets</code>, <code>/finance/add-asset</code>, <code>/finance/update-asset</code></td>
+<td>Delivered</td>
+<td>Records tangible assets (real estate, vehicles, electronics) and financial investments (equities, mutual funds, gold) with valuation history.</td>
+</tr>
+<tr>
+<td><strong>Savings Goals & Envelope Allocations</strong></td>
+<td><code>/finance/savings</code></td>
+<td>Delivered</td>
+<td>Virtual envelope budgeting allowing users to partition existing bank account balances toward target funds (Emergency Fund, Travel, Capital Purchases) without opening separate bank accounts.</td>
+</tr>
+<tr>
+<td><strong>Budget Planning & Variance</strong></td>
+<td><code>/finance/budget-plan</code>, <code>/finance/current-budget</code></td>
+<td>Delivered</td>
+<td>Sets monthly category and subcategory spending ceilings and visualizes real-time spend vs budget variance.</td>
+</tr>
+<tr>
+<td><strong>Net Worth Historical Ledger</strong></td>
+<td><code>/finance/net-worth</code></td>
+<td>Delivered</td>
+<td>Real-time aggregated balance sheet calculation: $\text{Liquidity} + \text{Assets} + \text{Receivables} - \text{Liabilities}$, with trendline charting.</td>
+</tr>
+<tr>
+<td><strong>Daily Financial Entry</strong></td>
+<td><code>/finance/daily-entry</code></td>
+<td>Delivered</td>
+<td>Streamlined rapid finance capture sheet for end-of-day reconciliation.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-2-habits-habit-formation-habits">2.2 Habits & Habit Formation (<code>/habits</code>)</h3>
+<p>Advanced behavioral adherence system with non-punitive rest algorithms and streak protection.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Daily Habit Check-in</strong></td>
+<td><code>/habits/daily-log</code></td>
+<td>Delivered</td>
+<td>Interactive daily matrix for rapid completion toggling with instant visual state feedback and celebratory haptics.</td>
+</tr>
+<tr>
+<td><strong>Habit Event Log</strong></td>
+<td><code>/habits/event-log</code></td>
+<td>Delivered</td>
+<td>Chronological audit log of every habit execution timestamp and quantitative measurement.</td>
+</tr>
+<tr>
+<td><strong>Habit Analytics & Heatmaps</strong></td>
+<td><code>/habits/view</code></td>
+<td>Delivered</td>
+<td>Multi-month GitHub-style adherence heatmaps, success rate percentages, and streak tracking.</td>
+</tr>
+<tr>
+<td><strong>Habit Configuration & Creation</strong></td>
+<td><code>/habits/add</code>, <code>/habits/manage/[id]</code></td>
+<td>Delivered</td>
+<td>Defines target thresholds (e.g. 2000 ml, 10 pages), units, categories, and evaluation modes.</td>
+</tr>
+<tr>
+<td><strong>Flexible & Custom Frequencies</strong></td>
+<td><code>/habits/manage</code></td>
+<td>Delivered</td>
+<td>Supports fixed daily, specific days of week (e.g., Mon/Wed/Fri), recurring intervals (every N days), and flexible targets (e.g., 3 times per week).</td>
+</tr>
+<tr>
+<td><strong>Habit Grouping & Categorization</strong></td>
+<td><code>/habits/manage/groups</code></td>
+<td>Delivered</td>
+<td>Organizes habits into life areas: Health & Fitness, Deep Work, Mindset, Household.</td>
+</tr>
+<tr>
+<td><strong>Inactive & Archived Habits</strong></td>
+<td><code>/habits/manage/inactive</code></td>
+<td>Delivered</td>
+<td>Temporarily pauses seasonal or completed habits without losing historical data or corrupting historical streaks.</td>
+</tr>
+<tr>
+<td><strong>Algorithmic Scoring Engine</strong></td>
+<td><code>lib/habit-scoring.ts</code></td>
+<td>Delivered</td>
+<td>Evaluates logs against 6 discrete states: <code>Success</code>, <code>Tolerance</code> (buffer zone), <code>Critical</code>, <code>Failure</code>, <code>Joker</code>, and <code>Not Entered</code> (scheduled rest day).</td>
+</tr>
+<tr>
+<td><strong>Joker Card Streak Protection</strong></td>
+<td><code>lib/habit-scoring.ts</code></td>
+<td>Delivered</td>
+<td>Configurable <code>joker_days_limit</code> allowing users to claim rest/illness passes that preserve streak numbers while maintaining authentic logs.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-3-workout-resistance-training-workout">2.3 Workout & Resistance Training (<code>/workout</code>)</h3>
+<p>Gym-tested strength training and physical fitness execution cockpit.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Live Workout Logger</strong></td>
+<td><code>/workout/logger</code></td>
+<td>Delivered</td>
+<td>Real-time set-by-set workout recording. Tracks exercise, set number, weight lifted, completed reps, RPE, and notes.</td>
+</tr>
+<tr>
+<td><strong>Routine Templates</strong></td>
+<td><code>/workout/templates</code></td>
+<td>Delivered</td>
+<td>Creates reusable multi-exercise workout routines (e.g., "Push Day A", "Heavy Pull", "Leg Hypertrophy") with ordered sequences and prescribed target sets.</td>
+</tr>
+<tr>
+<td><strong>Interactive Stopwatch</strong></td>
+<td><code>/workout/stopwatch</code></td>
+<td>Delivered</td>
+<td>Precision high-contrast digital stopwatch for timing exercises, isometric holds, and circuits.</td>
+</tr>
+<tr>
+<td><strong>Rest Interval Timer</strong></td>
+<td><code>/workout/timer</code></td>
+<td>Delivered</td>
+<td>Countdown timer with audible and visual alerts for between-set recovery periods (30s, 60s, 90s, 120s, 180s presets).</td>
+</tr>
+<tr>
+<td><strong>Workout History (Day & Week)</strong></td>
+<td><code>/workout/history</code>, <code>/workout/history/day</code>, <code>/workout/history/week</code></td>
+<td>Delivered</td>
+<td>Historical calendar and detail view of completed sessions, total tonnage lifted, volume per muscle group, and progression notes.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-4-nutrition-biometrics-nutrition">2.4 Nutrition & Biometrics (<code>/nutrition</code>)</h3>
+<p>Nutritional accounting and physical biometric monitoring engine.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Daily Food & Meal Log</strong></td>
+<td><code>/nutrition/logs</code></td>
+<td>Delivered</td>
+<td>Logs daily food intake grouped by meal timings (Breakfast, Lunch, Dinner, Snacks) with serving sizes and timestamps.</td>
+</tr>
+<tr>
+<td><strong>Macronutrient & Calorie Engine</strong></td>
+<td><code>lib/services/diet.ts</code></td>
+<td>Delivered</td>
+<td>Calculates real-time totals for Protein, Carbohydrates, Dietary Fats, and Total Kcal with progress bars against daily targets.</td>
+</tr>
+<tr>
+<td><strong>Biometrics & Body Measurement</strong></td>
+<td><code>/nutrition/biometrics</code></td>
+<td>Delivered</td>
+<td>Logs body weight, body fat percentage, waist/chest measurements, and displays visual progress trendlines over time.</td>
+</tr>
+<tr>
+<td><strong>Food Library</strong></td>
+<td><code>/nutrition/library/foods</code></td>
+<td>Delivered</td>
+<td>Personal database of frequently consumed foods with calibrated per-serving calories and macronutrient ratios.</td>
+</tr>
+<tr>
+<td><strong>Meal Combos & Recipes</strong></td>
+<td><code>/nutrition/library/combos</code></td>
+<td>Delivered</td>
+<td>Saves grouped items as single reusable combos (e.g., "Post-Workout Shake", "Standard Oatmeal Bowl") for 1-click batch logging.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-5-second-brain-knowledge-management-second-brain">2.5 Second Brain & Knowledge Management (<code>/second-brain</code>)</h3>
+<p>Personal Zettelkasten knowledge repository with spaced repetition review.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Knowledge Cards</strong></td>
+<td><code>/second-brain/cards</code></td>
+<td>Delivered</td>
+<td>Markdown-supported atomic knowledge cards categorized into 7 card types: <code>fleeting</code>, <code>idea</code>, <code>book_note</code>, <code>quote</code>, <code>article</code>, <code>insight</code>, and <code>concept</code>.</td>
+</tr>
+<tr>
+<td><strong>Quick Inbox</strong></td>
+<td><code>/second-brain/inbox</code></td>
+<td>Delivered</td>
+<td>Unprocessed brain dump capture zone for rapid thought entry before formal categorization and tagging.</td>
+</tr>
+<tr>
+<td><strong>Bi-directional Knowledge Graph</strong></td>
+<td><code>brain_links</code></td>
+<td>Delivered</td>
+<td>Links cards together via two-way relational edges (<code>from_card_id</code> -> <code>to_card_id</code>) creating an interconnected knowledge web.</td>
+</tr>
+<tr>
+<td><strong>Spaced Repetition Review Queue</strong></td>
+<td><code>/second-brain/review</code></td>
+<td>Delivered</td>
+<td>Algorithmic flashcard review engine based on the SuperMemo SM-2 algorithm, scheduling card resurfacing via <code>next_review_date</code> and <code>review_interval_days</code>.</td>
+</tr>
+<tr>
+<td><strong>Tagging & Source Attribution</strong></td>
+<td><code>/second-brain/cards</code></td>
+<td>Delivered</td>
+<td>Multi-tag classification and reference attribution (author, book title, web URL).</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-6-people-kinship-tamil-heritage-people">2.6 People, Kinship & Tamil Heritage (<code>/people</code>)</h3>
+<p>Comprehensive contact directory, pedigree family tree, and cultural kinship terminology engine.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Contact Directory</strong></td>
+<td><code>/people/directory</code></td>
+<td>Delivered</td>
+<td>Personal Rolodex tracking names, phone numbers, email addresses, birthdays, employment details, relationship categories, avatar colors, and notes.</td>
+</tr>
+<tr>
+<td><strong>Heritage Blood Tree</strong></td>
+<td><code>/people/heritage</code></td>
+<td>Delivered</td>
+<td>Interactive graphical ancestral tree canvas mapping parents (<code>father_id</code>, <code>mother_id</code>), spouses (<code>spouse_id</code>), and siblings (<code>sibling_ids[]</code>).</td>
+</tr>
+<tr>
+<td><strong>Kinship Graph Traversal Engine</strong></td>
+<td><code>lib/relationshipEngine.ts</code></td>
+<td>Delivered</td>
+<td>Algorithmic bidirectional graph search that calculates Lowest Common Ancestors (LCA), generation distance offsets, and cross-branch lineage vectors.</td>
+</tr>
+<tr>
+<td><strong>Tamil Relationship Master</strong></td>
+<td><code>/people/relationships</code></td>
+<td>Delivered</td>
+<td>Dictionary and calculator encoding 40+ traditional Tamil kinship terms (<em>Periyappa, Chithi, Athai, Machan, Mama, Kolunthanar</em>) taking into account relative age order, paternal/maternal branch, and speaker gender.</td>
+</tr>
+<tr>
+<td><strong>Birthdays Calendar</strong></td>
+<td><code>/people/birthdays</code></td>
+<td>Delivered</td>
+<td>Chronological list of upcoming birthdays with age calculations and milestone alerts.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-7-tasks-squareshift-workspace-tasks-squareshift">2.7 Tasks & SquareShift Workspace (<code>/tasks</code>, <code>/squareshift</code>)</h3>
+<p>Hybrid GTD (Getting Things Done) task management and deep-work project tracker.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Task Inbox</strong></td>
+<td><code>/tasks/inbox</code></td>
+<td>Delivered</td>
+<td>Unscheduled task capture zone for incoming to-dos awaiting priority triage and due dates.</td>
+</tr>
+<tr>
+<td><strong>Today's Focus View</strong></td>
+<td><code>/tasks/today</code></td>
+<td>Delivered</td>
+<td>Curated list of tasks due today or explicitly starred for today's execution.</td>
+</tr>
+<tr>
+<td><strong>Weekly Schedule View</strong></td>
+<td><code>/tasks/week</code></td>
+<td>Delivered</td>
+<td>7-day planning calendar displaying task deadlines, scheduled routines, and workload distribution.</td>
+</tr>
+<tr>
+<td><strong>Task Workspace Grid</strong></td>
+<td><code>/tasks/workspace</code></td>
+<td>Delivered</td>
+<td>Kanban-style or categorized workspace grouping tasks by project and context tags.</td>
+</tr>
+<tr>
+<td><strong>Task Recurrence Engine</strong></td>
+<td><code>lib/task-recurrence.ts</code></td>
+<td>Delivered</td>
+<td>Automatically advances due dates upon completion based on daily, weekly, monthly, or interval anchor recurrence rules.</td>
+</tr>
+<tr>
+<td><strong>SquareShift Project Workspaces</strong></td>
+<td><code>/squareshift/[id]</code></td>
+<td>Delivered</td>
+<td>Dedicated project execution spaces with action tasks, milestone markers, and markdown project notes (<code>/squareshift/notes</code>).</td>
+</tr>
+<tr>
+<td><strong>High Priority & Today Flags</strong></td>
+<td><code>action_tasks</code></td>
+<td>Delivered</td>
+<td>Dedicated fast-filtering flags for rapid daily triage on SquareShift projects.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-8-vehicles-fleet-management-vehicles">2.8 Vehicles & Fleet Management (<code>/vehicles</code>)</h3>
+<p>Asset lifecycle management and component degradation monitoring for motor vehicles.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Vehicle Fleet Master</strong></td>
+<td><code>/vehicles/master</code></td>
+<td>Delivered</td>
+<td>Multi-vehicle registry tracking make, model, year, VIN, license plate, and current odometer reading.</td>
+</tr>
+<tr>
+<td><strong>Fuel & Mileage Logs</strong></td>
+<td><code>/vehicles/fuel</code></td>
+<td>Delivered</td>
+<td>Fuel receipt logs recording odometer reading, fuel quantity, total cost, fuel station, and automatic fuel economy calculation.</td>
+</tr>
+<tr>
+<td><strong>Service & Repair Records</strong></td>
+<td><code>/vehicles/service</code></td>
+<td>Delivered</td>
+<td>Full service history capturing date, service center, work performed, invoice amounts, and technician notes.</td>
+</tr>
+<tr>
+<td><strong>Mileage & Usage Tracker</strong></td>
+<td><code>/vehicles/mileage</code></td>
+<td>Delivered</td>
+<td>Daily/weekly odometer update log for monitoring travel distance and commuting patterns.</td>
+</tr>
+<tr>
+<td><strong>Component Wear Lifespan Engine</strong></td>
+<td><code>/vehicles/components</code></td>
+<td>Delivered</td>
+<td>Tracks degradation of wear items (Engine Oil, Brake Pads, Tires, Filters) using dual thresholds: distance traveled vs elapsed months since installation.</td>
+</tr>
+<tr>
+<td><strong>Component Replacement History</strong></td>
+<td><code>vehicle_component_history</code></td>
+<td>Delivered</td>
+<td>Permanent audit trail of retired components, lifetime distance achieved, service duration, and replacement costs.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-9-inventory-warranties-asset-maintenance-inventory">2.9 Inventory, Warranties & Asset Maintenance (<code>/inventory</code>)</h3>
+<p>Physical asset cataloging, warranty alerting, and recurring servicing tracker.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Item & Asset Catalog</strong></td>
+<td><code>/inventory</code></td>
+<td>Delivered</td>
+<td>Inventory tracker capturing item name, category, storage location, purchase date, purchase price, serial number, and model number.</td>
+</tr>
+<tr>
+<td><strong>Warranty Tracker</strong></td>
+<td><code>inventory_items</code></td>
+<td>Delivered</td>
+<td>Monitors warranty providers, warranty durations, and expiry dates with automated alerts at 30 days and 7 days prior to expiration.</td>
+</tr>
+<tr>
+<td><strong>Asset Maintenance Schedules</strong></td>
+<td><code>asset_maintenance_schedules</code></td>
+<td>Delivered</td>
+<td>Defines recurring servicing cycles for home appliances, electronics, and tools (e.g. AC service every 6 months, RO water filter replacement every 12 months).</td>
+</tr>
+<tr>
+<td><strong>Maintenance Execution Logs</strong></td>
+<td><code>asset_maintenance_logs</code></td>
+<td>Delivered</td>
+<td>Historical records of completed maintenance tasks with dates, servicing costs, and notes.</td>
+</tr>
+<tr>
+<td><strong>Purchase Wishlist</strong></td>
+<td><code>inventory_wishlist</code></td>
+<td>Delivered</td>
+<td>Prioritized wishlist (<code>high</code>, <code>medium</code>, <code>low</code>) with estimated prices, product URLs, desired storage location, and linked savings goals.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-10-skills-mastery-ledger-skills">2.10 Skills & Mastery Ledger (<code>/skills</code>)</h3>
+<p>Deliberate practice and competency tracker.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Focus Skills</strong></td>
+<td><code>/skills/focus</code></td>
+<td>Delivered</td>
+<td>Active competencies currently being developed with target hours, practice frequency, and progress indicators.</td>
+</tr>
+<tr>
+<td><strong>Learning Plans & Milestones</strong></td>
+<td><code>/skills/plan</code></td>
+<td>Delivered</td>
+<td>Structured step-by-step curriculum with specific learning outcomes and resource links.</td>
+</tr>
+<tr>
+<td><strong>Archived & Mastered Skills</strong></td>
+<td><code>/skills/archive</code></td>
+<td>Delivered</td>
+<td>Historical catalogue of acquired skills and achieved milestones.</td>
+</tr>
+<tr>
+<td><strong>Practice Time Logging</strong></td>
+<td><code>lib/services/skills.ts</code></td>
+<td>Delivered</td>
+<td>Logs practice session durations, technique focus, and instructor/self feedback.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-11-pets-animal-care-pets">2.11 Pets & Animal Care (<code>/pets</code>)</h3>
+<p>Veterinary records and daily pet husbandry manager.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Pet Profiles</strong></td>
+<td><code>/pets/pets</code>, <code>/pets/pets/[id]</code></td>
+<td>Delivered</td>
+<td>Pet biodata: species, breed, date of birth, microchip number, weight history, and dietary restrictions.</td>
+</tr>
+<tr>
+<td><strong>Add & Manage Pets</strong></td>
+<td><code>/pets/add</code></td>
+<td>Delivered</td>
+<td>Registration wizard for new household animals.</td>
+</tr>
+<tr>
+<td><strong>Care & Medication Logs</strong></td>
+<td><code>lib/services/pets.ts</code></td>
+<td>Delivered</td>
+<td>Daily feeding notes, behavioral observations, medication dosages, and veterinary vaccination schedules.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-12-activity-timeline-activity-timeline">2.12 Activity Timeline (<code>/activity-timeline</code>)</h3>
+<p>Unified cross-domain chronological life event stream.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Omni Activity Timeline</strong></td>
+<td><code>/activity-timeline/timeline</code></td>
+<td>Delivered</td>
+<td>Aggregated chronological feed merging events from all modules: habit completions, workouts, meal logs, expenses, task finishes, and vehicle logs.</td>
+</tr>
+<tr>
+<td><strong>Day at a Glance</strong></td>
+<td><code>/activity-timeline/day</code></td>
+<td>Delivered</td>
+<td>Single-day executive summary view visualizing all actions completed on any chosen calendar day.</td>
+</tr>
+<tr>
+<td><strong>Manual Activity Logger</strong></td>
+<td><code>/activity-timeline/add-activity</code></td>
+<td>Delivered</td>
+<td>Direct manual event logger for recording significant life moments, journal entries, or ad-hoc events.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-13-quick-add-omni-entry-launchers-quick-add">2.13 Quick-Add Omni-Entry Launchers (<code>/quick-add</code>)</h3>
+<p>High-speed entry interface eliminating navigation friction.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Daily Quick-Add Grid</strong></td>
+<td><code>/quick-add/daily</code></td>
+<td>Delivered</td>
+<td>High-speed launcher grid containing direct shortcut cards for the most frequent daily entries (Habits, Expenses, Meals, Tasks).</td>
+</tr>
+<tr>
+<td><strong>Weekly Quick-Add Sheet</strong></td>
+<td><code>/quick-add/weekly</code></td>
+<td>Delivered</td>
+<td>Weekly planning and batch-entry grid for scheduling recurring commitments.</td>
+</tr>
+<tr>
+<td><strong>Monthly Quick-Add Sheet</strong></td>
+<td><code>/quick-add/monthly</code></td>
+<td>Delivered</td>
+<td>Monthly financial budgeting and recurring target configuration sheet.</td>
+</tr>
+<tr>
+<td><strong>Natural Language Block Parser</strong></td>
+<td><code>lib/blockParser.ts</code></td>
+<td>Delivered</td>
+<td>One-line text input parser parsing strings like <code>&quot;expense 45 Groceries Whole Foods&quot;</code> or <code>&quot;task Call doctor due tomorrow priority high&quot;</code> into structured records.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-14-reports-cross-domain-analytics-reports">2.14 Reports & Cross-Domain Analytics (<code>/reports</code>)</h3>
+<p>Comprehensive multi-timeframe analytics and correlation intelligence.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>All-in-One Report Hub</strong></td>
+<td><code>/reports/all</code></td>
+<td>Delivered</td>
+<td>Consolidated dashboard view summarizing key performance indicators across all active modules.</td>
+</tr>
+<tr>
+<td><strong>Domain-Specific Reports</strong></td>
+<td><code>/reports/finance</code>, <code>/reports/habits</code>, <code>/reports/workout</code>, <code>/reports/nutrition</code>, <code>/reports/vehicles</code>, <code>/reports/tasks</code>, <code>/reports/skills</code>, <code>/reports/pets</code></td>
+<td>Delivered</td>
+<td>Deep-dive statistical analyses with Recharts visualizations for each respective domain.</td>
+</tr>
+<tr>
+<td><strong>Periodic Summary Reports</strong></td>
+<td><code>/reports/summary/weekly</code>, <code>/reports/summary/monthly</code>, <code>/reports/summary/yearly</code></td>
+<td>Delivered</td>
+<td>Executive roll-up reports comparing performance, spending, and consistency across weeks, months, and calendar years.</td>
+</tr>
+<tr>
+<td><strong>Cross-Domain Correlations</strong></td>
+<td><code>/reports/correlations</code></td>
+<td>Delivered</td>
+<td>Statistical correlation engine discovering relationships between distinct life variables (e.g. sleep duration vs habit success, workout frequency vs monthly mood, expenditure vs stress).</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3 id="2-15-global-search-navigation-shell-app-page-tsx-components">2.15 Global Search, Navigation & Shell (<code>app/page.tsx</code>, <code>components/</code>)</h3>
+<p>Platform shell and navigation ergonomics.</p>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Feature</th>
+<th>Route / Component</th>
+<th>Status</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Dashboard Cockpit</strong></td>
+<td><code>app/page.tsx</code></td>
+<td>Delivered</td>
+<td>Primary home screen presenting Today's Agenda, Life Score, urgent reminders, financial summary, and quick action dock.</td>
+</tr>
+<tr>
+<td><strong>Global Omni-Search</strong></td>
+<td><code>/api/global-search</code></td>
+<td>Delivered</td>
+<td>Universal full-text search indexing Second Brain cards, Tasks, People, Inventory items, and Vehicles with keyboard navigation (<code>Cmd/Ctrl + K</code>).</td>
+</tr>
+<tr>
+<td><strong>Mobile Navigation Dock</strong></td>
+<td><code>components/dock/</code></td>
+<td>Delivered</td>
+<td>iOS/Android optimized floating navigation bar providing one-tap access to Home, Tasks, Quick Add, Finance, and Timeline.</td>
+</tr>
+<tr>
+<td><strong>Theme Engine</strong></td>
+<td><code>app/settings</code></td>
+<td>Delivered</td>
+<td>Light and true Dark mode support with accessible contrast tokens and theme persistence.</td>
+</tr>
+<tr>
+<td><strong>Native Web Push Subscriptions</strong></td>
+<td><code>/api/push/</code></td>
+<td>Delivered</td>
+<td>VAPID-based push notification engine delivering alerts for task deadlines, habit check-ins, and warranty expirations to mobile and desktop browsers.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="3-product-roadmap-phased-feature-registry">3. Product Roadmap & Phased Feature Registry</h2>
+<p>The future evolution of Resiliessance is mapped to the 17 strategic enhancement groups detailed in <code>project_report.html</code>:</p>
+<pre><code>flowchart TD
+    G1[&quot;Phase 1: Foundation &amp; Safety\n(Auth, Multi-User RLS, Key Rotation, Offline Sync)&quot;] --&gt; G2[&quot;Phase 2: Rapid Capture &amp; Reminders\n(Voice Input, Apple Health Sync, Push Cron, Morning Brief)&quot;]
+    G2 --&gt; G3[&quot;Phase 3: Intelligence &amp; Insight\n(Natural Language Q&amp;A, Anomaly Detection, Life Score Engine)&quot;]
+    G3 --&gt; G4[&quot;Phase 4: Ecosystem &amp; Households\n(Household Accounts, Public Webhooks, Bank Sync)&quot;]</code></pre>
+<h3 id="detailed-group-specifications">Detailed Group Specifications</h3>
+<ol>
+<li><strong>Group 01 · Foundation & Safety:</strong> Supabase Auth login screen, multi-tenant RLS policies (<code>auth.uid() = user_id</code>), VAPID secret key rotation, offline outbox with Background Sync API, full JSON/CSV data export and automated cloud backups.</li>
+<li><strong>Group 02 · Faster Logging:</strong> One-line universal command box on home screen, voice speech-to-text input, Apple Health & Google Fit API sync, sticky defaults ("Same as yesterday" button), expanded monthly quick-add launchers.</li>
+<li><strong>Group 03 · Joining the Modules Up:</strong> Unified universal event stream, single entity page for every owned asset or pet (showing financial expenses + maintenance + future schedule), universal cross-module tagging, 30-day recycle bin and undo stack.</li>
+<li><strong>Group 04 · Planning Ahead:</strong> Connected OKR goals linking daily habits and savings allocations, unified drag-and-drop calendar view combining workouts, bills, tasks, and appointments, guided weekly/monthly review walkthroughs.</li>
+<li><strong>Group 05 · Insight & AI:</strong> Confidence indicators for data estimates, heuristic anomaly detection (spending spikes, missed habit trends), unified single Life Score composite metric, plain English conversational Q&A assistant ("How much did I spend on dining out last month?").</li>
+<li><strong>Group 06 · Reminders That Work:</strong> Automated scheduled push cron engine, daily morning briefing notification, quiet hours enforcement, and smart streak rescue warnings.</li>
+<li><strong>Group 07 · Deeper Money Tools:</strong> Multi-currency support, automated depreciation calculation for fixed assets, investment portfolio dividend tracking, and envelope rollover logic.</li>
+<li><strong>Group 08 · More Than One Person:</strong> Household accounts with permissions, shared grocery wishlists, chore assignments, and external REST API / webhook integration.</li>
+<li><strong>Group 09 · What to Drop / Streamline:</strong> Postpone complex gamification engine, consolidate reports into 2 clean timeframes (Weekly and Monthly), standardize report tab styles.</li>
+<li><strong>Groups 10–17 · UX Ergonomics & Polish:</strong> 5 standardized typography sizes, elimination of all-caps micro-labels, bottom-sheet sliding drawers, iOS viewport zoom prevention, pull-to-refresh, tactile haptic feedback, accessible color contrasts, and custom user accent palettes.</li>
+</ol>
+
+  <div class="doc-nav">
+    <a href="05_prompt_and_model_configuration.html">&larr; Previous: Prompt and model configuration</a>
+    <a href="../handover_pack.html">Index</a>
+    <a href="07_security_guidelines.html">Next: Security guidelines &rarr;</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    SquareShift Technologies &copy; 2026. Resiliessance Personal Operating System Handover Documentation. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>

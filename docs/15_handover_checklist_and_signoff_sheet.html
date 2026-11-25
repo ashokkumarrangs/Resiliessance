@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handover checklist and sign-off sheet — Resiliessance Handover Pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto+Condensed:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #F5F1EA;
+  --text: #1C2A38;
+  --muted: #595959;
+  --heading: #0D5630;
+  --band: #1E3A8A;
+  --band-text: #FFFFFF;
+  --accent: #B8860B;
+  --gold: #D4AF37;
+  --rule: #C5B9AB;
+  --code-bg: #1E293B;
+  --code-text: #F8FAFC;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+a { color: #1E3A8A; text-decoration: underline; text-decoration-color: var(--gold); }
+a:hover { color: var(--accent); }
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+/* Header band */
+.band { background: var(--band); color: var(--band-text); border-bottom: 6px solid var(--gold); }
+.band .wrap { padding-top: 36px; padding-bottom: 28px; }
+.nav-back { display: inline-flex; align-items: center; gap: 8px; color: #E2E8F0; text-decoration: none; font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+.nav-back:hover { color: #FFF; text-decoration: underline; }
+.band p.org { margin: 0 0 6px; font-weight: 500; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: #93C5FD; }
+.band h1 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+.band p.meta { margin: 0; font-size: 16px; color: #CBD5E1; font-weight: 300; }
+
+main.content { padding: 40px 0 60px; }
+
+h1, h2, h3, h4 {
+  font-family: 'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--heading);
+  line-height: 1.2;
+}
+
+h2 { font-size: 28px; margin: 36px 0 14px; border-bottom: 2px solid var(--rule); padding-bottom: 6px; }
+h3 { font-size: 22px; margin: 24px 0 10px; color: #1E3A8A; }
+h4 { font-size: 18px; margin: 18px 0 8px; color: var(--accent); }
+
+p { margin: 0 0 16px; }
+
+ul, ol { margin: 0 0 20px; padding-left: 28px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0 28px;
+  min-width: 480px;
+  background: #FFF;
+}
+.table-scroll { overflow-x: auto; margin-bottom: 24px; border: 1px solid var(--rule); border-radius: 4px; }
+th {
+  background: var(--surface);
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--heading);
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 14px;
+}
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 14px;
+  vertical-align: top;
+  font-size: 16px;
+}
+tr:nth-child(even) td { background: #FAFAF8; }
+
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 20px 0 26px;
+  border-left: 5px solid var(--gold);
+}
+code {
+  font-family: 'JetBrains Mono', Menlo, Consolas, Monaco, monospace;
+  font-size: 0.9em;
+  background: rgba(30, 58, 138, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #1E3A8A;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--gold);
+  font-style: normal;
+  color: var(--text);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 32px 0;
+}
+
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  margin-top: 40px;
+  border-top: 2px solid var(--rule);
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding: 24px 0 48px;
+  color: var(--muted);
+  font-size: 15px;
+  background: var(--surface);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .nav-back, .doc-nav { display: none; }
+  .band { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  pre, table { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <a href="../handover_pack.html" class="nav-back">&larr; Back to Handover Pack Portal</a>
+    <p class="org">SquareShift Technologies &middot; Document 15 of 15</p>
+    <h1>Handover checklist and sign-off sheet</h1>
+    <p class="meta">Resiliessance Personal Operating System &middot; Handover Documentation</p>
+  </div>
+</header>
+
+<main class="wrap content">
+<h1 id="handover-checklist-formal-sign-off-sheet">Handover Checklist & Formal Sign-Off Sheet</h1>
+<p><strong>Project:</strong> Resiliessance Personal Operating System & Life ERP</p>
+<p><strong>Delivered By:</strong> SquareShift Technologies</p>
+<p><strong>Received By:</strong> Client Team / Product Sponsor</p>
+<p><strong>Date of Handover:</strong> November 2026</p>
+<hr>
+<h2 id="1-comprehensive-handover-verification-matrix">1. Comprehensive Handover Verification Matrix</h2>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Category</th>
+<th>Verification Item</th>
+<th>Status</th>
+<th>Verified By</th>
+<th>Date</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Scope</strong></td>
+<td>All 18 functional modules delivered according to design specifications.</td>
+<td>COMPLETED</td>
+<td>SquareShift / Client</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>1. Technical Design Document delivered (<code>docs/01_technical_design_document.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>2. Code Structure Document delivered (<code>docs/02_code_structure_document.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>3. Code Review Report delivered (<code>docs/03_code_review_report.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>4. Data & Semantic Layer Document delivered (<code>docs/04_data_and_semantic_layer_document.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>5. Prompt & Model Configuration delivered (<code>docs/05_prompt_and_model_configuration.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>6. Features Document delivered (<code>docs/06_features_document.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>7. Security Guidelines delivered (<code>docs/07_security_guidelines.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>8. Observability Guide delivered (<code>docs/08_observability_guide.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>9. Eval Harness Document delivered (<code>docs/09_eval_harness_document.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>10. Test Report & UAT Sign-Off delivered (<code>docs/10_test_report_and_uat_signoff.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>11. Deployment & Infrastructure Guide delivered (<code>docs/11_deployment_and_infrastructure_guide.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>12. Operations Runbook delivered (<code>docs/12_operations_runbook.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>13. User Guide & Admin Guide delivered (<code>docs/13_user_guide_and_admin_guide.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>14. Known Limitations & Roadmap delivered (<code>docs/14_known_limitations_and_roadmap.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>15. Handover Checklist & Sign-Off Sheet delivered (<code>docs/15_handover_checklist_and_signoff_sheet.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Master Portal</strong></td>
+<td>Interactive Handover Pack HTML console delivered (<code>handover_pack.html</code>)</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Code Quality</strong></td>
+<td>Strict TypeScript check (<code>pnpm typecheck</code>) verified passing with zero errors.</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Code Quality</strong></td>
+<td>ESLint code quality checks verified passing.</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>Complete PostgreSQL schema and Row Level Security policies verified (<code>schema.sql</code>).</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Cloud Hosting</strong></td>
+<td>Cloudflare Workers edge configuration verified active (<code>wrangler.jsonc</code>).</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Web Push</strong></td>
+<td>VAPID keypairs and push notification delivery verified on physical devices.</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+<tr>
+<td><strong>Defects</strong></td>
+<td>All 33 historical defects verified resolved with 0 open defects.</td>
+<td>COMPLETED</td>
+<td>SquareShift</td>
+<td>Handover Day</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="2-knowledge-transfer-kt-sessions-delivered">2. Knowledge Transfer (KT) Sessions Delivered</h2>
+<div class="table-scroll"><table>
+<thead><tr>
+<th>Session Topic</th>
+<th>Covered Modules & Technical Areas</th>
+<th>Attendees</th>
+<th>Date</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>KT Session 1: Full-Stack Architecture & Data Layer</strong></td>
+<td>Next.js 16 App Router, OpenNext, Cloudflare Worker edge runtime, Supabase PostgreSQL, Row Level Security</td>
+<td>SquareShift Lead Architect, Client Engineering</td>
+<td>Handover Week</td>
+</tr>
+<tr>
+<td><strong>KT Session 2: Core Algorithmic Engines</strong></td>
+<td>Habit scoring & Joker logic, Tamil kinship graph traversal, Task recurrence calculations, Vehicle wear degradation</td>
+<td>SquareShift Systems Engineer, Client Engineering</td>
+<td>Handover Week</td>
+</tr>
+<tr>
+<td><strong>KT Session 3: Edge Deployment & Web Push</strong></td>
+<td>Cloudflare Wrangler CLI, VAPID push encryption, Service worker handling, Rollback procedures</td>
+<td>SquareShift DevOps Lead, Client Operations</td>
+<td>Handover Week</td>
+</tr>
+<tr>
+<td><strong>KT Session 4: Operations & Troubleshooting</strong></td>
+<td>Supabase database vacuuming, backup recovery, slow query inspection, token pruning</td>
+<td>SquareShift Support Lead, Client Team</td>
+<td>Handover Week</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="3-formal-sign-off">3. Formal Sign-Off</h2>
+<p>By signing below, both parties confirm that the Resiliessance Personal Operating System & Life ERP platform code, database schemas, edge worker configurations, algorithmic engines, and all 15 comprehensive handover documents have been delivered, verified, and formally accepted.</p>
+<h3 id="delivered-by-squareshift-technologies">Delivered by (SquareShift Technologies):</h3>
+<p><strong>Name:</strong> ___________________________</p>
+<p><strong>Title:</strong> Lead Systems Architect / Delivery Lead</p>
+<p><strong>Signature:</strong> ________________________</p>
+<p><strong>Date:</strong> ____________________________</p>
+<h3 id="received-accepted-by-client">Received & Accepted by (Client):</h3>
+<p><strong>Name:</strong> ___________________________</p>
+<p><strong>Title:</strong> Product Owner / Sponsor</p>
+<p><strong>Signature:</strong> ________________________</p>
+<p><strong>Date:</strong> ____________________________</p>
+
+  <div class="doc-nav">
+    <a href="14_known_limitations_and_roadmap.html">&larr; Previous: Known limitations and roadmap</a>
+    <a href="../handover_pack.html">Index</a>
+    <span></span>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    SquareShift Technologies &copy; 2026. Resiliessance Personal Operating System Handover Documentation. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>
