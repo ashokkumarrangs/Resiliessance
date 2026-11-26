@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { Plus, X, Mic, Search, Sparkles } from "lucide-react";
 import { VoicePanel } from "./VoicePanel";
 import { SearchPanel } from "./SearchPanel";
@@ -12,6 +12,32 @@ export function FloatingActionButton() {
   const [isOpen, setIsOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   const [pendingAddText, setPendingAddText] = useState<string>("");
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setActivePanel((prev) => (prev === "search" ? null : "search"));
+        setIsOpen(false);
+      }
+    };
+
+    const handleCustomOpenSearch = () => {
+      setActivePanel("search");
+      setIsOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("open-search-panel", handleCustomOpenSearch);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("open-search-panel", handleCustomOpenSearch);
+    };
+  }, []);
 
   const openPanel = useCallback((panel: ActivePanel) => {
     setActivePanel(panel);

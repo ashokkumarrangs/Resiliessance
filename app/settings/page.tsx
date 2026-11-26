@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { PageWrapper } from "@/components/PageWrapper";
+import { useTheme } from "next-themes";
 import { 
   Bell, 
   BellOff, 
@@ -15,11 +16,17 @@ import {
   Copy, 
   Check, 
   ExternalLink,
-  RefreshCw
+  RefreshCw,
+  Sun,
+  Moon,
+  Monitor,
+  Palette
 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function SettingsPage() {
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [isSupported, setIsSupported] = useState<boolean | null>(null);
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
   const [isSubscribed, setIsSubscribed] = useState(false);
@@ -39,6 +46,7 @@ export default function SettingsPage() {
   const [deviceName, setDeviceName] = useState("");
 
   useEffect(() => {
+    setMounted(true);
     // Set default device name based on user agent on client side
     if (typeof window !== "undefined") {
       const ua = window.navigator.userAgent;
@@ -281,9 +289,71 @@ export default function SettingsPage() {
             System Settings
           </h1>
           <p className="text-xs font-bold text-muted-foreground/60 mt-1">
-            Configure PWA notifications, database hooks, and system properties.
+            Configure appearance, PWA notifications, and system properties.
           </p>
         </div>
+
+        {/* 0. Appearance & OLED Theme Card */}
+        {mounted && (
+          <div className="bg-card border border-border/40 rounded-2xl p-5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Palette className="text-primary" size={18} />
+                <h2 className="text-sm font-black uppercase tracking-wider text-card-foreground">
+                  Appearance & Theme
+                </h2>
+              </div>
+              <span className="text-[10px] font-mono bg-muted text-muted-foreground px-2 py-0.5 rounded-md font-semibold">
+                Hotkey: D
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setTheme("light")}
+                className={`flex flex-col items-center justify-center gap-2 p-3.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                  theme === "light"
+                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                    : "bg-muted/40 text-foreground border-border/50 hover:bg-muted"
+                }`}
+              >
+                <Sun size={20} className={theme === "light" ? "text-primary-foreground" : "text-amber-500"} />
+                <span>Light</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTheme("dark")}
+                className={`flex flex-col items-center justify-center gap-2 p-3.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                  theme === "dark"
+                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                    : "bg-muted/40 text-foreground border-border/50 hover:bg-muted"
+                }`}
+              >
+                <Moon size={20} className={theme === "dark" ? "text-primary-foreground" : "text-indigo-400"} />
+                <span>OLED Dark</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTheme("system")}
+                className={`flex flex-col items-center justify-center gap-2 p-3.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                  theme === "system"
+                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                    : "bg-muted/40 text-foreground border-border/50 hover:bg-muted"
+                }`}
+              >
+                <Monitor size={20} className={theme === "system" ? "text-primary-foreground" : "text-muted-foreground"} />
+                <span>System Auto</span>
+              </button>
+            </div>
+
+            <p className="text-[11px] text-muted-foreground/70 leading-relaxed">
+              OLED Dark mode uses pure black backgrounds to optimize power efficiency on OLED screens and minimize eye fatigue at night.
+            </p>
+          </div>
+        )}
 
         {/* 1. iOS installation Help Card */}
         <div className="bg-card border border-border/40 rounded-2xl p-5 shadow-sm space-y-4">

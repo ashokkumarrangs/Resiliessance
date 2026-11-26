@@ -35,6 +35,38 @@
   --shadow-zenith: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.03);
 }
 
+.dark, [data-theme="dark"], html.dark {
+  /* True OLED Dark Theme: Deep Black & Slate */
+  --background: #090d12;
+  --foreground: #f1f5f9;
+  --card: #111722;
+  --card-foreground: #f1f5f9;
+  --popover: #111722;
+  --popover-foreground: #f1f5f9;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #16202e;
+  --secondary-foreground: #f1f5f9;
+  --muted: #16202e;
+  --muted-foreground: #8b9bb4;
+  --accent: #2563eb;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --border: #1f2c3f;
+  --input: #1f2c3f;
+  --ring: #3b82f6;
+  --sidebar: #0b1017;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-primary: #3b82f6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #16202e;
+  --sidebar-accent-foreground: #f1f5f9;
+  --sidebar-border: #1f2c3f;
+  --sidebar-ring: #3b82f6;
+
+  --shadow-zenith: 0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 10px 30px -4px rgba(0, 0, 0, 0.4);
+}
+
 @theme inline {
   --font-dm-sans: var(--font-dm-sans), "Geist Sans", "Inter", system-ui, sans-serif;
   --font-sans: var(--font-dm-sans), "Geist Sans", "Inter", system-ui, sans-serif;
