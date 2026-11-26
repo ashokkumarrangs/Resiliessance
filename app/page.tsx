@@ -25,6 +25,7 @@ import { VehicleFleetPanel } from "@/components/dashboard/VehicleFleetPanel";
 import { PetWellnessPanel, Pet } from "@/components/dashboard/PetWellnessPanel";
 import { FocusTasksPanel } from "@/components/dashboard/FocusTasksPanel";
 import { SquareShiftProjectsPanel } from "@/components/dashboard/SquareShiftProjectsPanel";
+import { UnifiedAgendaItem, taskService } from "@/lib/services/tasks";
 
 
 export default function DashboardPage() {
@@ -34,6 +35,7 @@ export default function DashboardPage() {
   const [greeting, setGreeting] = useState("Good Morning! 🌅");
   const [dateStr, setDateStr] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [agendaItems, setAgendaItems] = useState<UnifiedAgendaItem[]>([]);
   const [dietStats, setDietStats] = useState({
     calories: 0,
     protein: 0,
@@ -49,9 +51,9 @@ export default function DashboardPage() {
 
   // Modal state for Task completion
   const [taskModalOpen, setTaskModalOpen] = useState(false);
-  const [activeTask, setActiveTask] = useState<{ id: string; name: string; type: 'general' | 'squareshift' } | null>(null);
+  const [activeTask, setActiveTask] = useState<{ id: string; name: string; type: 'general' | 'squareshift' | 'personal' | 'work' } | null>(null);
 
-  const triggerTaskCompletion = (id: string, name: string, type: 'general' | 'squareshift') => {
+  const triggerTaskCompletion = (id: string, name: string, type: 'general' | 'squareshift' | 'personal' | 'work') => {
     setActiveTask({ id, name, type });
     setTaskModalOpen(true);
   };
@@ -59,15 +61,10 @@ export default function DashboardPage() {
   const confirmTaskCompletion = async (completedAt: string) => {
     if (!activeTask) return;
     try {
-      if (activeTask.type === 'general') {
-        const { error } = await supabase.from('tasks').update({ status: 'Completed', completed_at: completedAt }).eq('id', activeTask.id);
-        if (error) throw error;
-        toast.success(`Task "${activeTask.name}" marked completed! ✅`);
-      } else {
-        const { error } = await supabase.from('action_tasks').update({ completed: true, completed_at: completedAt }).eq('id', activeTask.id);
-        if (error) throw error;
-        toast.success(`SquareShift task "${activeTask.name}" marked completed! ✅`);
-      }
+      const isPersonal = activeTask.type === 'general' || activeTask.type === 'personal';
+      const success = await taskService.completeTask(activeTask.id, isPersonal ? 'personal' : 'work', completedAt);
+      if (!success) throw new Error("Database update failed");
+      toast.success(`Task "${activeTask.name}" marked completed! ✅`);
       fetchDashboardData();
     } catch (err: any) {
       toast.error(`Failed to update task: ${err.message}`);
@@ -116,11 +113,7 @@ export default function DashboardPage() {
   
   
 
-  const [pendingTasks, setPendingTasks] = useState<{
-    todayHigh: { id: string; task: string }[];
-    todayNormal: { id: string; task: string }[];
-    thisWeek: { id: string; task: string }[];
-  }>({ todayHigh: [], todayNormal: [], thisWeek: [] });
+
   const [focusSkillDash, setFocusSkillDash] = useState<{id:string;name:string;icon:string;color:string;target:number;sessions:number;daysLeft:number|null;streak:number;practicedToday:boolean} | null>(null);
   const [vehicleReminders, setVehicleReminders] = useState<{
     name: string;
@@ -142,7 +135,7 @@ export default function DashboardPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [petsData, setPetsData] = useState<Record<string, any>[]>([]);
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
-  const [activeTaskIndex, setActiveTaskIndex] = useState(0);
+
   const [activeVehicleIndex, setActiveVehicleIndex] = useState(0);
   const [activePetIndex, setActivePetIndex] = useState(0);
   const [activeWorkoutIndex, setActiveWorkoutIndex] = useState(6);
@@ -331,12 +324,39 @@ export default function DashboardPage() {
       })).sort((a, b) => a.order - b.order || b.total - a.total);
       setHabitsCategories(categoriesArray);
 
-      // 3. Tasks
-      const todayTasks = (tasksData || []).filter(t => t.is_today);
-      const pendingHigh = (tasksData || []).filter(t => t.status === 'Pending' && t.is_today && t.is_high_priority).map(t => ({ id: t.id, task: t.task }));
-      const pendingNormal = (tasksData || []).filter(t => t.status === 'Pending' && t.is_today && !t.is_high_priority).map(t => ({ id: t.id, task: t.task }));
-      const pendingWeek = (tasksData || []).filter(t => t.status === 'Pending' && !t.is_today && t.is_week).map(t => ({ id: t.id, task: t.task }));
-      const doneCount = todayTasks.filter(t => t.status === 'Completed').length;
+      // 3. Tasks (Unified Agenda)
+      const unifiedAgenda: UnifiedAgendaItem[] = [];
+
+      (tasksData || []).forEach(t => {
+        if (t.is_today || (t.status === 'Pending' && t.is_high_priority) || t.is_week) {
+          unifiedAgenda.push({
+            id: t.id,
+            title: t.task,
+            type: 'personal',
+            priority: t.is_high_priority ? 'high' : 'normal',
+            completed: t.status === 'Completed',
+            dueDate: t.due_date || null
+          });
+        }
+      });
+
+      (actionTasksData || []).forEach(t => {
+        const project = (actionProjectsData || []).find(p => p.id === t.project_id);
+        unifiedAgenda.push({
+          id: t.id,
+          title: t.text,
+          type: 'work',
+          projectName: project?.name || 'SquareShift',
+          priority: t.priority === 'high' ? 'high' : 'normal',
+          completed: Boolean(t.completed),
+          dueDate: t.due || null
+        });
+      });
+
+      setAgendaItems(unifiedAgenda);
+
+      const doneCount = unifiedAgenda.filter(t => t.completed).length;
+      const totalCount = unifiedAgenda.length;
 
       // 4. Vehicles
       const now = new Date();
@@ -455,7 +475,7 @@ export default function DashboardPage() {
         receivablesTotal: rec,
         liabilitiesTotal: lib,
         netWorth: nw,
-        tasksTotal: todayTasks.length,
+        tasksTotal: totalCount,
         tasksDone: doneCount,
         habitsTotal: hTotal,
         habitsDone: hSuccess,
@@ -473,11 +493,6 @@ export default function DashboardPage() {
         budgetActual: actual,
       });
 
-      setPendingTasks({
-        todayHigh: pendingHigh,
-        todayNormal: pendingNormal,
-        thisWeek: pendingWeek
-      });
       setVehicleReminders(reminders);
       setFleetMonthlySpend(monthlySpend);
 
@@ -901,10 +916,8 @@ export default function DashboardPage() {
         />
 
         <FocusTasksPanel 
-          pendingTasks={pendingTasks}
-          activeTaskIndex={activeTaskIndex}
-          setActiveTaskIndex={setActiveTaskIndex}
-          handleCompleteTask={handleCompleteTask}
+          agendaItems={agendaItems}
+          handleCompleteTask={(id, name, type) => triggerTaskCompletion(id, name, type)}
           tasksDone={stats.tasksDone}
           tasksTotal={stats.tasksTotal}
         />

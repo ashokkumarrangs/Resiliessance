@@ -1,155 +1,166 @@
-import React from 'react';
+"use client";
+
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { KanbanSquare, CheckCircle2 } from 'lucide-react';
-
-interface TaskItemData {
-  id: string;
-  task: string;
-}
-
-interface PendingTasks {
-  todayHigh: TaskItemData[];
-  todayNormal: TaskItemData[];
-  thisWeek: TaskItemData[];
-}
+import { CheckSquare, CheckCircle2, Briefcase, User, ChevronRight } from 'lucide-react';
+import { UnifiedAgendaItem } from '@/lib/services/tasks';
 
 interface FocusTasksPanelProps {
-  pendingTasks: PendingTasks;
-  activeTaskIndex: number;
-  setActiveTaskIndex: (idx: number) => void;
-  handleCompleteTask: (id: string, name: string) => void;
+  agendaItems: UnifiedAgendaItem[];
+  handleCompleteTask: (id: string, name: string, type: 'personal' | 'work') => void;
   tasksDone: number;
   tasksTotal: number;
 }
 
 export function FocusTasksPanel({
-  pendingTasks,
-  activeTaskIndex,
-  setActiveTaskIndex,
+  agendaItems = [],
   handleCompleteTask,
   tasksDone,
   tasksTotal,
 }: FocusTasksPanelProps) {
+  const [activeFilter, setActiveFilter] = useState<'all' | 'personal' | 'work'>('all');
+
+  const personalItems = agendaItems.filter(i => i.type === 'personal' && !i.completed);
+  const workItems = agendaItems.filter(i => i.type === 'work' && !i.completed);
+
+  const displayedItems = agendaItems
+    .filter(i => !i.completed)
+    .filter(i => {
+      if (activeFilter === 'personal') return i.type === 'personal';
+      if (activeFilter === 'work') return i.type === 'work';
+      return true;
+    })
+    // Sort: High priority first, then normal
+    .sort((a, b) => {
+      if (a.priority === 'high' && b.priority !== 'high') return -1;
+      if (b.priority === 'high' && a.priority !== 'high') return 1;
+      return 0;
+    });
+
   return (
-    <div className="bg-card rounded-md border border-border shadow-sm p-7 flex flex-col justify-between group hover:scale-[1.01] transition-all">
-      <div className="flex items-center justify-between mb-3">
-        <div className="text-[10px] font-black text-muted-foreground tracking-wider flex items-center gap-2">
-          <KanbanSquare size={16} className="text-accent" /> Focus Tasks
+    <div className="bg-card rounded-md border border-border shadow-sm p-6 flex flex-col justify-between group hover:scale-[1.01] transition-all">
+      {/* Top Header */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <div className="text-[10px] font-black text-muted-foreground tracking-wider flex items-center gap-2 uppercase">
+            <CheckSquare size={16} className="text-primary" /> Today's Agenda
+          </div>
+          <span className="text-[10px] font-black text-primary px-2 py-0.5 rounded-full bg-primary/10">
+            {tasksDone}/{tasksTotal} Done
+          </span>
         </div>
-        <span className="text-[10px] font-black text-primary">{tasksDone}/{tasksTotal} Done</span>
-      </div>
-      
-      <div 
-        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none gap-4 py-1"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          const idx = Math.round(el.scrollLeft / el.clientWidth);
-          if (idx !== activeTaskIndex && idx >= 0 && idx < 3) {
-            setActiveTaskIndex(idx);
-          }
-        }}
-      >
-        {/* Page 1: Today (High Priority) */}
-        <Link href="/tasks" className="min-w-full snap-center block flex flex-col justify-between">
-          <div>
-            <span className="text-[9px] font-black text-rose-500 uppercase tracking-wider block mb-1">Today (High Priority)</span>
-            <div className="space-y-1 pr-1">
-              {(pendingTasks?.todayHigh?.length || 0) > 0 ? (
-                pendingTasks.todayHigh.map((task, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 text-xs font-bold text-foreground group/item">
-                    <div
-                      role="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleCompleteTask(task.id, task.task);
-                      }}
-                      className="w-4 h-4 rounded border border-border/80 hover:border-rose-500 hover:bg-rose-500/10 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-                    >
-                      <div className="w-2 h-2 rounded bg-rose-500 scale-0 group-hover/item:scale-100 transition-transform duration-200" />
-                    </div>
-                    <span className="truncate">{task.task}</span>
-                  </div>
-                ))
-              ) : (
-                <div className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                  <CheckCircle2 size={13} /> All high-priority done
-                </div>
-              )}
-            </div>
-          </div>
-        </Link>
 
-        {/* Page 2: Today (Others) */}
-        <Link href="/tasks" className="min-w-full snap-center block flex flex-col justify-between">
-          <div>
-            <span className="text-[9px] font-black text-accent uppercase tracking-wider block mb-1">Today (Normal)</span>
-            <div className="space-y-1 pr-1">
-              {(pendingTasks?.todayNormal?.length || 0) > 0 ? (
-                pendingTasks.todayNormal.map((task, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 text-xs font-bold text-foreground group/item">
-                    <div
-                      role="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleCompleteTask(task.id, task.task);
-                      }}
-                      className="w-4 h-4 rounded border border-border/80 hover:border-accent hover:bg-accent/10 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-                    >
-                      <div className="w-2 h-2 rounded bg-accent scale-0 group-hover/item:scale-100 transition-transform duration-200" />
-                    </div>
-                    <span className="truncate">{task.task}</span>
-                  </div>
-                ))
-              ) : (
-                <div className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                  <CheckCircle2 size={13} /> All normal tasks done
-                </div>
-              )}
-            </div>
-          </div>
-        </Link>
+        {/* Filter Pills */}
+        <div className="flex gap-1.5 mb-4">
+          <button
+            type="button"
+            onClick={() => setActiveFilter('all')}
+            className={`text-[9px] font-black uppercase px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+              activeFilter === 'all'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'bg-muted/40 text-muted-foreground hover:bg-muted'
+            }`}
+          >
+            All ({personalItems.length + workItems.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveFilter('personal')}
+            className={`text-[9px] font-black uppercase px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
+              activeFilter === 'personal'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'bg-muted/40 text-muted-foreground hover:bg-muted'
+            }`}
+          >
+            <User size={10} /> Personal ({personalItems.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveFilter('work')}
+            className={`text-[9px] font-black uppercase px-2.5 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
+              activeFilter === 'work'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'bg-muted/40 text-muted-foreground hover:bg-muted'
+            }`}
+          >
+            <Briefcase size={10} /> SquareShift ({workItems.length})
+          </button>
+        </div>
 
-        {/* Page 3: This Week */}
-        <Link href="/tasks" className="min-w-full snap-center block flex flex-col justify-between">
-          <div>
-            <span className="text-[9px] font-black text-primary uppercase tracking-wider block mb-1">This Week</span>
-            <div className="space-y-1 pr-1">
-              {(pendingTasks?.thisWeek?.length || 0) > 0 ? (
-                pendingTasks.thisWeek.map((task, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 text-xs font-bold text-foreground group/item">
+        {/* Tasks List */}
+        <div className="space-y-2 max-h-[220px] overflow-y-auto no-scrollbar pr-1">
+          {displayedItems.length > 0 ? (
+            displayedItems.slice(0, 6).map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 p-2 rounded-xl bg-muted/20 hover:bg-muted/40 transition-colors group/item"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    role="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleCompleteTask(item.id, item.title, item.type);
+                    }}
+                    className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                      item.priority === 'high'
+                        ? 'border-rose-500/60 hover:bg-rose-500/10'
+                        : item.type === 'work'
+                        ? 'border-blue-500/60 hover:bg-blue-500/10'
+                        : 'border-border/80 hover:bg-primary/10'
+                    }`}
+                  >
                     <div
-                      role="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleCompleteTask(task.id, task.task);
-                      }}
-                      className="w-4 h-4 rounded border border-border/80 hover:border-primary hover:bg-primary/10 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-                    >
-                      <div className="w-2 h-2 rounded bg-primary scale-0 group-hover/item:scale-100 transition-transform duration-200" />
-                    </div>
-                    <span className="truncate">{task.task}</span>
+                      className={`w-2 h-2 rounded scale-0 group-hover/item:scale-100 transition-transform duration-200 ${
+                        item.priority === 'high'
+                          ? 'bg-rose-500'
+                          : item.type === 'work'
+                          ? 'bg-blue-500'
+                          : 'bg-primary'
+                      }`}
+                    />
                   </div>
-                ))
-              ) : (
-                <div className="text-xs font-bold text-muted-foreground/30">No weekly tasks pending</div>
-              )}
+                  <span className="text-xs font-bold text-foreground truncate">{item.title}</span>
+                </div>
+
+                {/* Priority / Project Tag */}
+                <div className="shrink-0 flex items-center gap-1">
+                  {item.priority === 'high' && (
+                    <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500">
+                      High
+                    </span>
+                  )}
+                  {item.type === 'work' ? (
+                    <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 max-w-[80px] truncate">
+                      {item.projectName || 'Project'}
+                    </span>
+                  ) : (
+                    <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                      Personal
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="text-center py-6">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 bg-emerald-500/10 px-3 py-1.5 rounded-full">
+                <CheckCircle2 size={14} /> All {activeFilter !== 'all' ? activeFilter : ''} tasks completed!
+              </div>
             </div>
-          </div>
-        </Link>
+          )}
+        </div>
       </div>
 
-      {/* Dots Indicator */}
-      <div className="flex justify-center gap-1.5 mt-3">
-        {[0, 1, 2].map((idx) => (
-          <div 
-            key={idx} 
-            className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${idx === activeTaskIndex ? 'bg-primary w-3' : 'bg-primary/20'}`} 
-          />
-        ))}
+      {/* Footer Navigation Links */}
+      <div className="flex items-center justify-between pt-3 border-t border-border/20 mt-3 text-[10px] font-bold text-muted-foreground">
+        <Link href="/tasks/inbox" className="hover:text-primary transition-colors flex items-center gap-0.5">
+          Personal Tasks <ChevronRight size={10} />
+        </Link>
+        <Link href="/squareshift/notes" className="hover:text-primary transition-colors flex items-center gap-0.5">
+          SquareShift Projects <ChevronRight size={10} />
+        </Link>
       </div>
     </div>
   );

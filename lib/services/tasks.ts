@@ -1,7 +1,36 @@
 import { supabase } from "@/lib/supabase";
 import { TaskItem, ActionTaskItem } from "@/lib/types";
 
+export interface UnifiedAgendaItem {
+  id: string;
+  title: string;
+  type: 'personal' | 'work';
+  projectName?: string;
+  priority?: 'high' | 'normal' | 'low';
+  completed: boolean;
+  dueDate?: string | null;
+  createdAt?: string;
+}
+
 export const taskService = {
+  // Unified Completion Handler
+  async completeTask(id: string, type: 'personal' | 'work', completedAt?: string): Promise<boolean> {
+    const timestamp = completedAt || new Date().toISOString();
+    if (type === 'personal') {
+      const { error } = await supabase
+        .from('tasks')
+        .update({ status: 'Completed', completed_at: timestamp })
+        .eq('id', id);
+      return !error;
+    } else {
+      const { error } = await supabase
+        .from('action_tasks')
+        .update({ completed: true, completed_at: timestamp })
+        .eq('id', id);
+      return !error;
+    }
+  },
+
   // General Tasks
   async getTasks(): Promise<any[]> {
     const { data, error } = await supabase.from("tasks").select("*").order("created_at", { ascending: false });
