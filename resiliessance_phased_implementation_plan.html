@@ -723,7 +723,7 @@
     <section id="phase7" class="phase-card">
       <div class="phase-top">
         <div>
-          <span class="phase-num">Phase 7</span>
+          <span class="phase-num" style="background: #10b981;">Phase 7 • Completed ✓</span>
           <h2 class="phase-title">Connected Life OS: Cross-Module Automations & Review Widget</h2>
         </div>
         <div class="phase-meta-tags">
@@ -735,28 +735,28 @@
       <div class="pov-box">
         <div class="pov-badge">✨ User Point of View (What Changes For You)</div>
         <div class="pov-text">
-          When you log petrol or car service, a pre-checked box lets you post it straight to Finance Expenses with 1 click. Practicing a skill automatically credits your Daily Habit streak. Your Second Brain flashcards appear on your Home Dashboard so you never forget to review them.
+          When you log petrol, car service, or pet care, an explicit toggle lets you post it straight to Finance Expenses with 1 click without touching bank accounts if paid by someone else. Practicing a skill explicitly credits your Daily Habit streak. Your Second Brain flashcards appear on your Home Dashboard so you never forget to review them.
         </div>
       </div>
 
       <div class="task-group-title">Implementation Tasks</div>
       <ul class="checklist">
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
-            <strong>Vehicle & Pet Auto-Post Toggle:</strong> In <span class="code-ref">app/vehicles/fuel/</span>, <span class="code-ref">app/vehicles/service/</span>, and <span class="code-ref">app/pets/</span>, add a pre-checked toggle: <em>"Also log as ₹X Expense in Finance"</em> with payment account selector.
+            <strong>Vehicle & Pet Optional Finance Auto-Post:</strong> In <span class="code-ref">app/vehicles/fuel/</span>, <span class="code-ref">app/vehicles/service/</span>, and <span class="code-ref">app/pets/</span>, added an explicit toggle: <em>"Paid by me (Record Expense in Finance)"</em> with account selector and linked expense IDs.
           </div>
         </li>
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
-            <strong>Skill & Habit Sync:</strong> In <span class="code-ref">lib/services/skills.ts</span>, when a practice session is logged, automatically match and mark the corresponding daily habit streak as complete in <span class="code-ref">habit_data</span>.
+            <strong>Skill & Habit Explicit Synergy:</strong> In <span class="code-ref">app/skills/focus/</span>, added transparent habit linking, habit sync badge on skill cards, and a visible habit auto-credit toggle in the practice log modal.
           </div>
         </li>
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
-            <strong>Dashboard Spaced Repetition Card:</strong> Add a "Brain Cards Due for Review Today" widget to <span class="code-ref">app/page.tsx</span> linking directly to <span class="code-ref">/second-brain/review</span>.
+            <strong>Dashboard Spaced Repetition Widget:</strong> Added <span class="code-ref">BrainReviewWidget.tsx</span> to <span class="code-ref">app/page.tsx</span> allowing 1-tap card flipping and SRS ratings directly on the main dashboard.
           </div>
         </li>
       </ul>
