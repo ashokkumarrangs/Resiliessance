@@ -1,26 +1,30 @@
 import { supabase } from "@/lib/supabase";
 import { PetProfile, PetLog } from "@/lib/types";
+import { fetchQuery, mutateQuery } from "./base";
 
 export const petService = {
   async getPets(): Promise<PetProfile[]> {
-    const { data, error } = await supabase.from("pet_profile").select("*");
-    if (error || !data) return [];
-    return data;
+    return fetchQuery<PetProfile[]>(
+      () => supabase.from("pet_profile").select("*"),
+      "pets_config"
+    );
   },
 
   async savePet(pet: Partial<PetProfile>): Promise<boolean> {
-    if (pet.id) {
-      const { error } = await supabase.from("pet_profile").update(pet).eq("id", pet.id);
-      return !error;
-    } else {
-      const { error } = await supabase.from("pet_profile").insert([pet]);
-      return !error;
-    }
+    return mutateQuery(
+      () =>
+        pet.id
+          ? supabase.from("pet_profile").update(pet).eq("id", pet.id)
+          : supabase.from("pet_profile").insert([pet]),
+      "pets_config"
+    );
   },
 
   async deletePet(id: string): Promise<boolean> {
-    const { error } = await supabase.from("pet_profile").delete().eq("id", id);
-    return !error;
+    return mutateQuery(
+      () => supabase.from("pet_profile").delete().eq("id", id),
+      "pets_config"
+    );
   },
 
   async getLogs(petId?: string): Promise<PetLog[]> {

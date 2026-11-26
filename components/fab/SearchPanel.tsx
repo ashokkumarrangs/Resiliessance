@@ -76,6 +76,10 @@ interface GroupedResults {
   habits: SearchResult[];
   brain: SearchResult[];
   workout: SearchResult[];
+  vehicles: SearchResult[];
+  pets: SearchResult[];
+  inventory: SearchResult[];
+  skills: SearchResult[];
 }
 
 const EMPTY: GroupedResults = {
@@ -85,6 +89,10 @@ const EMPTY: GroupedResults = {
   habits: [],
   brain: [],
   workout: [],
+  vehicles: [],
+  pets: [],
+  inventory: [],
+  skills: [],
 };
 
 function fuzzyMatch(text: string, query: string): boolean {
@@ -147,8 +155,8 @@ export function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
           meta: r.notes || r.date,
         })),
         tasks: (data.tasks ?? []).map((r: any) => ({
-          label: r.task,
-          href: "/tasks/inbox",
+          label: r.source === "SquareShift" ? `[SquareShift] ${r.task}` : r.task,
+          href: r.source === "SquareShift" ? "/squareshift/today" : "/tasks/inbox",
           icon: r.status === "Completed" ? "✅" : "📝",
           meta: r.status,
         })),
@@ -168,6 +176,29 @@ export function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
           href: "/workout/history",
           icon: "💪",
           meta: r.date,
+        })),
+        vehicles: (data.vehicles ?? []).map((r: any) => ({
+          label: `${r.vehicle_name}${r.model ? ` (${r.model})` : ""}`,
+          href: "/vehicles/details",
+          icon: "🚗",
+          meta: r.license_plate,
+        })),
+        pets: (data.pets ?? []).map((r: any) => ({
+          label: `${r.name}${r.breed ? ` (${r.breed})` : ""}`,
+          href: "/pets/profile",
+          icon: "🐾",
+          meta: r.species,
+        })),
+        inventory: (data.inventory ?? []).map((r: any) => ({
+          label: r.name,
+          href: "/inventory/items",
+          icon: "📦",
+        })),
+        skills: (data.skills ?? []).map((r: any) => ({
+          label: r.name,
+          href: "/skills/focus",
+          icon: "🎯",
+          meta: r.category,
         })),
       });
     } catch {
@@ -208,6 +239,10 @@ export function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
     { key: "habits", label: "Habits", items: results.habits },
     { key: "brain", label: "Second Brain", items: results.brain },
     { key: "workout", label: "Workout", items: results.workout },
+    { key: "vehicles", label: "Vehicles", items: results.vehicles },
+    { key: "pets", label: "Pets", items: results.pets },
+    { key: "inventory", label: "Inventory", items: results.inventory },
+    { key: "skills", label: "Skills", items: results.skills },
   ] as const;
 
   if (!isOpen) return null;

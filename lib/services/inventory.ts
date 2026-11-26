@@ -1,26 +1,30 @@
 import { supabase } from "@/lib/supabase";
 import { InventoryItem } from "@/lib/types";
+import { fetchQuery, mutateQuery } from "./base";
 
 export const inventoryService = {
   async getItems(): Promise<InventoryItem[]> {
-    const { data, error } = await supabase.from("inventory_items").select("*");
-    if (error || !data) return [];
-    return data;
+    return fetchQuery<InventoryItem[]>(
+      () => supabase.from("inventory_items").select("*"),
+      "inventory_items"
+    );
   },
 
   async saveItem(item: Partial<InventoryItem>): Promise<boolean> {
-    if (item.id) {
-      const { error } = await supabase.from("inventory_items").update(item).eq("id", item.id);
-      return !error;
-    } else {
-      const { error } = await supabase.from("inventory_items").insert([item]);
-      return !error;
-    }
+    return mutateQuery(
+      () =>
+        item.id
+          ? supabase.from("inventory_items").update(item).eq("id", item.id)
+          : supabase.from("inventory_items").insert([item]),
+      "inventory_items"
+    );
   },
 
   async deleteItem(id: string): Promise<boolean> {
-    const { error } = await supabase.from("inventory_items").delete().eq("id", id);
-    return !error;
+    return mutateQuery(
+      () => supabase.from("inventory_items").delete().eq("id", id),
+      "inventory_items"
+    );
   },
 
   async getLocations() {

@@ -46,8 +46,18 @@ export const activityService = {
       supabase.from("workout_log").select("*").eq("date", dateStr),
       supabase.from("vehicle_fuel_logs").select("*").eq("date", dateStr),
       supabase.from("vehicle_service_logs").select("*").eq("date", dateStr),
-      supabase.from("tasks").select("*").eq("status", "Completed"),
-      supabase.from("action_tasks").select("*").eq("completed", true),
+      supabase
+        .from("tasks")
+        .select("*")
+        .eq("status", "Completed")
+        .gte("completed_at", `${dateStr}T00:00:00`)
+        .lte("completed_at", `${dateStr}T23:59:59.999Z`),
+      supabase
+        .from("action_tasks")
+        .select("*")
+        .eq("completed", true)
+        .gte("completed_at", `${dateStr}T00:00:00`)
+        .lte("completed_at", `${dateStr}T23:59:59.999Z`),
       supabase.from("activity_logs").select("*").eq("date", dateStr)
     ]);
 

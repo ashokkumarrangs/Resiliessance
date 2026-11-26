@@ -1,11 +1,13 @@
 import { supabase } from "@/lib/supabase";
 import { VehicleConfig, VehicleFuelLog } from "@/lib/types";
+import { fetchQuery } from "./base";
 
 export const vehicleService = {
   async getVehicles(): Promise<VehicleConfig[]> {
-    const { data, error } = await supabase.from("vehicle_config").select("*");
-    if (error || !data) return [];
-    return data;
+    return fetchQuery<VehicleConfig[]>(
+      () => supabase.from("vehicle_config").select("*"),
+      "vehicles_list"
+    );
   },
 
   async getFuelLogs(vehicleId?: string): Promise<VehicleFuelLog[]> {
