@@ -9,7 +9,7 @@ import { TaskCompletionModal } from "@/components/TaskCompletionModal";
 import { PageWrapper } from "@/components/PageWrapper";
 import pkg from "../package.json";
 
-import { useHabits } from "@/hooks/useHabits";
+import { useHabits } from "@/hooks/use-habits";
 import { isHabitActiveOnDate } from "@/lib/habit-scoring";
 import { useVehicles } from "@/hooks/useVehicles";
 import { usePets } from "@/hooks/usePets";

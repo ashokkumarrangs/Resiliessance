@@ -2,6 +2,15 @@ import { useState, useEffect, useCallback } from "react";
 import { habitService } from "@/lib/services/habits";
 import { HabitConfig, HabitData } from "@/lib/types";
 
+export interface HabitLog {
+  id?: string;
+  habit: string;
+  status: string;
+  date: string;
+  value?: number;
+  notes?: string;
+}
+
 export function useHabits(targetDate?: string) {
   const [configs, setConfigs] = useState<HabitConfig[]>([]);
   const [logs, setLogs] = useState<HabitData[]>([]);
@@ -27,8 +36,10 @@ export function useHabits(targetDate?: string) {
   }, [targetDate]);
 
   useEffect(() => {
-    fetchHabits();
-  }, [fetchHabits]);
+    if (targetDate !== undefined) {
+      fetchHabits();
+    }
+  }, [fetchHabits, targetDate]);
 
   const logHabit = async (habitName: string, value: string | number, notes?: string) => {
     const date = targetDate || new Date().toISOString().split("T")[0];
@@ -39,12 +50,23 @@ export function useHabits(targetDate?: string) {
     return success;
   };
 
+  const getActiveConfigs = async () => {
+    return habitService.getActiveConfigs();
+  };
+
+  const getLogsForDate = async (dateStr: string) => {
+    const raw = await habitService.getLogsForDate(dateStr);
+    return raw as unknown as HabitLog[];
+  };
+
   return {
     configs,
     logs,
     isLoading,
     error,
     logHabit,
-    refetch: fetchHabits
+    refetch: fetchHabits,
+    getActiveConfigs,
+    getLogsForDate,
   };
 }

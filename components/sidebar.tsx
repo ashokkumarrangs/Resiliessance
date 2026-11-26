@@ -53,15 +53,15 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
           {/* Reports */}
           <NavItem href="/reports/all" icon={<BarChart size={20} />} title="Reports" onClick={onClose} />
           {/* Quick Add */}
-          <NavItem href="/quick-add" icon={<PlusCircle size={20} />} title="Quick Add" onClick={onClose} />
+          <NavItem href="/quick-add/daily" icon={<PlusCircle size={20} />} title="Quick Add" onClick={onClose} />
           {/* Activity Timeline */}
-          <NavItem href="/activity-timeline" icon={<Clock size={20} />} title="Activity Timeline" onClick={onClose} />
+          <NavItem href="/activity-timeline/timeline" icon={<Clock size={20} />} title="Activity Timeline" onClick={onClose} />
 
           {/* Divider with breathable vertical spacing */}
           <div className="h-px bg-slate-100 my-[14px] mx-4" />
 
           {/* Finance */}
-          <NavItem href="/finance/daily-entry?type=Expense" icon={<Wallet size={20} />} title="Finance" onClick={onClose} />
+          <NavItem href="/finance/transactions/expense" icon={<Wallet size={20} />} title="Finance" onClick={onClose} />
 
           {/* Habits */}
           <NavItem href="/habits/daily-log" icon={<CheckCircle2 size={20} />} title="Habits" onClick={onClose} />
@@ -70,19 +70,19 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
           <NavItem href="/workout/logger" icon={<Bike size={20} />} title="Workout" onClick={onClose} />
 
           {/* Nutrition */}
-          <NavItem href="/nutrition" icon={<Apple size={20} />} title="Nutrition" onClick={onClose} />
+          <NavItem href="/nutrition/logs" icon={<Apple size={20} />} title="Nutrition" onClick={onClose} />
 
           {/* Pets & Vehicles */}
-          <NavItem href="/pets" icon={<Dog size={20} />} title="Pets" onClick={onClose} />
+          <NavItem href="/pets/pets" icon={<Dog size={20} />} title="Pets" onClick={onClose} />
           <NavItem href="/vehicles/fuel" icon={<Car size={20} />} title="Vehicles" onClick={onClose} />
 
           {/* Core Apps */}
-          <NavItem href="/tasks" icon={<KanbanSquare size={20} />} title="Task Manager" onClick={onClose} />
-          <NavItem href="/squareshift" icon={<FileCheck size={20} />} title="SquareShift" onClick={onClose} />
-          <NavItem href="/skills" icon={<GraduationCap size={20} />} title="Skills" onClick={onClose} />
+          <NavItem href="/tasks/inbox" icon={<KanbanSquare size={20} />} title="Task Manager" onClick={onClose} />
+          <NavItem href="/squareshift/notes" icon={<FileCheck size={20} />} title="SquareShift" onClick={onClose} />
+          <NavItem href="/skills/focus" icon={<GraduationCap size={20} />} title="Skills" onClick={onClose} />
           
           {/* Second Brain */}
-          <NavItem href="/second-brain" icon={<Brain size={20} />} title="Second Brain" onClick={onClose} />
+          <NavItem href="/second-brain/cards" icon={<Brain size={20} />} title="Second Brain" onClick={onClose} />
 
           {/* People & Heritage */}
           <NavItem href="/people/directory" icon={<Users size={20} />} title="People & Heritage" onClick={onClose} />
@@ -105,7 +105,11 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
 function NavItem({ icon, title, onClick, href }: { icon: React.ReactNode; title: string; onClick?: () => void; href?: string }) {
   const pathname = usePathname();
   const basePath = href ? href.split('?')[0] : '';
-  const isActive = href && (pathname === href || (href !== '/' && pathname.startsWith(basePath)));
+  const moduleSegment = basePath && basePath !== '/' ? '/' + basePath.split('/')[1] : '/';
+  const isActive = href && (
+    pathname === href || 
+    (basePath !== '/' && (pathname.startsWith(basePath) || (moduleSegment !== '/' && pathname.startsWith(moduleSegment))))
+  );
   
   const content = (
     <div className={`flex items-center gap-3 py-2.5 px-3 rounded-xl text-[15px] font-bold cursor-pointer transition-all duration-300 select-none

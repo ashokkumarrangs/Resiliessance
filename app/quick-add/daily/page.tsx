@@ -41,7 +41,7 @@ export default function DailyQuickAddPage() {
     {
       title: "Expense Entry",
       description: "Log expenses/income",
-      href: "/finance/daily-entry?type=Expense",
+      href: "/finance/transactions/expense",
       icon: <Wallet size={20} />,
       colorClass: "text-rose-500",
       bgGlowClass: "from-rose-500/10 to-rose-500/0",
@@ -50,7 +50,7 @@ export default function DailyQuickAddPage() {
     {
       title: "Income Entry",
       description: "Log incoming payments & income",
-      href: "/finance/daily-entry?type=Income",
+      href: "/finance/transactions/income",
       icon: <TrendingUp size={20} />,
       colorClass: "text-emerald-500",
       bgGlowClass: "from-emerald-500/10 to-emerald-500/0",

@@ -8,6 +8,17 @@ export const habitService = {
     return data;
   },
 
+  async getActiveConfigs(): Promise<any[]> {
+    const { data, error } = await supabase
+      .from("habit_config")
+      .select("*")
+      .eq("is_paused", false)
+      .eq("is_archived", false)
+      .eq("is_deleted", false);
+    if (error || !data) return [];
+    return data;
+  },
+
   async saveConfig(config: Partial<HabitConfig>): Promise<boolean> {
     if (config.id) {
       const { error } = await supabase.from("habit_config").update(config).eq("id", config.id);

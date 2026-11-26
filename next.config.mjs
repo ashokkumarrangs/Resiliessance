@@ -9,7 +9,7 @@ const nextConfig = {
     return [
       {
         source: '/expenses',
-        destination: '/finance',
+        destination: '/finance/transactions/expense',
         permanent: true,
       },
       {

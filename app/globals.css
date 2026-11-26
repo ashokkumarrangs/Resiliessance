@@ -130,13 +130,22 @@
   100% { transform: scale(1); opacity: 1; }
 }
 
-/* Override Sonner Default Layout globally to render Variant 17 */
+/* Dock Sonner Toast to bottom center on mobile, bottom right on desktop */
 [data-sonner-toaster] {
-  top: 50% !important;
+  top: auto !important;
+  bottom: 24px !important;
   left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  bottom: auto !important;
+  transform: translateX(-50%) !important;
   right: auto !important;
+  z-index: 99999 !important;
+}
+
+@media (min-width: 768px) {
+  [data-sonner-toaster] {
+    left: auto !important;
+    right: 24px !important;
+    transform: none !important;
+  }
 }
 
 [data-sonner-toast] {
