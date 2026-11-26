@@ -232,11 +232,31 @@ export default function SettingsPage() {
   const generateVapidKeys = async () => {
     setIsGeneratingVapid(true);
     try {
-      const res = await fetch("/api/generate-vapid");
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to generate keys");
-      setGeneratedVapid(data);
-      toast.success("New VAPID Keys generated!");
+      const keyPair = await window.crypto.subtle.generateKey(
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        true,
+        ['sign', 'verify']
+      );
+      const rawPublicKey = await window.crypto.subtle.exportKey('raw', keyPair.publicKey);
+      const jwkPrivateKey = await window.crypto.subtle.exportKey('jwk', keyPair.privateKey);
+
+      const bufferToBase64Url = (buffer: ArrayBuffer): string => {
+        const bytes = new Uint8Array(buffer);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      };
+
+      const publicKeyBase64 = bufferToBase64Url(rawPublicKey);
+      const privateKeyBase64 = jwkPrivateKey.d || '';
+
+      setGeneratedVapid({
+        publicKey: publicKeyBase64,
+        privateKey: privateKeyBase64,
+      });
+      toast.success("New VAPID Keys generated securely in browser!");
     } catch (err: any) {
       toast.error(`Generation failed: ${err.message}`);
     } finally {

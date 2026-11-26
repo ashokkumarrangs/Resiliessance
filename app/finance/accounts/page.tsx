@@ -1,7 +1,7 @@
 "use client";
 import { Select } from "@/components/Select";
 
-import { Banknote, ChevronDown, CreditCard, FileText, Landmark, Settings2, StickyNote, Trash2, Tag } from "lucide-react";
+import { Banknote, ChevronDown, CreditCard, FileText, Landmark, Settings2, StickyNote, Trash2, Tag, Shield } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useState, useEffect, Suspense } from "react";
 import { financeService } from "@/lib/services/finance";
@@ -12,6 +12,8 @@ import { PageWrapper } from "@/components/PageWrapper";
 import { EXPENSE_TABS } from "@/lib/navigation";
 import { SubNav } from "@/components/SubNav";
 import { useDialog } from "@/components/dialog-provider";
+import { MasterPinModal } from "@/components/MasterPinModal";
+import { encryptValue, decryptValue, isEncrypted, getSessionPin } from "@/lib/vault";
 
 function AccountPageContent() {
   const router = useRouter();
@@ -26,6 +28,18 @@ function AccountPageContent() {
   const [allExistingTags, setAllExistingTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
   const [originalAccountName, setOriginalAccountName] = useState<string | null>(null);
+  const [pinModalOpen, setPinModalOpen] = useState(false);
+  const [pendingPinAction, setPendingPinAction] = useState<((pin: string) => void) | null>(null);
+
+  const requireMasterPin = (action: (pin: string) => void) => {
+    const existing = getSessionPin();
+    if (existing) {
+      action(existing);
+    } else {
+      setPendingPinAction(() => action);
+      setPinModalOpen(true);
+    }
+  };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [formData, setFormData] = useState<any>({
@@ -78,6 +92,34 @@ function AccountPageContent() {
       const data = await financeService.getAccountByName(name);
       if (data) {
         setOriginalAccountName(data.account_name);
+
+        let pin = data.card_pin || "";
+        let cvv = data.card_cvv || "";
+        let nbPass = data.nb_pass || "";
+        let nbTxn = data.nb_txn || "";
+        let mbPass = data.mb_pass || "";
+        let mbMpin = data.mb_mpin || "";
+        let mbTxn = data.mb_txn || "";
+
+        const hasEncryptedFields = [pin, cvv, nbPass, nbTxn, mbPass, mbMpin, mbTxn].some(f => isEncrypted(f));
+
+        if (hasEncryptedFields) {
+          const activePin = getSessionPin();
+          if (activePin) {
+            try {
+              if (isEncrypted(pin)) pin = await decryptValue(pin, activePin);
+              if (isEncrypted(cvv)) cvv = await decryptValue(cvv, activePin);
+              if (isEncrypted(nbPass)) nbPass = await decryptValue(nbPass, activePin);
+              if (isEncrypted(nbTxn)) nbTxn = await decryptValue(nbTxn, activePin);
+              if (isEncrypted(mbPass)) mbPass = await decryptValue(mbPass, activePin);
+              if (isEncrypted(mbMpin)) mbMpin = await decryptValue(mbMpin, activePin);
+              if (isEncrypted(mbTxn)) mbTxn = await decryptValue(mbTxn, activePin);
+            } catch {
+              console.warn("Could not auto-decrypt account details with cached PIN");
+            }
+          }
+        }
+
         setFormData({
           id: data.id || null,
           account_name: data.account_name,
@@ -85,14 +127,14 @@ function AccountPageContent() {
           balance: data.balance?.toString() || "0",
           account_no: data.account_no || "",
           card_no: data.card_no || "",
-          card_pin: data.card_pin || "",
-          card_cvv: data.card_cvv || "",
+          card_pin: pin,
+          card_cvv: cvv,
           nb_user: data.nb_user || "",
-          nb_pass: data.nb_pass || "",
-          nb_txn: data.nb_txn || "",
-          mb_pass: data.mb_pass || "",
-          mb_mpin: data.mb_mpin || "",
-          mb_txn: data.mb_txn || "",
+          nb_pass: nbPass,
+          nb_txn: nbTxn,
+          mb_pass: mbPass,
+          mb_mpin: mbMpin,
+          mb_txn: mbTxn,
           notes: data.notes || "",
           tags: data.tags || []
         });
@@ -116,17 +158,38 @@ function AccountPageContent() {
     setTagInput("");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.account_name) {
-      toast.error("Account name is required");
-      return;
-    }
-
+  const executeSave = async (activePin?: string) => {
     setIsSubmitting(true);
     try {
+      const pinToUse = activePin || getSessionPin();
+
+      let pin = formData.card_pin;
+      let cvv = formData.card_cvv;
+      let nbPass = formData.nb_pass;
+      let nbTxn = formData.nb_txn;
+      let mbPass = formData.mb_pass;
+      let mbMpin = formData.mb_mpin;
+      let mbTxn = formData.mb_txn;
+
+      if (pinToUse) {
+        if (pin && !isEncrypted(pin)) pin = await encryptValue(pin, pinToUse);
+        if (cvv && !isEncrypted(cvv)) cvv = await encryptValue(cvv, pinToUse);
+        if (nbPass && !isEncrypted(nbPass)) nbPass = await encryptValue(nbPass, pinToUse);
+        if (nbTxn && !isEncrypted(nbTxn)) nbTxn = await encryptValue(nbTxn, pinToUse);
+        if (mbPass && !isEncrypted(mbPass)) mbPass = await encryptValue(mbPass, pinToUse);
+        if (mbMpin && !isEncrypted(mbMpin)) mbMpin = await encryptValue(mbMpin, pinToUse);
+        if (mbTxn && !isEncrypted(mbTxn)) mbTxn = await encryptValue(mbTxn, pinToUse);
+      }
+
       const payload = {
         ...formData,
+        card_pin: pin,
+        card_cvv: cvv,
+        nb_pass: nbPass,
+        nb_txn: nbTxn,
+        mb_pass: mbPass,
+        mb_mpin: mbMpin,
+        mb_txn: mbTxn,
         balance: parseFloat(formData.balance) || 0
       };
 
@@ -134,13 +197,40 @@ function AccountPageContent() {
       const success = await financeService.saveAccount(updatePayload, originalAccountName);
       if (!success) throw new Error("Failed to save account");
 
-      toast.success("Account updated successfully");
+      toast.success(pinToUse ? "Account saved & encrypted securely" : "Account saved successfully");
       router.push("/finance/liquidity");
     } catch (error: any) {
       toast.error(error.message || "Failed to save account");
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.account_name) {
+      toast.error("Account name is required");
+      return;
+    }
+
+    const hasSensitiveData = [
+      formData.card_pin,
+      formData.card_cvv,
+      formData.nb_pass,
+      formData.nb_txn,
+      formData.mb_pass,
+      formData.mb_mpin,
+      formData.mb_txn
+    ].some(v => Boolean(v && String(v).trim()));
+
+    if (hasSensitiveData && !getSessionPin()) {
+      requireMasterPin((pin) => {
+        executeSave(pin);
+      });
+      return;
+    }
+
+    await executeSave();
   };
 
   const handleDelete = async () => {
@@ -443,6 +533,22 @@ function AccountPageContent() {
           </div>
         </div>
       </form>
+
+      <MasterPinModal
+        isOpen={pinModalOpen}
+        title="Set or Enter Master Passcode"
+        description="Enter your Master Passcode to encrypt your sensitive card PINs and banking passwords."
+        onSuccess={(pin) => {
+          if (pendingPinAction) {
+            pendingPinAction(pin);
+            setPendingPinAction(null);
+          }
+        }}
+        onClose={() => {
+          setPinModalOpen(false);
+          setPendingPinAction(null);
+        }}
+      />
       </PageWrapper>
   );
 }
