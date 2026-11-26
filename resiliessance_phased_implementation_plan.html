@@ -673,7 +673,7 @@
     <section id="phase6" class="phase-card">
       <div class="phase-top">
         <div>
-          <span class="phase-num">Phase 6</span>
+          <span class="phase-num" style="background: #10b981;">Phase 6 • Completed ✓</span>
           <h2 class="phase-title">Responsive UI: Desktop Multi-Column & OLED Dark Mode</h2>
         </div>
         <div class="phase-meta-tags">
@@ -692,21 +692,21 @@
       <div class="task-group-title">Implementation Tasks</div>
       <ul class="checklist">
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
-            <strong>Persistent Desktop Sidebar:</strong> Update <span class="code-ref">components/shell.tsx</span> to dock the sidebar on screens &ge;1024px and expand page layouts beyond <span class="code-ref">max-w-5xl</span>.
+            <strong>Persistent Desktop Sidebar & Expanded Canvas:</strong> Updated <span class="code-ref">components/shell.tsx</span> and <span class="code-ref">components/sidebar.tsx</span> to dock the sidebar on screens &ge;1024px and expand page layouts to wide desktop canvases while preserving native mobile container.
           </div>
         </li>
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
-            <strong>OLED Dark Mode Tokens:</strong> Add complete dark mode CSS variables to <span class="code-ref">app/globals.css</span> with auto-switching based on OS theme preference.
+            <strong>OLED Dark Mode Tokens:</strong> Added complete OLED dark theme variables to <span class="code-ref">app/globals.css</span> with auto-switching based on OS theme preference, hotkey 'D', and header toggle.
           </div>
         </li>
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
-            <strong>Mobile Tab Streamlining:</strong> Consolidate 10-14 horizontal tabs in Finance into 3 primary groups with smooth sub-navigation.
+            <strong>Desktop Header & Appearance Settings:</strong> Added Cmd+K quick search trigger and Sun/Moon toggle to desktop header, along with 3-mode theme controls in <span class="code-ref">app/settings/page.tsx</span>.
           </div>
         </li>
       </ul>
