@@ -417,7 +417,7 @@
     <section id="phase1" class="phase-card">
       <div class="phase-top">
         <div>
-          <span class="phase-num">Phase 1</span>
+          <span class="phase-num" style="background: #10b981;">Phase 1 • Completed ✓</span>
           <h2 class="phase-title">Quick Wins: Direct Routing, Toast Polish & Hook Cleanup</h2>
         </div>
         <div class="phase-meta-tags">
@@ -436,19 +436,19 @@
       <div class="task-group-title">Implementation Tasks</div>
       <ul class="checklist">
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
             <strong>Eliminate Route Chaining:</strong> Direct route <span class="code-ref">app/finance/page.tsx</span> directly to <span class="code-ref">/finance/transactions/expense</span>, and <span class="code-ref">app/tasks/page.tsx</span> directly to <span class="code-ref">/tasks/inbox</span>.
           </div>
         </li>
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
             <strong>Fix Sonner Toast Positioning:</strong> Remove the <span class="code-ref">top: 50% !important; left: 50% !important;</span> override from <span class="code-ref">app/globals.css</span> and set default position to <span class="code-ref">bottom-right</span> (desktop) and <span class="code-ref">bottom-center</span> (mobile).
           </div>
         </li>
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
             <strong>Deduplicate Habit Hooks:</strong> Retire duplicate <span class="code-ref">hooks/useHabits.ts</span> and standardize <span class="code-ref">app/page.tsx</span> on <span class="code-ref">hooks/use-habits.ts</span> (which has offline fallback).
           </div>
