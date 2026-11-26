@@ -25,6 +25,7 @@ import { VehicleFleetPanel } from "@/components/dashboard/VehicleFleetPanel";
 import { PetWellnessPanel, Pet } from "@/components/dashboard/PetWellnessPanel";
 import { FocusTasksPanel } from "@/components/dashboard/FocusTasksPanel";
 import { SquareShiftProjectsPanel } from "@/components/dashboard/SquareShiftProjectsPanel";
+import { BrainReviewWidget } from "@/components/dashboard/BrainReviewWidget";
 import { UnifiedAgendaItem, taskService } from "@/lib/services/tasks";
 
 
@@ -921,6 +922,9 @@ export default function DashboardPage() {
           tasksDone={stats.tasksDone}
           tasksTotal={stats.tasksTotal}
         />
+
+        {/* Second Brain Spaced Repetition Review Widget */}
+        <BrainReviewWidget />
 
         <SquareShiftProjectsPanel 
           squareShiftProjects={squareShiftProjects}

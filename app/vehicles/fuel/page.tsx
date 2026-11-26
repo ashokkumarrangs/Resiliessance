@@ -3,13 +3,14 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { Calendar, CreditCard, Gauge, Clock, Droplets, Store, Check, Fuel } from "lucide-react";
+import { Calendar, CreditCard, Gauge, Clock, Droplets, Store, Check, Fuel, Wallet } from "lucide-react";
 import { format } from 'date-fns';
 import { PageWrapper } from "@/components/PageWrapper";
 import { SaveButton } from "@/components/ui/SaveButton";
 import { SubNav } from "@/components/SubNav";
 import { VEHICLE_TABS } from "@/lib/navigation";
 import { Card, CardContent} from '@/components/ui/card';
+import { financeService } from "@/lib/services/finance";
 import {
           } from "@/components/ui/select";
 import { toast } from 'sonner';
@@ -42,6 +43,13 @@ function VehicleFuelServiceContent() {
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('Log Fuel');
 
+  // Cross-module Finance auto-post states (optional, default false)
+  const [accounts, setAccounts] = useState<string[]>([]);
+  const [recordFuelExpense, setRecordFuelExpense] = useState(false);
+  const [fuelAccount, setFuelAccount] = useState("");
+  const [recordServiceExpense, setRecordServiceExpense] = useState(false);
+  const [serviceAccount, setServiceAccount] = useState("");
+
   const [fuelData, setFuelData] = useState({
     date: format(new Date(), 'yyyy-MM-dd'),
     time: format(new Date(), 'HH:mm'),
@@ -70,13 +78,22 @@ function VehicleFuelServiceContent() {
   async function fetchVehicles() {
     setLoading(true);
     try {
-      const { data, error } = await supabase.from('vehicle_config').select('id, vehicle_name, registration_number, initial_odometer').order('vehicle_name');
-      if (error) throw error;
-      setVehicles(data || []);
-      if (data && data.length > 0) {
+      const [vehRes, accRes] = await Promise.all([
+        supabase.from('vehicle_config').select('id, vehicle_name, registration_number, initial_odometer').order('vehicle_name'),
+        supabase.from('liquidity').select('account_name').order('account_name')
+      ]);
+      if (vehRes.error) throw vehRes.error;
+      setVehicles(vehRes.data || []);
+      if (vehRes.data && vehRes.data.length > 0) {
         if (!searchParams.get("vehicle")) {
-          setSelectedVehicle(data[0].id);
+          setSelectedVehicle(vehRes.data[0].id);
         }
+      }
+      if (accRes.data && accRes.data.length > 0) {
+        const accList = accRes.data.map(a => a.account_name);
+        setAccounts(accList);
+        setFuelAccount(accList[0]);
+        setServiceAccount(accList[0]);
       }
     } catch (err: any) {
       toast.error(err.message || 'Failed to load vehicles');
@@ -156,6 +173,24 @@ function VehicleFuelServiceContent() {
         }
       }
 
+      // Cross-module optional Finance auto-post
+      let linkedExpenseId: number | null = null;
+      if (recordFuelExpense && parseFloat(fuelData.amount) > 0 && fuelAccount) {
+        const currentVeh = vehicles.find(v => v.id === selectedVehicle);
+        linkedExpenseId = await financeService.createLinkedExpense({
+          date: fuelData.date,
+          time: fuelData.time,
+          amount: parseFloat(fuelData.amount),
+          account: fuelAccount,
+          category: "Vehicles",
+          subcategory: "Fuel",
+          particular: `Fuel: ${currentVeh?.vehicle_name || 'Vehicle'}`,
+          vendor: fuelData.station || "",
+          notes: `${fuelData.liters}L @ ${fuelData.station || 'Fuel Station'}${fuelData.full_tank ? ' (Full Tank)' : ''}`,
+          tags: ["vehicle", "fuel"]
+        });
+      }
+
       const { error } = await supabase.from('vehicle_fuel_logs').insert([{
         vehicle_id: selectedVehicle,
         ...fuelData,
@@ -163,11 +198,16 @@ function VehicleFuelServiceContent() {
         liters: currentLiters,
         amount: parseFloat(fuelData.amount),
         mileage: parseFloat(String(reserveMileage)),
-        full_tank_mileage: ftMileage ? parseFloat(String(ftMileage)) : null
+        full_tank_mileage: ftMileage ? parseFloat(String(ftMileage)) : null,
+        expense_id: linkedExpenseId
       }]);
 
       if (error) throw error;
-      toast.success('Fuel log saved successfully!');
+      toast.success(
+        linkedExpenseId 
+          ? `Fuel log saved & ₹${fuelData.amount} expense posted to Finance (${fuelAccount})!` 
+          : 'Fuel log saved successfully!'
+      );
       setFuelData({ ...fuelData, odometer: '', liters: '', amount: '', station: '', time: format(new Date(), 'HH:mm') });
     } catch (err: any) {
       toast.error(err.message || 'Failed to save fuel log');
@@ -183,11 +223,29 @@ function VehicleFuelServiceContent() {
     }
     setSaving(true);
     try {
+      // Cross-module optional Finance auto-post
+      let linkedServiceExpId: number | null = null;
+      if (recordServiceExpense && parseFloat(serviceData.amount) > 0 && serviceAccount) {
+        const currentVeh = vehicles.find(v => v.id === selectedVehicle);
+        linkedServiceExpId = await financeService.createLinkedExpense({
+          date: serviceData.date,
+          amount: parseFloat(serviceData.amount),
+          account: serviceAccount,
+          category: "Vehicles",
+          subcategory: "Service",
+          particular: `Service: ${currentVeh?.vehicle_name || 'Vehicle'}`,
+          vendor: serviceData.service_center || "",
+          notes: serviceData.details || `Service at ${serviceData.service_center || 'Service Center'}`,
+          tags: ["vehicle", "service"]
+        });
+      }
+
       const { error } = await supabase.from('vehicle_service_logs').insert([{
         vehicle_id: selectedVehicle,
         ...serviceData,
         odometer: parseFloat(serviceData.odometer),
-        amount: parseFloat(serviceData.amount)
+        amount: parseFloat(serviceData.amount),
+        expense_id: linkedServiceExpId
       }]);
 
       if (error) throw error;
@@ -197,7 +255,11 @@ function VehicleFuelServiceContent() {
         await supabase.from('vehicle_config').update({ next_service_date: serviceData.next_service_date }).eq('id', selectedVehicle);
       }
 
-      toast.success('Service log saved successfully!');
+      toast.success(
+        linkedServiceExpId 
+          ? `Service log saved & ₹${serviceData.amount} expense posted to Finance (${serviceAccount})!` 
+          : 'Service log saved successfully!'
+      );
       setServiceData({ ...serviceData, odometer: '', amount: '', service_center: '', details: '', next_service_date: '' });
     } catch (err: any) {
       toast.error(err.message || 'Failed to save service log');
@@ -377,6 +439,50 @@ function VehicleFuelServiceContent() {
                                {fuelData.full_tank ? "Full Tank" : "Partial Fill"}
                             </span>
                          </div>
+                      </div>
+
+                      {/* Optional Finance Auto-Post Toggle */}
+                      <div className="pt-2">
+                         <div 
+                            onClick={() => setRecordFuelExpense(!recordFuelExpense)}
+                            className={`flex items-center justify-between p-3.5 rounded-md border cursor-pointer select-none transition-all ${
+                               recordFuelExpense 
+                                  ? "bg-primary/10 border-primary/30 text-foreground" 
+                                  : "bg-muted/30 border-border/40 text-muted-foreground"
+                            }`}
+                         >
+                            <div className="flex items-center gap-3">
+                               <div className={`w-5 h-5 rounded flex items-center justify-center transition-colors ${
+                                  recordFuelExpense ? "bg-primary text-primary-foreground" : "border-2 border-muted-foreground/40 bg-transparent"
+                               }`}>
+                                  {recordFuelExpense && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                               </div>
+                               <div>
+                                  <div className="flex items-center gap-1.5">
+                                     <Wallet className="w-4 h-4 text-primary" />
+                                     <span className="font-bold text-sm text-foreground">Paid by me (Record Expense in Finance)</span>
+                                  </div>
+                                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                                     {recordFuelExpense ? "Will deduct from selected account & log in Finance" : "Vehicle log only — will not touch Finance or accounts"}
+                                  </div>
+                               </div>
+                            </div>
+                         </div>
+
+                         {recordFuelExpense && accounts.length > 0 && (
+                            <div className="mt-2.5 px-1 flex items-center gap-2">
+                               <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Payment Account:</span>
+                               <select
+                                  value={fuelAccount}
+                                  onChange={e => setFuelAccount(e.target.value)}
+                                  className="flex-1 h-9 bg-muted border border-border/40 rounded-md px-3 text-xs font-bold text-foreground outline-none"
+                               >
+                                  {accounts.map(acc => (
+                                     <option key={acc} value={acc}>{acc}</option>
+                                  ))}
+                               </select>
+                            </div>
+                         )}
                       </div>
 
                       <div className="flex justify-center pt-8">

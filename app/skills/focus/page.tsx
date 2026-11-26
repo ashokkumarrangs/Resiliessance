@@ -3,11 +3,12 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { AlignJustify, ArrowUpCircle, CalendarDays, CheckCircle2, ChevronDown, ChevronUp, Clock, Flame, Loader2, Plus, X, Zap } from "lucide-react";
+import { AlignJustify, ArrowUpCircle, CalendarDays, CheckCircle2, ChevronDown, ChevronUp, Clock, Flame, Loader2, Plus, X, Zap, Check, Link2 } from "lucide-react";
 import { format, differenceInDays, startOfMonth, endOfMonth} from "date-fns";
 import { toast } from "sonner";
 import { PageWrapper } from "@/components/PageWrapper";
 import { SKILL_TABS } from "@/lib/navigation";
+import { invalidateCache } from "@/lib/services/base";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface SkillItem {
@@ -77,6 +78,12 @@ export default function SkillsPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showPromoteConfirm, setShowPromoteConfirm] = useState<SkillItem | null>(null);
 
+  // Habit Synergy state
+  const [availableHabits, setAvailableHabits] = useState<{ id: string; habit_name: string }[]>([]);
+  const [skillHabitLinks, setSkillHabitLinks] = useState<Record<string, string>>({});
+  const [selectedHabitId, setSelectedHabitId] = useState("");
+  const [creditHabit, setCreditHabit] = useState(false);
+
   // Log form
   const [logDate, setLogDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [logTime, setLogTime] = useState(format(new Date(), "HH:mm"));
@@ -94,14 +101,37 @@ export default function SkillsPage() {
 
   const fetchData = useCallback(async () => {
     setLoading(true);
-    const [{ data: s }, { data: l }] = await Promise.all([
+    const [{ data: s }, { data: l }, { data: h }] = await Promise.all([
       supabase.from("skill_items").select("*").order("queue_order"),
       supabase.from("skill_logs").select("*").order("date", { ascending: false }),
+      supabase.from("habit_config").select("id, habit_name").eq("is_paused", false).eq("is_archived", false).eq("is_deleted", false)
     ]);
     setSkills(s || []);
     setLogs(l || []);
+    setAvailableHabits(h || []);
+
+    // Load persisted skill -> habit mappings
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem("resiliessance_skill_habit_links");
+        if (stored) setSkillHabitLinks(JSON.parse(stored));
+      } catch {}
+    }
     setLoading(false);
   }, []);
+
+  const saveSkillHabitLink = (skillId: string, habitId: string) => {
+    setSkillHabitLinks(prev => {
+      const next = { ...prev, [skillId]: habitId };
+      if (!habitId) delete next[skillId];
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem("resiliessance_skill_habit_links", JSON.stringify(next));
+        } catch {}
+      }
+      return next;
+    });
+  };
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -158,6 +188,12 @@ export default function SkillsPage() {
     setLogDate(format(new Date(), "yyyy-MM-dd"));
     setLogTime(format(new Date(), "HH:mm"));
     setLogDuration("45"); setLogNotes(""); setLogMood("good");
+
+    // Check linked habit or find fuzzy matching habit
+    const linked = skillHabitLinks[skill.id] || availableHabits.find(h => h.habit_name.toLowerCase().includes(skill.name.toLowerCase()))?.id || "";
+    setSelectedHabitId(linked);
+    setCreditHabit(Boolean(linked));
+
     setShowLogModal(true);
   };
 
@@ -173,9 +209,56 @@ export default function SkillsPage() {
       mood: logMood,
     });
 
+    if (error) { 
+      setSaving(false);
+      toast.error("Failed to save session"); 
+      return; 
+    }
+
+    // Explicit Cross-Module Habit Streak Credit
+    if (creditHabit && selectedHabitId) {
+      try {
+        const { data: existingLog } = await supabase
+          .from("habit_data")
+          .select("id")
+          .eq("habit_id", selectedHabitId)
+          .eq("date", logDate)
+          .maybeSingle();
+
+        if (existingLog) {
+          await supabase
+            .from("habit_data")
+            .update({
+              status: "completed",
+              value: parseInt(logDuration) || 45,
+              notes: `Auto-credited from ${logTargetSkill.name} practice`
+            })
+            .eq("id", existingLog.id);
+        } else {
+          await supabase
+            .from("habit_data")
+            .insert({
+              habit_id: selectedHabitId,
+              date: logDate,
+              status: "completed",
+              value: parseInt(logDuration) || 45,
+              notes: `Auto-credited from ${logTargetSkill.name} practice`
+            });
+        }
+        invalidateCache("habits");
+        invalidateCache("habit_data");
+      } catch (habitErr) {
+        console.warn("Failed to credit habit streak:", habitErr);
+      }
+    }
+
     setSaving(false);
-    if (error) { toast.error("Failed to save session"); return; }
-    toast.success("Session logged! 💪");
+    const creditedHabitName = availableHabits.find(h => h.id === selectedHabitId)?.habit_name;
+    toast.success(
+      creditHabit && creditedHabitName
+        ? `Session logged & "${creditedHabitName}" habit marked complete! ✓`
+        : "Session logged! 💪"
+    );
     setShowLogModal(false);
     fetchData();
   };
@@ -261,6 +344,13 @@ export default function SkillsPage() {
                   </div>
                   <div className="text-5xl">{focusSkill.icon}</div>
                   <div className="text-3xl font-black text-white">{focusSkill.name}</div>
+                  {/* Linked Habit badge if connected */}
+                  {skillHabitLinks[focusSkill.id] && (
+                    <div className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/25 shadow-xs">
+                      <Zap size={11} className="text-amber-300" />
+                      <span>Syncs with: {availableHabits.find(h => h.id === skillHabitLinks[focusSkill.id])?.habit_name || 'Daily Habit'}</span>
+                    </div>
+                  )}
                   {focusSkill.description && (
                     <div className="text-[11px] text-white/60 font-medium">{focusSkill.description}</div>
                   )}
@@ -598,6 +688,59 @@ export default function SkillsPage() {
                 placeholder="What did you work on? Any breakthrough?"
                 className="mt-1 w-full bg-muted/30 border border-border/30 rounded-xl px-3 py-2.5 text-[13px] text-foreground resize-none" />
             </div>
+
+            {/* Optional Connected Habit Auto-Credit Toggle */}
+            {availableHabits.length > 0 && (
+              <div className="pt-1">
+                <div 
+                  onClick={() => setCreditHabit(!creditHabit)}
+                  className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer select-none transition-all ${
+                    creditHabit 
+                      ? "bg-primary/10 border-primary/30 text-foreground" 
+                      : "bg-muted/20 border-border/40 text-muted-foreground"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className={`w-4 h-4 rounded flex items-center justify-center transition-colors ${
+                      creditHabit ? "bg-primary text-primary-foreground" : "border border-muted-foreground/40 bg-transparent"
+                    }`}>
+                      {creditHabit && <Check size={12} strokeWidth={3} />}
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                        <CheckCircle2 size={13} className="text-primary" />
+                        <span>Also credit Daily Habit streak</span>
+                      </div>
+                      <div className="text-[10px] text-muted-foreground mt-0.5">
+                        {creditHabit 
+                          ? `Will mark "${availableHabits.find(h => h.id === selectedHabitId)?.habit_name || 'selected habit'}" complete for ${logDate}` 
+                          : "Skill session only — habit streak unchanged"}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {creditHabit && (
+                  <div className="mt-2 flex items-center gap-2 px-1">
+                    <span className="text-[11px] font-bold text-muted-foreground whitespace-nowrap">Habit:</span>
+                    <select
+                      value={selectedHabitId}
+                      onChange={e => {
+                        setSelectedHabitId(e.target.value);
+                        if (logTargetSkill) {
+                          saveSkillHabitLink(logTargetSkill.id, e.target.value);
+                        }
+                      }}
+                      className="flex-1 h-8 bg-muted border border-border/40 rounded-lg px-2 text-xs font-bold text-foreground outline-none"
+                    >
+                      {availableHabits.map(h => (
+                        <option key={h.id} value={h.id}>{h.habit_name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
 
             <button onClick={submitLog} disabled={saving}
               style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }}

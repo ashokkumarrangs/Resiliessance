@@ -116,5 +116,64 @@ export const financeService = {
   async saveBudgetPlans(plans: Partial<BudgetPlan>[]): Promise<boolean> {
     const { error } = await supabase.from("budget_plans").upsert(plans, { onConflict: "category, subcategory, month" });
     return !error;
+  },
+
+  // Linked Cross-Module Expense Helper
+  async createLinkedExpense(params: {
+    date: string;
+    time?: string;
+    amount: number;
+    account: string;
+    category: string;
+    subcategory?: string;
+    particular?: string;
+    vendor?: string;
+    notes?: string;
+    tags?: string[];
+  }): Promise<number | null> {
+    if (!params.amount || params.amount <= 0 || !params.account) return null;
+
+    const payload = {
+      date: params.date,
+      time: params.time || new Date().toTimeString().slice(0, 5),
+      amount: params.amount,
+      type: "Expense",
+      account: params.account,
+      category: params.category,
+      subcategory: params.subcategory || "",
+      particular: params.particular || params.category,
+      vendor: params.vendor || "",
+      place: "",
+      tags: params.tags || [],
+      notes: params.notes || ""
+    };
+
+    const { data, error } = await supabase
+      .from("history_expenses")
+      .insert(payload)
+      .select("id")
+      .single();
+
+    if (error || !data) return null;
+
+    // Deduct from account balance if account exists
+    try {
+      const { data: acc } = await supabase
+        .from("liquidity")
+        .select("balance")
+        .eq("account_name", params.account)
+        .single();
+      if (acc) {
+        const newBal = (parseFloat(String(acc.balance)) || 0) - params.amount;
+        await supabase
+          .from("liquidity")
+          .update({ balance: newBal })
+          .eq("account_name", params.account);
+      }
+    } catch (e) {
+      console.warn("Failed to update liquidity balance:", e);
+    }
+
+    return data.id;
   }
 };

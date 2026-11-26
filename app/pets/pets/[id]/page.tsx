@@ -5,12 +5,13 @@ import { PET_TABS } from "@/lib/navigation";
 import { SubNav } from "@/components/SubNav";
 import { supabase } from "@/lib/supabase";
 import { format, differenceInYears, differenceInMonths } from "date-fns";
-import { Dog, PlusCircle, Activity, Sparkles, Trees, Shield, GraduationCap, Trash2, Tag, ListTodo, CalendarDays, Clock, FileText } from "lucide-react";
+import { Dog, PlusCircle, Activity, Sparkles, Trees, Shield, GraduationCap, Trash2, Tag, ListTodo, CalendarDays, Clock, FileText, Wallet, Check } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import { SaveButton } from "@/components/ui/SaveButton";
 import { useDialog } from "@/components/dialog-provider";
+import { financeService } from "@/lib/services/finance";
 const DEFAULT_CATEGORIES: Record<string, string[]> = {
   Grooming: ['Bath', 'Nail Trim', 'Teeth Brushing', 'Ear Cleaning', 'Haircut', 'Coat Brushing'],
   Activities: ['Beach Trip', 'Park Visit', 'Hike', 'Playdate', 'Swimming', 'Long Car Ride', 'Time Apart'],
@@ -38,6 +39,10 @@ export default function PetDashboard({ params }: { params: Promise<{ id: string 
   const [entryTime, setEntryTime] = useState(format(new Date(), "HH:mm"));
   const [entryNotes, setEntryNotes] = useState("");
   const [entryNextDate, setEntryNextDate] = useState("");
+  const [entryCost, setEntryCost] = useState("");
+  const [recordPetExpense, setRecordPetExpense] = useState(false);
+  const [petAccount, setPetAccount] = useState("");
+  const [accounts, setAccounts] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
 
@@ -61,7 +66,13 @@ export default function PetDashboard({ params }: { params: Promise<{ id: string 
 
       const { data: petLogs } = await supabase.from('pet_logs').select('*').eq('pet_id', petId).order('date', { ascending: false });
       const { data: allPetsData } = await supabase.from('pet_profile').select('*');
+      const { data: accData } = await supabase.from('liquidity').select('account_name').order('account_name');
       if (allPetsData) setAllPets(allPetsData);
+      if (accData && accData.length > 0) {
+        const accList = accData.map(a => a.account_name);
+        setAccounts(accList);
+        setPetAccount(accList[0]);
+      }
       if (petLogs) {
         setLogsData(petLogs);
         
@@ -116,18 +127,48 @@ export default function PetDashboard({ params }: { params: Promise<{ id: string 
           payload.next_due_date = entryNextDate;
        }
 
+       // Optional Cross-Module Finance Auto-Post
+       const parsedCost = parseFloat(entryCost);
+       let linkedExpId: number | null = null;
+       if (recordPetExpense && parsedCost > 0 && petAccount) {
+         linkedExpId = await financeService.createLinkedExpense({
+           date: entryDate,
+           time: entryTime,
+           amount: parsedCost,
+           account: petAccount,
+           category: "Pets",
+           subcategory: entryCategory,
+           particular: `${petData?.name || 'Pet'}: ${entryCategory} (${entrySubCategory})`,
+           notes: entryNotes || "",
+           tags: ["pet", entryCategory.toLowerCase()]
+         });
+       }
+
+       if (parsedCost > 0) {
+         payload.cost = parsedCost;
+       }
+       if (linkedExpId) {
+         payload.expense_id = linkedExpId;
+       }
+
        const { error } = await supabase.from('pet_logs').insert(payload);
        if (error) {
           console.error("Supabase pet log insert error:", error);
           toast.error("Failed to save pet log. Please try again.");
           return;
        }
-       toast.success("Entry logged successfully!");
+       toast.success(
+         linkedExpId 
+           ? `Entry logged & ₹${parsedCost} expense posted to Finance (${petAccount})!` 
+           : "Entry logged successfully!"
+       );
        
        // Reset form
        setEntrySubCategory("");
        setEntryNotes("");
        setEntryNextDate("");
+       setEntryCost("");
+       setRecordPetExpense(false);
        setEntryTime(format(new Date(), "HH:mm"));
 
        fetchDashboardData();
@@ -296,6 +337,68 @@ export default function PetDashboard({ params }: { params: Promise<{ id: string 
                      className="w-full bg-muted p-4 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm min-h-[100px]"
                    />
                 </div>
+
+                {/* Cost (Optional) */}
+                <div className="mt-4 space-y-2">
+                   <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+                     <Wallet size={16} className="shrink-0" />
+                     Cost (₹ Optional)
+                   </label>
+                   <input 
+                     type="number"
+                     step="0.01"
+                     placeholder="e.g. 500 for medicines, vet fee..." 
+                     value={entryCost} 
+                     onChange={e => setEntryCost(e.target.value)} 
+                     className="w-full bg-muted p-3 h-11 rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm text-sm"
+                   />
+                </div>
+
+                {/* Optional Finance Auto-Post Toggle */}
+                {parseFloat(entryCost) > 0 && (
+                   <div className="mt-4 pt-1 animate-in fade-in duration-200">
+                      <div 
+                         onClick={() => setRecordPetExpense(!recordPetExpense)}
+                         className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer select-none transition-all ${
+                            recordPetExpense 
+                               ? "bg-primary/10 border-primary/30 text-foreground" 
+                               : "bg-muted/30 border-border/40 text-muted-foreground"
+                         }`}
+                      >
+                         <div className="flex items-center gap-3">
+                            <div className={`w-5 h-5 rounded flex items-center justify-center transition-colors ${
+                               recordPetExpense ? "bg-primary text-primary-foreground" : "border-2 border-muted-foreground/40 bg-transparent"
+                            }`}>
+                               {recordPetExpense && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                            </div>
+                            <div>
+                               <div className="flex items-center gap-1.5">
+                                  <Wallet className="w-4 h-4 text-primary" />
+                                  <span className="font-bold text-sm text-foreground">Paid by me (Record Expense in Finance)</span>
+                               </div>
+                               <div className="text-[11px] text-muted-foreground mt-0.5">
+                                  {recordPetExpense ? "Will deduct from selected account & log in Finance" : "Pet log only — will not touch Finance or accounts"}
+                               </div>
+                            </div>
+                         </div>
+                      </div>
+
+                      {recordPetExpense && accounts.length > 0 && (
+                         <div className="mt-2.5 px-1 flex items-center gap-2">
+                            <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">Payment Account:</span>
+                            <select
+                               value={petAccount}
+                               onChange={e => setPetAccount(e.target.value)}
+                               className="flex-1 h-9 bg-muted border border-border/40 rounded-md px-3 text-xs font-bold text-foreground outline-none"
+                            >
+                               {accounts.map(acc => (
+                                  <option key={acc} value={acc}>{acc}</option>
+                               ))}
+                            </select>
+                         </div>
+                      )}
+                   </div>
+                )}
 
                  <div className="flex justify-center pt-6">
                    <SaveButton 
