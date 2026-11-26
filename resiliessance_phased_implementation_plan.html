@@ -523,7 +523,7 @@
     <section id="phase3" class="phase-card">
       <div class="phase-top">
         <div>
-          <span class="phase-num">Phase 3</span>
+          <span class="phase-num" style="background: #10b981;">Phase 3 • Completed ✓</span>
           <h2 class="phase-title">Reports Engine Consolidation (~26,000 Lines Eliminated)</h2>
         </div>
         <div class="phase-meta-tags">
@@ -542,19 +542,19 @@
       <div class="task-group-title">Implementation Tasks</div>
       <ul class="checklist">
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
             <strong>Create Modular Report Components:</strong> Extract shared chart cards (<span class="code-ref">SectionCard</span>, <span class="code-ref">StatPill</span>, <span class="code-ref">CustomTooltip</span>) into reusable components in <span class="code-ref">components/reports/</span>.
           </div>
         </li>
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
             <strong>Build UnifiedReportEngine.tsx:</strong> Create a single master reporting component that renders selected module reports dynamically based on URL / active tab.
           </div>
         </li>
         <li class="check-item">
-          <div class="check-box"></div>
+          <div class="check-box" style="background: #10b981; border-color: #10b981; color: white; font-weight: 900; font-size: 11px;">✓</div>
           <div>
             <strong>Replace 8 Duplicate Files:</strong> Have <span class="code-ref">app/reports/[module]/page.tsx</span> render the shared engine with their respective preset tab, deleting ~26,000 redundant lines.
           </div>
