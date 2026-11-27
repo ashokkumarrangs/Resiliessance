@@ -3,10 +3,11 @@ import { PageWrapper } from "@/components/PageWrapper";
 import { SectionNav } from "@/components/SectionNav";
 import { SUMMARY_TABS } from "@/lib/navigation";
 import React, { useState, useEffect } from "react";
-import { TrendingUp, TrendingDown, Minus, Flame, Dumbbell, CheckSquare, Wallet } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Flame, Dumbbell, CheckSquare, Wallet, Sparkles } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { format, subDays, startOfWeek, endOfWeek } from "date-fns";
 import { ReportsNav } from "@/components/ReportsNav";
+import { WeeklyLifeReviewModal } from "@/components/reports/WeeklyLifeReviewModal";
 
 
 
@@ -14,6 +15,7 @@ export default function WeeklySummaryPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [data, setData] = useState<Record<string, any> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -90,7 +92,19 @@ export default function WeeklySummaryPage() {
 
       {/* Summary sub-nav */}
       <div className="max-w-lg mx-auto">
-        <SectionNav tabs={SUMMARY_TABS} />
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex-1">
+            <SectionNav tabs={SUMMARY_TABS} />
+          </div>
+          <button
+            type="button"
+            onClick={() => setReviewModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary/10 border border-primary/20 hover:bg-primary/20 text-xs font-bold text-primary transition-all shrink-0"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-accent animate-pulse" />
+            <span>AI Life Review</span>
+          </button>
+        </div>
 
         {loading || !data ? (
           <div className="text-sm text-muted-foreground text-center py-16">Loading weekly data…</div>
@@ -133,6 +147,11 @@ export default function WeeklySummaryPage() {
           </>
         )}
       </div>
+
+      <WeeklyLifeReviewModal
+        isOpen={reviewModalOpen}
+        onClose={() => setReviewModalOpen(false)}
+      />
     </PageWrapper>
   );
 }

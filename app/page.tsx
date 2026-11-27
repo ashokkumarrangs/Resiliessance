@@ -26,6 +26,8 @@ import { PetWellnessPanel, Pet } from "@/components/dashboard/PetWellnessPanel";
 import { FocusTasksPanel } from "@/components/dashboard/FocusTasksPanel";
 import { SquareShiftProjectsPanel } from "@/components/dashboard/SquareShiftProjectsPanel";
 import { BrainReviewWidget } from "@/components/dashboard/BrainReviewWidget";
+import { MorningBriefingCard } from "@/components/dashboard/MorningBriefingCard";
+import { WeeklyLifeReviewModal } from "@/components/reports/WeeklyLifeReviewModal";
 import { UnifiedAgendaItem, taskService } from "@/lib/services/tasks";
 
 
@@ -53,6 +55,7 @@ export default function DashboardPage() {
   // Modal state for Task completion
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [activeTask, setActiveTask] = useState<{ id: string; name: string; type: 'general' | 'squareshift' | 'personal' | 'work' } | null>(null);
+  const [weeklyReviewModalOpen, setWeeklyReviewModalOpen] = useState(false);
 
   const triggerTaskCompletion = (id: string, name: string, type: 'general' | 'squareshift' | 'personal' | 'work') => {
     setActiveTask({ id, name, type });
@@ -748,6 +751,18 @@ export default function DashboardPage() {
       }
     >
       <div className="flex flex-col gap-4">
+        <MorningBriefingCard
+          greeting={greeting}
+          dateStr={dateStr}
+          budgetActual={stats.budgetActual}
+          budgetPlanned={stats.budgetPlanned}
+          habitsDone={stats.habitsDone}
+          habitsTotal={stats.habitsTotal}
+          agendaItems={agendaItems}
+          alerts={alerts}
+          onOpenWeeklyReview={() => setWeeklyReviewModalOpen(true)}
+        />
+
         <FinancialSummaryPanel 
           isLoading={isLoading}
           netWorth={stats.netWorth}
@@ -941,6 +956,11 @@ export default function DashboardPage() {
         onClose={() => setTaskModalOpen(false)} 
         onConfirm={confirmTaskCompletion} 
         taskTitle={activeTask?.name || ""} 
+      />
+
+      <WeeklyLifeReviewModal
+        isOpen={weeklyReviewModalOpen}
+        onClose={() => setWeeklyReviewModalOpen(false)}
       />
     </PageWrapper>
   );
