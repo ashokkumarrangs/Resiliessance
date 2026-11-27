@@ -20,7 +20,11 @@ import {
   Sun,
   Moon,
   Monitor,
-  Palette
+  Palette,
+  Database,
+  Download,
+  HardDrive,
+  FileJson
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -45,8 +49,15 @@ export default function SettingsPage() {
   const [testBody, setTestBody] = useState("Web Push is working perfectly on your iPhone!");
   const [deviceName, setDeviceName] = useState("");
 
+  // Backup Export state
+  const [isExporting, setIsExporting] = useState(false);
+  const [lastBackupDate, setLastBackupDate] = useState<string | null>(null);
+
   useEffect(() => {
     setMounted(true);
+    if (typeof window !== "undefined") {
+      setLastBackupDate(localStorage.getItem("resiliessance_last_backup"));
+    }
     // Set default device name based on user agent on client side
     if (typeof window !== "undefined") {
       const ua = window.navigator.userAgent;
@@ -279,6 +290,35 @@ export default function SettingsPage() {
     setTimeout(() => setCopiedKey(null), 2000);
   };
 
+  const handleExportBackup = async () => {
+    setIsExporting(true);
+    try {
+      const res = await fetch("/api/export-backup");
+      if (!res.ok) throw new Error("Export failed");
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const today = new Date().toISOString().split("T")[0];
+      a.download = `resiliessance-backup-${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      const timestamp = new Date().toLocaleString();
+      setLastBackupDate(timestamp);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("resiliessance_last_backup", timestamp);
+      }
+      toast.success("Complete Life OS backup downloaded! 📦");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to download backup");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <PageWrapper>
       <div className="max-w-xl mx-auto space-y-6 pb-12 px-4">
@@ -354,6 +394,51 @@ export default function SettingsPage() {
             </p>
           </div>
         )}
+
+        {/* 0.5 Data Sovereignty & Offline Backup Card */}
+        <div className="bg-card border border-border/40 rounded-2xl p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Database className="text-emerald-500" size={18} />
+              <h2 className="text-sm font-black uppercase tracking-wider text-card-foreground">
+                Data Ownership & Local Backup
+              </h2>
+            </div>
+            <span className="text-[10px] font-mono bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-md font-semibold">
+              Zero Lock-In
+            </span>
+          </div>
+
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Download a complete, offline JSON archive of all 25+ database tables (Finance, Habits, Tasks, Workouts, Second Brain, Vehicles, Pets, Skills, and People).
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+            <button
+              onClick={handleExportBackup}
+              disabled={isExporting}
+              className="flex items-center justify-center gap-2 px-5 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-black text-xs rounded-xl shadow-sm transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+            >
+              {isExporting ? (
+                <>
+                  <RefreshCw className="animate-spin" size={15} />
+                  <span>Packaging Tables...</span>
+                </>
+              ) : (
+                <>
+                  <Download size={15} />
+                  <span>Download Full Backup (.JSON)</span>
+                </>
+              )}
+            </button>
+
+            {lastBackupDate && (
+              <span className="text-[11px] text-muted-foreground/70 text-center sm:text-right font-medium">
+                Last exported: {lastBackupDate}
+              </span>
+            )}
+          </div>
+        </div>
 
         {/* 1. iOS installation Help Card */}
         <div className="bg-card border border-border/40 rounded-2xl p-5 shadow-sm space-y-4">

@@ -1,16 +1,103 @@
-// Service Worker for Resiliessance Web Push Notifications
+// Service Worker for Resiliessance Web Push Notifications & Offline Caching
+
+const CACHE_NAME = 'resiliessance-pwa-v1';
+const PRECACHE_ASSETS = [
+  '/',
+  '/manifest.webmanifest',
+  '/logo.svg',
+  '/favicon.ico'
+];
 
 self.addEventListener('install', (event) => {
-  // Force immediate activation of the service worker
-  self.skipWaiting();
+  // Pre-cache core shell assets & immediately take over
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(PRECACHE_ASSETS).catch((err) => {
+        console.warn('Pre-caching some assets failed:', err);
+      });
+    }).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
-  // Claim control over any open pages immediately
-  event.waitUntil(self.clients.claim());
+  // Clean up older caches & claim control immediately
+  event.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.map((key) => {
+          if (key !== CACHE_NAME) {
+            return caches.delete(key);
+          }
+        })
+      );
+    }).then(() => self.clients.claim())
+  );
 });
 
-// Handle the incoming push event
+// Offline Fetch Handler: Cache-First for static bundles, Network-First for navigation
+self.addEventListener('fetch', (event) => {
+  // Only handle GET requests
+  if (event.request.method !== 'GET') return;
+
+  const url = new URL(event.request.url);
+
+  // Do not intercept external requests, Supabase API calls, or server API routes
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
+
+  // Static assets (Next.js chunks, fonts, images) -> Stale-While-Revalidate / Cache-First
+  if (
+    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.endsWith('.svg') ||
+    url.pathname.endsWith('.png') ||
+    url.pathname.endsWith('.ico') ||
+    url.pathname.endsWith('.woff2')
+  ) {
+    event.respondWith(
+      caches.match(event.request).then((cachedResponse) => {
+        if (cachedResponse) {
+          // Fetch update in background
+          fetch(event.request).then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse));
+            }
+          }).catch(() => {});
+          return cachedResponse;
+        }
+
+        return fetch(event.request).then((networkResponse) => {
+          if (!networkResponse || networkResponse.status !== 200) return networkResponse;
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
+          return networkResponse;
+        }).catch(() => caches.match('/'));
+      })
+    );
+    return;
+  }
+
+  // HTML Page Navigation -> Network-First with Cache fallback
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
+          }
+          return networkResponse;
+        })
+        .catch(() => {
+          return caches.match(event.request).then((cached) => {
+            return cached || caches.match('/');
+          });
+        })
+    );
+    return;
+  }
+});
+
+// ── Handle incoming push notifications ─────────────────────────────────────
 self.addEventListener('push', (event) => {
   if (!event.data) {
     console.log('Push event received but contains no data.');
@@ -21,7 +108,6 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data.json();
   } catch (e) {
-    // Fallback if data is not JSON
     data = {
       title: 'Resiliessance',
       body: event.data.text()
@@ -37,7 +123,6 @@ self.addEventListener('push', (event) => {
     data: {
       url: data.url || '/'
     },
-    // iOS Safari requires a direct interaction and standard settings
     tag: data.tag || 'resiliessance-notification',
     renotify: true
   };
@@ -47,24 +132,21 @@ self.addEventListener('push', (event) => {
   );
 });
 
-// Handle clicking on the notification banner
+// ── Handle clicking on the notification banner ─────────────────────────────
 self.addEventListener('notificationclick', (event) => {
-  event.notification.close(); // Close the notification banner
+  event.notification.close();
 
   const targetUrl = event.notification.data?.url || '/';
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      // Check if there is an active window already open in the app
       for (const client of clientList) {
         if ('focus' in client) {
-          // Check if it's our app page
           if (client.url.includes(targetUrl) || client.url === new URL(targetUrl, self.location.origin).href) {
             return client.focus();
           }
         }
       }
-      // If no window is active, open a new one
       if (self.clients.openWindow) {
         return self.clients.openWindow(targetUrl);
       }
