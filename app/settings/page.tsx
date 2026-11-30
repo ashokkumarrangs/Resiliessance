@@ -24,9 +24,18 @@ import {
   Database,
   Download,
   HardDrive,
-  FileJson
+  FileJson,
+  Bot,
+  Sparkles,
+  ShieldCheck,
+  RotateCw,
+  Cpu,
+  Zap,
 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
+import { PasscodeModal, getStoredPasscode, clearStoredPasscode } from "@/components/ai/PasscodeModal";
+import { getClientActiveModel, setClientActiveModel } from "@/lib/ai/model-preference";
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
@@ -53,6 +62,48 @@ export default function SettingsPage() {
   const [isExporting, setIsExporting] = useState(false);
   const [lastBackupDate, setLastBackupDate] = useState<string | null>(null);
 
+  // AI Voice Agent State
+  const [aiStats, setAiStats] = useState<{
+    model: string;
+    todayUsed: number;
+    limit: number;
+    remaining: number;
+  } | null>(null);
+  const [hasPasscode, setHasPasscode] = useState(false);
+  const [isAiPasscodeModalOpen, setIsAiPasscodeModalOpen] = useState(false);
+  const [isLoadingAiStats, setIsLoadingAiStats] = useState(false);
+  const [activeModel, setActiveModel] = useState<string>("gemini-3.5-flash-lite");
+
+  const handleModelSelect = (newModel: string) => {
+    setClientActiveModel(newModel);
+    setActiveModel(newModel);
+    toast.success(
+      newModel.includes("pro")
+        ? "AI Voice Agent switched to Gemini Pro (Deep Reasoning mode)"
+        : "AI Voice Agent switched to Gemini Flash (Fast mode)"
+    );
+  };
+
+  const fetchAiStats = async () => {
+    setIsLoadingAiStats(true);
+    try {
+      const res = await fetch("/api/ai/stats");
+      const data = await res.json();
+      if (data.ok) {
+        setAiStats({
+          model: data.model,
+          todayUsed: data.todayUsed,
+          limit: data.limit,
+          remaining: data.remaining,
+        });
+      }
+    } catch (err) {
+      console.error("Failed to load AI stats:", err);
+    } finally {
+      setIsLoadingAiStats(false);
+    }
+  };
+
   useEffect(() => {
     setMounted(true);
     if (typeof window !== "undefined") {
@@ -67,6 +118,10 @@ export default function SettingsPage() {
       else if (/Android/.test(ua)) setDeviceName("Android Device");
       else setDeviceName("Desktop Browser");
     }
+
+    setHasPasscode(Boolean(getStoredPasscode()));
+    setActiveModel(getClientActiveModel());
+    fetchAiStats();
 
     // Fetch VAPID public key dynamically from the server at runtime
     const fetchVapidKey = async () => {
@@ -395,6 +450,152 @@ export default function SettingsPage() {
           </div>
         )}
 
+        {/* 0.3 AI Voice Agent Card */}
+        <div className="bg-card border border-border/40 rounded-2xl p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Bot className="text-primary" size={18} />
+              <h2 className="text-sm font-black uppercase tracking-wider text-card-foreground">
+                AI Voice Agent
+              </h2>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] font-mono bg-primary/10 text-primary px-2 py-0.5 rounded-md font-bold">
+                {aiStats?.model || "gemini-3.5-flash-lite"}
+              </span>
+              <button
+                onClick={fetchAiStats}
+                disabled={isLoadingAiStats}
+                className="w-7 h-7 rounded-lg bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+                title="Refresh AI Stats"
+              >
+                <RotateCw size={13} className={isLoadingAiStats ? "animate-spin" : ""} />
+              </button>
+            </div>
+          </div>
+
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Multi-module natural language understanding powered by Google Gemini REST API. Converts your day&apos;s speech or text into structured entries for review before saving.
+          </p>
+
+          {/* Active Model Mode Switcher */}
+          <div className="p-3 rounded-xl bg-muted/40 border border-border/50 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-foreground flex items-center gap-1.5">
+                <Bot size={14} className="text-primary" />
+                <span>AI Processing Engine</span>
+              </span>
+              <span className="text-[10px] text-muted-foreground">Select Mode</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleModelSelect("gemini-3.5-flash-lite")}
+                className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                  !activeModel.includes("pro")
+                    ? "bg-primary/10 border-primary text-foreground ring-1 ring-primary/30"
+                    : "bg-background border-border/60 text-muted-foreground hover:bg-muted/60"
+                }`}
+              >
+                <div className="text-xs font-black flex items-center gap-1">
+                  <Zap size={12} className="text-amber-500" />
+                  <span>Flash Mode</span>
+                </div>
+                <div className="text-[10px] text-emerald-500 font-bold mt-0.5">
+                  1,500 reqs/day
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleModelSelect("gemini-2.5-pro")}
+                className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                  activeModel.includes("pro")
+                    ? "bg-primary/10 border-primary text-foreground ring-1 ring-primary/30"
+                    : "bg-background border-border/60 text-muted-foreground hover:bg-muted/60"
+                }`}
+              >
+                <div className="text-xs font-black flex items-center gap-1">
+                  <Sparkles size={12} className="text-purple-500" />
+                  <span>Pro Mode</span>
+                </div>
+                <div className="text-[10px] text-purple-500 font-bold mt-0.5">
+                  50 reqs/day
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Daily Quota Counter Bar */}
+          <div className="p-3.5 rounded-xl bg-muted/40 border border-border/50 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-foreground">Today&apos;s Quota Usage</span>
+              <span className="font-mono font-bold text-primary">
+                {aiStats ? `${aiStats.todayUsed} / ${aiStats.limit} used` : "Loading..."}
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
+              <div
+                className="h-full bg-primary rounded-full transition-all duration-500"
+                style={{
+                  width: `${aiStats ? Math.min(100, (aiStats.todayUsed / aiStats.limit) * 100) : 0}%`,
+                }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+              <span>Free-tier quota protection</span>
+              <span>{aiStats?.remaining ?? 50} requests remaining</span>
+            </div>
+          </div>
+
+          {/* Passcode Management */}
+          <div className="flex items-center justify-between pt-1">
+            <div className="flex items-center gap-2">
+              <ShieldCheck size={16} className={hasPasscode ? "text-emerald-500" : "text-amber-500"} />
+              <span className="text-xs font-semibold text-foreground">
+                {hasPasscode ? "Passcode Saved on this Device" : "No Passcode Saved"}
+              </span>
+            </div>
+            <div className="flex gap-2">
+              {hasPasscode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearStoredPasscode();
+                    setHasPasscode(false);
+                    toast.info("Device passcode cleared.");
+                  }}
+                  className="px-2.5 py-1 text-xs font-bold text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsAiPasscodeModalOpen(true)}
+                className="px-3 py-1 rounded-xl bg-muted border border-border text-xs font-bold text-foreground hover:bg-muted/80 transition-colors cursor-pointer"
+              >
+                {hasPasscode ? "Change Passcode" : "Set Passcode"}
+              </button>
+            </div>
+          </div>
+
+          {/* Tokens Usage & Pricing Simulator Link */}
+          <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2">
+            <span className="text-[11px] text-muted-foreground">
+              Monitor token consumption, quotas & simulate multi-model pricing
+            </span>
+            <Link
+              href="/tokens-usage"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 text-xs font-bold transition-colors shrink-0"
+            >
+              <Cpu size={13} />
+              <span>Tokens Usage →</span>
+            </Link>
+          </div>
+        </div>
+
         {/* 0.5 Data Sovereignty & Offline Backup Card */}
         <div className="bg-card border border-border/40 rounded-2xl p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
@@ -686,6 +887,16 @@ export default function SettingsPage() {
           )}
         </div>
       </div>
+
+      {/* AI Agent Passcode Modal */}
+      <PasscodeModal
+        isOpen={isAiPasscodeModalOpen}
+        onClose={() => setIsAiPasscodeModalOpen(false)}
+        onSuccess={() => {
+          setHasPasscode(true);
+          toast.success("Passcode successfully updated on this device.");
+        }}
+      />
     </PageWrapper>
   );
 }

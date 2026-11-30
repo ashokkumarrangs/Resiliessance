@@ -14,6 +14,7 @@ interface SearchableSelectProps {
   placeholder?: string;
   hideLabel?: boolean;
   disableCreate?: boolean;
+  compact?: boolean;
 }
 
 export function SearchableSelect({ 
@@ -26,7 +27,8 @@ export function SearchableSelect({
   createLabel,
   placeholder,
   hideLabel,
-  disableCreate = false
+  disableCreate = false,
+  compact = false
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [prevValue, setPrevValue] = useState(value);
@@ -107,9 +109,12 @@ export function SearchableSelect({
   };
 
   return (
-    <div ref={containerRef} className={`relative space-y-2 ${isOpen ? 'z-[100]' : ''}`}>
+    <div ref={containerRef} className={`relative ${compact ? 'space-y-0.5' : 'space-y-2'} ${isOpen ? 'z-[100]' : ''}`}>
       {!hideLabel && (
-        <label className="text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none">
+        <label className={compact 
+          ? "text-[10px] font-bold uppercase text-muted-foreground mb-0.5 flex items-center gap-1 leading-none"
+          : "text-sm font-black text-muted-foreground/60 flex items-center gap-1.5 leading-none"
+        }>
           {headerIcon}
           {label}
         </label>
@@ -156,10 +161,13 @@ export function SearchableSelect({
               setFocusedIndex(-1);
             }, 200);
           }}
-          className="w-full min-w-0 h-11 bg-muted border-none rounded-lg px-4 pr-10 text-sm font-bold text-foreground focus:ring-2 focus:ring-accent/20 shadow-inner transition-all placeholder:text-muted-foreground/30 font-sans cursor-text"
+          className={compact 
+            ? "w-full min-w-0 h-8 bg-muted/60 border border-border rounded-xl px-2.5 pr-7 text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary shadow-none transition-all placeholder:text-muted-foreground/40 font-sans cursor-text"
+            : "w-full min-w-0 h-11 bg-muted border-none rounded-lg px-4 pr-10 text-sm font-bold text-foreground focus:ring-2 focus:ring-accent/20 shadow-inner transition-all placeholder:text-muted-foreground/30 font-sans cursor-text"
+          }
         />
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground/30 pointer-events-none group-hover:text-accent transition-colors">
-          {icon || <ChevronDown size={16} />}
+        <div className={`absolute ${compact ? 'right-2.5' : 'right-4'} top-1/2 -translate-y-1/2 text-muted-foreground/30 pointer-events-none group-hover:text-accent transition-colors`}>
+          {icon || <ChevronDown size={compact ? 13 : 16} />}
         </div>
       </div>
 
@@ -176,7 +184,7 @@ export function SearchableSelect({
                 setIsOpen(false);
                 setFocusedIndex(-1);
               }}
-              className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center justify-between mb-0.5 last:mb-0
+              className={`w-full text-left ${compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2.5 text-sm'} rounded-lg font-bold transition-all flex items-center justify-between mb-0.5 last:mb-0
                 ${focusedIndex === i ? "bg-accent/10 text-accent" : ""}
                 ${value === opt 
                   ? "bg-primary text-primary-foreground font-black" 

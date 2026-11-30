@@ -13,6 +13,7 @@ import {
   Check,
   Loader2,
   CalendarDays,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { format, addDays } from "date-fns";
@@ -24,6 +25,10 @@ import {
 } from "./nlp/clarifyEngine";
 import { executeIntent } from "./nlp/executors";
 import { ModuleIntent } from "./nlp/intents";
+import { PasscodeModal, getStoredPasscode } from "@/components/ai/PasscodeModal";
+import { AiReviewModal } from "@/components/ai/AiReviewModal";
+import { ParsedEventItem } from "@/lib/ai/gemini";
+import { getClientActiveModel } from "@/lib/ai/model-preference";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -132,6 +137,18 @@ export function QuickAddPanel({
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
+  // AI Agent states
+  const [isPasscodeModalOpen, setIsPasscodeModalOpen] = useState(false);
+  const [isAnalyzingAi, setIsAnalyzingAi] = useState(false);
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const [aiData, setAiData] = useState<{
+    summary: string;
+    events: ParsedEventItem[];
+    clarificationQuestion?: string;
+    batchId: string;
+    modelUsed?: string;
+  } | null>(null);
+
   // ── Sync initialText (from Voice panel) ───────────────────────
   useEffect(() => {
     if (isOpen) {
@@ -218,6 +235,67 @@ export function QuickAddPanel({
       startQA("unknown", {});
     } else {
       startQA(parsed.module, parsed.suggestions);
+    }
+  };
+
+  const runAiAgent = async (passcodeToUse?: string) => {
+    if (!inputText.trim()) return;
+    const passcode = passcodeToUse || getStoredPasscode();
+
+    setIsAnalyzingAi(true);
+    try {
+      const res = await fetch("/api/ai/process", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-app-passcode": passcode,
+          "x-gemini-model": getClientActiveModel(),
+        },
+        body: JSON.stringify({
+          text: inputText.trim(),
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata",
+          date: new Date().toISOString().split("T")[0],
+        }),
+      });
+
+      if (res.status === 401) {
+        setIsPasscodeModalOpen(true);
+        setIsAnalyzingAi(false);
+        return;
+      }
+
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Failed to analyze text with AI agent.");
+      }
+
+      setAiData({
+        summary: data.summary,
+        events: data.events || [],
+        clarificationQuestion: data.clarificationQuestion,
+        batchId: data.batchId,
+        modelUsed: data.modelUsed,
+      });
+
+      setIsReviewOpen(true);
+    } catch (err: any) {
+      toast.error(err?.message || "AI Agent error. You can retry or use Step-by-step Add.", {
+        action: {
+          label: "Step-by-step",
+          onClick: handleAddClick,
+        },
+      });
+    } finally {
+      setIsAnalyzingAi(false);
+    }
+  };
+
+  const handleAskAgentClick = () => {
+    const passcode = getStoredPasscode();
+    if (!passcode) {
+      setIsPasscodeModalOpen(true);
+    } else {
+      runAiAgent(passcode);
     }
   };
 
@@ -353,20 +431,40 @@ export function QuickAddPanel({
               }}
             />
 
-            <div className="flex gap-3">
+            <div className="space-y-2.5">
               <button
-                onClick={onClose}
-                className="flex-1 py-3 rounded-xl border border-border text-sm font-bold text-muted-foreground hover:bg-muted transition-all cursor-pointer"
+                onClick={handleAskAgentClick}
+                disabled={!inputText.trim() || isAnalyzingAi}
+                className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-black disabled:opacity-40 hover:bg-primary/90 transition-all cursor-pointer active:scale-[0.98] flex items-center justify-center gap-2 shadow-md"
               >
-                Cancel
+                {isAnalyzingAi ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Analyzing with AI Agent...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles size={16} />
+                    Process with AI Agent →
+                  </>
+                )}
               </button>
-              <button
-                onClick={handleAddClick}
-                disabled={!inputText.trim()}
-                className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold disabled:opacity-40 transition-all cursor-pointer active:scale-[0.98]"
-              >
-                Add →
-              </button>
+
+              <div className="flex gap-2.5">
+                <button
+                  onClick={onClose}
+                  className="flex-1 py-2.5 rounded-xl border border-border text-xs font-bold text-muted-foreground hover:bg-muted transition-all cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleAddClick}
+                  disabled={!inputText.trim()}
+                  className="flex-1 py-2.5 rounded-xl border border-border text-xs font-bold text-muted-foreground hover:bg-muted disabled:opacity-40 transition-all cursor-pointer"
+                >
+                  Step-by-step Add
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -684,6 +782,36 @@ export function QuickAddPanel({
           </div>
         )}
       </div>
+
+      {/* Passcode Modal */}
+      <PasscodeModal
+        isOpen={isPasscodeModalOpen}
+        onClose={() => setIsPasscodeModalOpen(false)}
+        onSuccess={(code) => {
+          setIsPasscodeModalOpen(false);
+          runAiAgent(code);
+        }}
+      />
+
+      {/* AI Review Screen */}
+      {aiData && (
+        <AiReviewModal
+          isOpen={isReviewOpen}
+          onClose={() => {
+            setIsReviewOpen(false);
+            onClose();
+          }}
+          rawInput={inputText}
+          summary={aiData.summary}
+          initialEvents={aiData.events}
+          clarificationQuestion={aiData.clarificationQuestion}
+          batchId={aiData.batchId}
+          modelUsed={aiData.modelUsed}
+          onUndoSuccess={() => {
+            toast.info("Batch rolled back.");
+          }}
+        />
+      )}
     </>
   );
 }

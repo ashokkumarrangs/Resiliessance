@@ -10,7 +10,10 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed:wipe": "npx tsx --env-file=.env.local scripts/seed/wipe.ts",
+    "seed:run": "npx tsx --env-file=.env.local scripts/seed/index.ts",
+    "seed:verify": "npx tsx --env-file=.env.local scripts/seed/verify.ts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

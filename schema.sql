@@ -405,5 +405,65 @@ ALTER TABLE tamil_relationship_master ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow anonymous read/write on tamil_relationship_master"
 ON tamil_relationship_master FOR ALL USING (true) WITH CHECK (true);
 
+-- ─── AI Token Logs & Pricing Registry ──────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS ai_token_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at TIMESTAMPTZ DEFAULT now() NOT NULL,
+  date DATE DEFAULT CURRENT_DATE NOT NULL,
+  model VARCHAR(100) NOT NULL,
+  prompt_tokens INT NOT NULL DEFAULT 0,
+  candidates_tokens INT NOT NULL DEFAULT 0,
+  total_tokens INT NOT NULL DEFAULT 0,
+  duration_ms INT DEFAULT 0,
+  action_summary TEXT,
+  modules TEXT[],
+  status VARCHAR(20) DEFAULT 'success',
+  batch_id UUID
+);
+
+ALTER TABLE ai_token_logs ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow anonymous read/write on ai_token_logs"
+ON ai_token_logs FOR ALL USING (true) WITH CHECK (true);
+
+CREATE INDEX IF NOT EXISTS idx_ai_token_logs_date ON ai_token_logs(date);
+CREATE INDEX IF NOT EXISTS idx_ai_token_logs_created_at ON ai_token_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ai_token_logs_model ON ai_token_logs(model);
+
+-- AI Model Pricing Registry Table
+CREATE TABLE IF NOT EXISTS ai_model_pricing (
+  model_id VARCHAR(100) PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  provider VARCHAR(50) NOT NULL DEFAULT 'Google',
+  prompt_per_1m NUMERIC(10, 4) NOT NULL,
+  completion_per_1m NUMERIC(10, 4) NOT NULL,
+  free_tier_available BOOLEAN DEFAULT true,
+  free_rpm INT DEFAULT 15,
+  free_rpd INT DEFAULT 1500,
+  context_window_k INT DEFAULT 1000,
+  is_active_model BOOLEAN DEFAULT false,
+  last_updated_at TIMESTAMPTZ DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ai_model_pricing ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow anonymous read/write on ai_model_pricing"
+ON ai_model_pricing FOR ALL USING (true) WITH CHECK (true);
+
+-- Seed initial benchmark rates
+INSERT INTO ai_model_pricing (model_id, name, provider, prompt_per_1m, completion_per_1m, free_tier_available, free_rpm, free_rpd, context_window_k, is_active_model)
+VALUES 
+  ('gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite', 'Google', 0.0750, 0.3000, true, 15, 1500, 1000, true),
+  ('gemini-3.5-flash', 'Gemini 3.5 Flash', 'Google', 0.1500, 0.6000, true, 15, 1500, 1000, false),
+  ('gemini-2.5-flash', 'Gemini 2.5 Flash', 'Google', 0.1500, 0.6000, true, 15, 1500, 1000, false),
+  ('gemini-2.5-pro', 'Gemini 2.5 Pro', 'Google', 1.2500, 5.0000, false, 2, 50, 2000, false),
+  ('gpt-4o-mini', 'OpenAI GPT-4o mini', 'OpenAI', 0.1500, 0.6000, false, 0, 0, 128, false),
+  ('claude-3-5-haiku', 'Anthropic Claude 3.5 Haiku', 'Anthropic', 0.8000, 4.0000, false, 0, 0, 200, false)
+ON CONFLICT (model_id) DO UPDATE SET 
+  prompt_per_1m = EXCLUDED.prompt_per_1m,
+  completion_per_1m = EXCLUDED.completion_per_1m,
+  last_updated_at = now();
+
+
 
 

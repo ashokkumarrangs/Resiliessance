@@ -1,8 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { Mic, MicOff, Copy, Sparkles, X, Check } from "lucide-react";
+import { Mic, MicOff, Copy, Sparkles, X, Check, Loader2, Bot } from "lucide-react";
 import { toast } from "sonner";
+import { PasscodeModal, getStoredPasscode } from "@/components/ai/PasscodeModal";
+import { AiReviewModal } from "@/components/ai/AiReviewModal";
+import { ParsedEventItem } from "@/lib/ai/gemini";
+import { getClientActiveModel } from "@/lib/ai/model-preference";
 
 interface VoicePanelProps {
   isOpen: boolean;
@@ -20,6 +24,18 @@ export function VoicePanel({ isOpen, onClose, onSendToAdd }: VoicePanelProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognitionRef = useRef<any>(null);
 
+  // AI Agent states
+  const [isPasscodeModalOpen, setIsPasscodeModalOpen] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const [aiData, setAiData] = useState<{
+    summary: string;
+    events: ParsedEventItem[];
+    clarificationQuestion?: string;
+    batchId: string;
+    modelUsed?: string;
+  } | null>(null);
+
   useEffect(() => {
     const SR =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -35,6 +51,7 @@ export function VoicePanel({ isOpen, onClose, onSendToAdd }: VoicePanelProps) {
       setTranscript("");
       setRecordingState("idle");
       setCopied(false);
+      setIsAnalyzing(false);
     }
   }, [isOpen]);
 
@@ -105,6 +122,70 @@ export function VoicePanel({ isOpen, onClose, onSendToAdd }: VoicePanelProps) {
     onSendToAdd(transcript.trim());
   };
 
+  // ── AI AGENT PROCESSING ────────────────────────────────────────────────────
+  const runAiAgent = async (passcodeToUse?: string) => {
+    if (!transcript.trim()) return;
+
+    const passcode = passcodeToUse || getStoredPasscode();
+
+    setIsAnalyzing(true);
+    try {
+      const res = await fetch("/api/ai/process", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-app-passcode": passcode,
+          "x-gemini-model": getClientActiveModel(),
+        },
+        body: JSON.stringify({
+          text: transcript.trim(),
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata",
+          date: new Date().toISOString().split("T")[0],
+        }),
+      });
+
+      if (res.status === 401) {
+        setIsPasscodeModalOpen(true);
+        setIsAnalyzing(false);
+        return;
+      }
+
+      const data = await res.json();
+
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Failed to analyze speech with AI agent.");
+      }
+
+      setAiData({
+        summary: data.summary,
+        events: data.events || [],
+        clarificationQuestion: data.clarificationQuestion,
+        batchId: data.batchId,
+        modelUsed: data.modelUsed,
+      });
+
+      setIsReviewOpen(true);
+    } catch (err: any) {
+      toast.error(err?.message || "AI Agent error. You can retry or use standard Add.", {
+        action: {
+          label: "Use Add",
+          onClick: handleSendToAdd,
+        },
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleAiClick = () => {
+    const passcode = getStoredPasscode();
+    if (!passcode) {
+      setIsPasscodeModalOpen(true);
+    } else {
+      runAiAgent(passcode);
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -125,9 +206,9 @@ export function VoicePanel({ isOpen, onClose, onSendToAdd }: VoicePanelProps) {
         {/* Header */}
         <div className="flex items-center justify-between px-5 pb-4 pt-2">
           <div>
-            <h2 className="text-base font-black tracking-tight">Voice to Text</h2>
+            <h2 className="text-base font-black tracking-tight">AI Voice Assistant</h2>
             <p className="text-xs text-muted-foreground font-medium mt-0.5">
-              Tap the mic and speak
+              Talk about your day — agent will understand & organize
             </p>
           </div>
           <button
@@ -178,7 +259,7 @@ export function VoicePanel({ isOpen, onClose, onSendToAdd }: VoicePanelProps) {
               <p className="text-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
                 {recordingState === "idle" && "Tap to start recording"}
                 {recordingState === "recording" && "Recording… tap to stop"}
-                {recordingState === "done" && "Done! Review your transcript"}
+                {recordingState === "done" && "Done! Send to AI Agent or Quick Add"}
               </p>
 
               {/* Transcript box */}
@@ -198,30 +279,81 @@ export function VoicePanel({ isOpen, onClose, onSendToAdd }: VoicePanelProps) {
 
               {/* Action buttons — only shown when there's a transcript */}
               {transcript && recordingState === "done" && (
-                <div className="flex gap-3">
+                <div className="space-y-2.5">
+                  {/* Primary AI Agent Action */}
                   <button
-                    onClick={handleCopy}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border border-border text-sm font-bold text-muted-foreground hover:bg-muted transition-all cursor-pointer"
+                    disabled={isAnalyzing}
+                    onClick={handleAiClick}
+                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-primary text-primary-foreground text-sm font-black hover:bg-primary/90 shadow-md transition-all cursor-pointer disabled:opacity-50"
                   >
-                    {copied ? (
-                      <><Check size={15} /> Copied</>
+                    {isAnalyzing ? (
+                      <>
+                        <Loader2 size={16} className="animate-spin" />
+                        AI Agent is analyzing your day...
+                      </>
                     ) : (
-                      <><Copy size={15} /> Copy</>
+                      <>
+                        <Sparkles size={16} />
+                        Process with AI Agent →
+                      </>
                     )}
                   </button>
-                  <button
-                    onClick={handleSendToAdd}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90 transition-all cursor-pointer"
-                  >
-                    <Sparkles size={15} />
-                    Use in Add →
-                  </button>
+
+                  {/* Secondary Fallback & Copy buttons */}
+                  <div className="flex gap-2.5">
+                    <button
+                      onClick={handleCopy}
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-border text-xs font-bold text-muted-foreground hover:bg-muted transition-all cursor-pointer"
+                    >
+                      {copied ? (
+                        <><Check size={14} /> Copied</>
+                      ) : (
+                        <><Copy size={14} /> Copy</>
+                      )}
+                    </button>
+                    <button
+                      onClick={handleSendToAdd}
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-border text-xs font-bold text-muted-foreground hover:bg-muted transition-all cursor-pointer"
+                    >
+                      Step-by-step Add
+                    </button>
+                  </div>
                 </div>
               )}
             </>
           )}
         </div>
       </div>
+
+      {/* Passcode Modal */}
+      <PasscodeModal
+        isOpen={isPasscodeModalOpen}
+        onClose={() => setIsPasscodeModalOpen(false)}
+        onSuccess={(code) => {
+          setIsPasscodeModalOpen(false);
+          runAiAgent(code);
+        }}
+      />
+
+      {/* AI Review Screen */}
+      {aiData && (
+        <AiReviewModal
+          isOpen={isReviewOpen}
+          onClose={() => {
+            setIsReviewOpen(false);
+            onClose();
+          }}
+          rawInput={transcript}
+          summary={aiData.summary}
+          initialEvents={aiData.events}
+          clarificationQuestion={aiData.clarificationQuestion}
+          batchId={aiData.batchId}
+          modelUsed={aiData.modelUsed}
+          onUndoSuccess={() => {
+            toast.info("Voice note batch rolled back.");
+          }}
+        />
+      )}
 
       <style jsx global>{`
         @keyframes mic-pulse {

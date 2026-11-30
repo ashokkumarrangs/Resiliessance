@@ -1,0 +1,744 @@
+{
+  "liquidity": {
+    "exists": true,
+    "count": 6,
+    "sample": [
+      "account_name",
+      "balance",
+      "account_no",
+      "type",
+      "notes",
+      "card_no",
+      "card_pin",
+      "nb_user",
+      "nb_pass",
+      "nb_txn",
+      "mb_pass",
+      "mb_mpin",
+      "mb_txn",
+      "last_confirmed_at",
+      "created_at",
+      "card_cvv",
+      "tags"
+    ]
+  },
+  "history_expenses": {
+    "exists": true,
+    "count": 378,
+    "sample": [
+      "id",
+      "date",
+      "amount",
+      "type",
+      "account",
+      "category",
+      "subcategory",
+      "particular",
+      "vendor",
+      "place",
+      "notes",
+      "created_at",
+      "tags",
+      "time"
+    ]
+  },
+  "budget_plans": {
+    "exists": true,
+    "count": 9,
+    "sample": [
+      "id",
+      "category",
+      "subcategory",
+      "month",
+      "planned_amount",
+      "created_at"
+    ]
+  },
+  "subscriptions": {
+    "exists": true,
+    "count": 1,
+    "sample": [
+      "id",
+      "created_at",
+      "name",
+      "amount",
+      "frequency",
+      "next_due_date",
+      "category",
+      "subcategory",
+      "vendor",
+      "notes",
+      "status",
+      "account"
+    ]
+  },
+  "assets": {
+    "exists": true,
+    "count": 5,
+    "sample": [
+      "id",
+      "asset_name",
+      "asset_type",
+      "current_value",
+      "purchase_price",
+      "purchase_date",
+      "category",
+      "subcategory",
+      "owner",
+      "place",
+      "notes",
+      "last_updated_at",
+      "created_at"
+    ]
+  },
+  "history_assets": {
+    "exists": true,
+    "count": 0,
+    "sample": []
+  },
+  "liabilities": {
+    "exists": true,
+    "count": 2,
+    "sample": [
+      "party",
+      "party_type",
+      "total_amount",
+      "remaining",
+      "interest_paid",
+      "notes",
+      "updated_at",
+      "created_at"
+    ]
+  },
+  "history_liabilities": {
+    "exists": true,
+    "count": 14,
+    "sample": [
+      "id",
+      "date",
+      "amount",
+      "type",
+      "account",
+      "party",
+      "party_type",
+      "notes",
+      "created_at"
+    ]
+  },
+  "receivables": {
+    "exists": true,
+    "count": 0,
+    "sample": []
+  },
+  "history_receivables": {
+    "exists": true,
+    "count": 0,
+    "sample": []
+  },
+  "savings_goals": {
+    "exists": true,
+    "count": 1,
+    "sample": [
+      "id",
+      "created_at",
+      "name",
+      "target_amount",
+      "target_date",
+      "category",
+      "status",
+      "notes"
+    ]
+  },
+  "savings_allocations": {
+    "exists": true,
+    "count": 1,
+    "sample": [
+      "id",
+      "created_at",
+      "goal_id",
+      "account_name",
+      "allocated_amount"
+    ]
+  },
+  "habit_config": {
+    "exists": true,
+    "count": 38,
+    "sample": [
+      "id",
+      "habit_name",
+      "group_name",
+      "input_type",
+      "unit",
+      "frequency",
+      "emoji",
+      "group_order",
+      "daily_habit_order",
+      "habit_color",
+      "unlogged_is_success",
+      "condition_type",
+      "direction",
+      "target_value",
+      "suc_min",
+      "suc_max",
+      "tol_min",
+      "tol_max",
+      "crit_min",
+      "crit_max",
+      "grace_days",
+      "soft_grace_days",
+      "escalation_days",
+      "tol_cap_days",
+      "created_at",
+      "group_display_order",
+      "is_paused",
+      "is_deleted",
+      "is_archived",
+      "frequency_type",
+      "days_of_week",
+      "interval_count",
+      "interval_unit",
+      "interval_anchor",
+      "flexible_target_count",
+      "joker_days_limit"
+    ]
+  },
+  "habit_data": {
+    "exists": true,
+    "count": 486,
+    "sample": [
+      "id",
+      "date",
+      "habit",
+      "value",
+      "status",
+      "group_name",
+      "unit",
+      "source",
+      "created_at"
+    ]
+  },
+  "event_log": {
+    "exists": true,
+    "count": 300,
+    "sample": [
+      "id",
+      "date",
+      "time",
+      "event",
+      "value",
+      "note",
+      "created_at"
+    ]
+  },
+  "workout_log": {
+    "exists": true,
+    "count": 155,
+    "sample": [
+      "id",
+      "date",
+      "workout_day",
+      "workout_name",
+      "set_no",
+      "weight",
+      "reps",
+      "notes",
+      "created_at",
+      "time",
+      "duration_minutes"
+    ]
+  },
+  "workout_template": {
+    "exists": true,
+    "count": 1,
+    "sample": [
+      "id",
+      "name",
+      "description",
+      "created_at"
+    ]
+  },
+  "workout_template_exercise": {
+    "exists": true,
+    "count": 2,
+    "sample": [
+      "id",
+      "template_id",
+      "exercise_name",
+      "sort_order",
+      "notes"
+    ]
+  },
+  "workout_template_set": {
+    "exists": true,
+    "count": 4,
+    "sample": [
+      "id",
+      "template_exercise_id",
+      "set_no",
+      "target_weight",
+      "target_reps"
+    ]
+  },
+  "scheduled_workout": {
+    "exists": true,
+    "count": 3,
+    "sample": [
+      "id",
+      "template_id",
+      "scheduled_date",
+      "status",
+      "created_at"
+    ]
+  },
+  "brain_cards": {
+    "exists": true,
+    "count": 5,
+    "sample": [
+      "id",
+      "title",
+      "type",
+      "body",
+      "source",
+      "tags",
+      "icon",
+      "next_review_date",
+      "review_interval_days",
+      "review_count",
+      "created_at",
+      "updated_at"
+    ]
+  },
+  "brain_links": {
+    "exists": true,
+    "count": 1,
+    "sample": [
+      "id",
+      "from_card_id",
+      "to_card_id",
+      "created_at"
+    ]
+  },
+  "people": {
+    "exists": true,
+    "count": 2,
+    "sample": [
+      "id",
+      "created_at",
+      "name",
+      "phone",
+      "email",
+      "dob",
+      "category",
+      "job_title",
+      "notes",
+      "tags",
+      "avatar_color"
+    ]
+  },
+  "family_members": {
+    "exists": true,
+    "count": 12,
+    "sample": [
+      "id",
+      "created_at",
+      "name",
+      "dob",
+      "is_deceased",
+      "dod",
+      "gender",
+      "generation",
+      "relation_type",
+      "father_id",
+      "mother_id",
+      "spouse_id",
+      "person_id"
+    ]
+  },
+  "tasks": {
+    "exists": true,
+    "count": 49,
+    "sample": [
+      "id",
+      "parent_id",
+      "task",
+      "status",
+      "is_today",
+      "is_week",
+      "is_inbox",
+      "is_high_priority",
+      "notes",
+      "completed_at",
+      "created_at",
+      "sort_order",
+      "due_date",
+      "recurrence_type",
+      "recurrence_interval",
+      "recurrence_days",
+      "recurrence_anchor"
+    ]
+  },
+  "action_projects": {
+    "exists": true,
+    "count": 4,
+    "sample": [
+      "id",
+      "name",
+      "sort_order",
+      "created_at"
+    ]
+  },
+  "action_tasks": {
+    "exists": true,
+    "count": 30,
+    "sample": [
+      "id",
+      "project_id",
+      "text",
+      "due",
+      "completed",
+      "sort_order",
+      "created_at",
+      "completed_at",
+      "is_today",
+      "is_high_priority",
+      "due_date",
+      "recurrence_type",
+      "recurrence_interval",
+      "recurrence_days",
+      "recurrence_anchor"
+    ]
+  },
+  "skill_items": {
+    "exists": true,
+    "count": 8,
+    "sample": [
+      "id",
+      "name",
+      "icon",
+      "color",
+      "description",
+      "status",
+      "focus_month",
+      "queue_order",
+      "target_sessions_per_month",
+      "created_at"
+    ]
+  },
+  "skill_logs": {
+    "exists": true,
+    "count": 83,
+    "sample": [
+      "id",
+      "skill_id",
+      "date",
+      "duration_minutes",
+      "notes",
+      "mood",
+      "created_at",
+      "time"
+    ]
+  },
+  "vehicle_config": {
+    "exists": true,
+    "count": 3,
+    "sample": [
+      "id",
+      "vehicle_name",
+      "registration_number",
+      "vehicle_type",
+      "fuel_type",
+      "initial_odometer",
+      "insurance_expiry",
+      "next_service_date",
+      "created_at"
+    ]
+  },
+  "vehicle_fuel_logs": {
+    "exists": true,
+    "count": 49,
+    "sample": [
+      "id",
+      "vehicle_id",
+      "date",
+      "odometer",
+      "liters",
+      "amount",
+      "station",
+      "full_tank",
+      "mileage",
+      "full_tank_mileage",
+      "created_at",
+      "time",
+      "expense_id"
+    ]
+  },
+  "vehicle_service_logs": {
+    "exists": true,
+    "count": 1,
+    "sample": [
+      "id",
+      "vehicle_id",
+      "date",
+      "odometer",
+      "amount",
+      "service_center",
+      "details",
+      "created_at",
+      "time"
+    ]
+  },
+  "vehicle_mileage_logs": {
+    "exists": true,
+    "count": 18,
+    "sample": [
+      "id",
+      "vehicle_id",
+      "date",
+      "odometer",
+      "notes",
+      "created_at",
+      "time"
+    ]
+  },
+  "vehicle_components": {
+    "exists": true,
+    "count": 1,
+    "sample": [
+      "id",
+      "vehicle_id",
+      "created_at",
+      "component_name",
+      "category",
+      "brand_model",
+      "cost",
+      "notes",
+      "installed_date",
+      "installed_odometer",
+      "limit_odometer",
+      "limit_months",
+      "is_active"
+    ]
+  },
+  "vehicle_component_history": {
+    "exists": true,
+    "count": 0,
+    "sample": []
+  },
+  "inventory_locations": {
+    "exists": true,
+    "count": 3,
+    "sample": [
+      "id",
+      "name",
+      "parent_id",
+      "icon",
+      "type",
+      "created_at"
+    ]
+  },
+  "inventory_items": {
+    "exists": true,
+    "count": 12,
+    "sample": [
+      "id",
+      "name",
+      "location_id",
+      "quantity",
+      "category",
+      "tags",
+      "notes",
+      "origin_type",
+      "origin_person",
+      "acquired_date",
+      "purchase_price",
+      "condition",
+      "status",
+      "lent_to_person",
+      "lent_date",
+      "return_due_date",
+      "retired_reason",
+      "retired_at",
+      "retired_to_person",
+      "created_at",
+      "acquired_time",
+      "lent_time",
+      "warranty_provider",
+      "serial_number",
+      "model_number",
+      "warranty_duration_months",
+      "warranty_expiry_date",
+      "enable_warranty_alerts",
+      "warranty_alert_days_before"
+    ]
+  },
+  "asset_maintenance_schedules": {
+    "exists": true,
+    "count": 0,
+    "sample": []
+  },
+  "asset_maintenance_logs": {
+    "exists": true,
+    "count": 0,
+    "sample": []
+  },
+  "inventory_wishlist": {
+    "exists": true,
+    "count": 0,
+    "sample": []
+  },
+  "pet_profile": {
+    "exists": true,
+    "count": 2,
+    "sample": [
+      "id",
+      "name",
+      "dob",
+      "breed",
+      "created_at"
+    ]
+  },
+  "pet_logs": {
+    "exists": true,
+    "count": 94,
+    "sample": [
+      "id",
+      "pet_id",
+      "log_type",
+      "date",
+      "notes",
+      "created_at",
+      "category",
+      "next_due_date",
+      "time",
+      "expense_id",
+      "cost"
+    ]
+  },
+  "pet_medical_logs": {
+    "exists": true,
+    "count": 0,
+    "sample": []
+  },
+  "pet_weight_logs": {
+    "exists": true,
+    "count": 1,
+    "sample": [
+      "id",
+      "pet_id",
+      "date",
+      "weight_kg",
+      "created_at"
+    ]
+  },
+  "activity_logs": {
+    "exists": true,
+    "count": 1,
+    "sample": [
+      "id",
+      "activity",
+      "location",
+      "people",
+      "occasion",
+      "date",
+      "time",
+      "duration",
+      "category",
+      "mood",
+      "notes",
+      "created_at"
+    ]
+  },
+  "ai_batch_logs": {
+    "exists": true,
+    "count": 4,
+    "sample": [
+      "id",
+      "created_at",
+      "raw_input",
+      "summary",
+      "created_items",
+      "is_reverted"
+    ]
+  },
+  "ai_daily_usage": {
+    "exists": true,
+    "count": 2,
+    "sample": [
+      "date",
+      "count",
+      "updated_at"
+    ]
+  },
+  "push_subscriptions": {
+    "exists": true,
+    "count": 1,
+    "sample": [
+      "id",
+      "created_at",
+      "endpoint",
+      "p256dh",
+      "auth",
+      "device_name"
+    ]
+  },
+  "ai_token_logs": {
+    "exists": false,
+    "error": "Could not find the table 'public.ai_token_logs' in the schema cache",
+    "code": "PGRST205"
+  },
+  "ai_model_pricing": {
+    "exists": false,
+    "error": "Could not find the table 'public.ai_model_pricing' in the schema cache",
+    "code": "PGRST205"
+  },
+  "diet_targets": {
+    "exists": false,
+    "error": "Could not find the table 'public.diet_targets' in the schema cache",
+    "code": "PGRST205"
+  },
+  "diet_food_library": {
+    "exists": false,
+    "error": "Could not find the table 'public.diet_food_library' in the schema cache",
+    "code": "PGRST205"
+  },
+  "diet_logs": {
+    "exists": false,
+    "error": "Could not find the table 'public.diet_logs' in the schema cache",
+    "code": "PGRST205"
+  },
+  "diet_water_logs": {
+    "exists": false,
+    "error": "Could not find the table 'public.diet_water_logs' in the schema cache",
+    "code": "PGRST205"
+  },
+  "diet_combos": {
+    "exists": false,
+    "error": "Could not find the table 'public.diet_combos' in the schema cache",
+    "code": "PGRST205"
+  },
+  "biometrics_definitions": {
+    "exists": false,
+    "error": "Could not find the table 'public.biometrics_definitions' in the schema cache",
+    "code": "PGRST205"
+  },
+  "biometrics_logs": {
+    "exists": false,
+    "error": "Could not find the table 'public.biometrics_logs' in the schema cache",
+    "code": "PGRST205"
+  },
+  "biometrics_targets": {
+    "exists": false,
+    "error": "Could not find the table 'public.biometrics_targets' in the schema cache",
+    "code": "PGRST205"
+  },
+  "tamil_relationship_master": {
+    "exists": false,
+    "error": "Could not find the table 'public.tamil_relationship_master' in the schema cache",
+    "code": "PGRST205"
+  },
+  "detailed_monthly_expenses": {
+    "exists": false,
+    "error": "Could not find the table 'public.detailed_monthly_expenses' in the schema cache",
+    "code": "PGRST205"
+  }
+}

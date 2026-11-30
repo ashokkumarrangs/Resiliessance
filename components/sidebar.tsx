@@ -16,6 +16,7 @@ import {
   Apple,
   Settings,
   Users,
+  Cpu,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -93,6 +94,9 @@ export default function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose:
 
           {/* Divider below Inventory */}
           <div className="h-px bg-border/60 my-3 mx-3" />
+
+          {/* Tokens Usage & AI Analytics */}
+          <NavItem href="/tokens-usage" icon={<Cpu size={19} />} title="Tokens Usage" onClick={onClose} />
 
           {/* Settings */}
           <NavItem href="/settings" icon={<Settings size={19} />} title="Settings" onClick={onClose} />

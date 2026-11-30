@@ -1,0 +1,242 @@
+{
+  "liquidity": {
+    "exists": true,
+    "count": 6
+  },
+  "history_expenses": {
+    "exists": true,
+    "count": 378
+  },
+  "budget_plans": {
+    "exists": true,
+    "count": 9
+  },
+  "subscriptions": {
+    "exists": true,
+    "count": 1
+  },
+  "assets": {
+    "exists": true,
+    "count": 5
+  },
+  "history_assets": {
+    "exists": true,
+    "count": 0
+  },
+  "liabilities": {
+    "exists": true,
+    "count": 2
+  },
+  "history_liabilities": {
+    "exists": true,
+    "count": 14
+  },
+  "receivables": {
+    "exists": true,
+    "count": 0
+  },
+  "history_receivables": {
+    "exists": true,
+    "count": 0
+  },
+  "savings_goals": {
+    "exists": true,
+    "count": 1
+  },
+  "savings_allocations": {
+    "exists": true,
+    "count": 1
+  },
+  "habit_config": {
+    "exists": true,
+    "count": 38
+  },
+  "habit_data": {
+    "exists": true,
+    "count": 486
+  },
+  "event_log": {
+    "exists": true,
+    "count": 300
+  },
+  "workout_log": {
+    "exists": true,
+    "count": 155
+  },
+  "workout_template": {
+    "exists": true,
+    "count": 1
+  },
+  "workout_template_exercise": {
+    "exists": true,
+    "count": 2
+  },
+  "workout_template_set": {
+    "exists": true,
+    "count": 4
+  },
+  "scheduled_workout": {
+    "exists": true,
+    "count": 3
+  },
+  "brain_cards": {
+    "exists": true,
+    "count": 5
+  },
+  "brain_links": {
+    "exists": true,
+    "count": 1
+  },
+  "people": {
+    "exists": true,
+    "count": 2
+  },
+  "family_members": {
+    "exists": true,
+    "count": 12
+  },
+  "tasks": {
+    "exists": true,
+    "count": 49
+  },
+  "action_projects": {
+    "exists": true,
+    "count": 4
+  },
+  "action_tasks": {
+    "exists": true,
+    "count": 30
+  },
+  "skill_items": {
+    "exists": true,
+    "count": 8
+  },
+  "skill_logs": {
+    "exists": true,
+    "count": 83
+  },
+  "vehicle_config": {
+    "exists": true,
+    "count": 3
+  },
+  "vehicle_fuel_logs": {
+    "exists": true,
+    "count": 49
+  },
+  "vehicle_service_logs": {
+    "exists": true,
+    "count": 1
+  },
+  "vehicle_mileage_logs": {
+    "exists": true,
+    "count": 18
+  },
+  "vehicle_components": {
+    "exists": true,
+    "count": 1
+  },
+  "vehicle_component_history": {
+    "exists": true,
+    "count": 0
+  },
+  "inventory_locations": {
+    "exists": true,
+    "count": 3
+  },
+  "inventory_items": {
+    "exists": true,
+    "count": 12
+  },
+  "asset_maintenance_schedules": {
+    "exists": true,
+    "count": 0
+  },
+  "asset_maintenance_logs": {
+    "exists": true,
+    "count": 0
+  },
+  "inventory_wishlist": {
+    "exists": true,
+    "count": 0
+  },
+  "pet_profile": {
+    "exists": true,
+    "count": 2
+  },
+  "pet_logs": {
+    "exists": true,
+    "count": 94
+  },
+  "pet_medical_logs": {
+    "exists": true,
+    "count": 0
+  },
+  "pet_weight_logs": {
+    "exists": true,
+    "count": 1
+  },
+  "activity_logs": {
+    "exists": true,
+    "count": 1
+  },
+  "ai_batch_logs": {
+    "exists": true,
+    "count": 4
+  },
+  "ai_daily_usage": {
+    "exists": true,
+    "count": 2
+  },
+  "push_subscriptions": {
+    "exists": true,
+    "count": 1
+  },
+  "ai_token_logs": {
+    "exists": true,
+    "count": null
+  },
+  "ai_model_pricing": {
+    "exists": true,
+    "count": null
+  },
+  "diet_targets": {
+    "exists": true,
+    "count": null
+  },
+  "diet_food_library": {
+    "exists": true,
+    "count": null
+  },
+  "diet_logs": {
+    "exists": true,
+    "count": null
+  },
+  "diet_water_logs": {
+    "exists": true,
+    "count": null
+  },
+  "diet_combos": {
+    "exists": true,
+    "count": null
+  },
+  "biometrics_definitions": {
+    "exists": true,
+    "count": null
+  },
+  "biometrics_logs": {
+    "exists": true,
+    "count": null
+  },
+  "biometrics_targets": {
+    "exists": true,
+    "count": null
+  },
+  "tamil_relationship_master": {
+    "exists": true,
+    "count": null
+  },
+  "detailed_monthly_expenses": {
+    "exists": true,
+    "count": null
+  }
+}

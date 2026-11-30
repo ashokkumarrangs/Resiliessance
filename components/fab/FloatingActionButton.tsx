@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState, useCallback, useEffect } from "react";
-import { Plus, X, Mic, Search, Sparkles } from "lucide-react";
+import { Plus, X, Mic, Search, Sparkles, Bot } from "lucide-react";
 import { VoicePanel } from "./VoicePanel";
 import { SearchPanel } from "./SearchPanel";
 import { QuickAddPanel } from "./QuickAddPanel";
+import { DataAgentChat } from "@/components/ai/DataAgentChat";
 
-type ActivePanel = "voice" | "search" | "add" | null;
+type ActivePanel = "voice" | "search" | "add" | "agent" | null;
 
 export function FloatingActionButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -24,6 +25,11 @@ export function FloatingActionButton() {
         setActivePanel((prev) => (prev === "search" ? null : "search"));
         setIsOpen(false);
       }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        setActivePanel((prev) => (prev === "agent" ? null : "agent"));
+        setIsOpen(false);
+      }
     };
 
     const handleCustomOpenSearch = () => {
@@ -31,11 +37,18 @@ export function FloatingActionButton() {
       setIsOpen(false);
     };
 
+    const handleCustomOpenAgent = () => {
+      setActivePanel("agent");
+      setIsOpen(false);
+    };
+
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("open-search-panel", handleCustomOpenSearch);
+    window.addEventListener("open-agent-panel", handleCustomOpenAgent);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("open-search-panel", handleCustomOpenSearch);
+      window.removeEventListener("open-agent-panel", handleCustomOpenAgent);
     };
   }, []);
 
@@ -55,6 +68,12 @@ export function FloatingActionButton() {
   }, []);
 
   const actions = [
+    {
+      id: "agent" as const,
+      icon: <Bot size={18} />,
+      label: "Ask Agent",
+      color: "bg-primary text-primary-foreground shadow-md shadow-primary/20",
+    },
     {
       id: "add" as const,
       icon: <Sparkles size={18} />,
@@ -129,6 +148,10 @@ export function FloatingActionButton() {
       )}
 
       {/* ── Panels ────────────────────────────────────────────────── */}
+      <DataAgentChat
+        isOpen={activePanel === "agent"}
+        onClose={closePanel}
+      />
       <VoicePanel
         isOpen={activePanel === "voice"}
         onClose={closePanel}

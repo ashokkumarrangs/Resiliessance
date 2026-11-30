@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, Settings, Sun, Moon, Search } from "lucide-react";
+import { Menu, Settings, Sun, Moon, Search, Bot } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -30,6 +30,12 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
     }
   };
 
+  const handleOpenAgent = () => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("open-agent-panel"));
+    }
+  };
+
   return (
     <header className="absolute top-0 left-0 right-0 h-[64px] bg-background/80 backdrop-blur-md border-b border-border/40 flex items-center justify-between px-4 sm:px-6 z-40 text-foreground">
       {/* Mobile Hamburger Menu */}
@@ -41,7 +47,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         <Menu size={22} />
       </button>
 
-      {/* Desktop Search Trigger */}
+      {/* Desktop Search & Agent Triggers */}
       <div className="hidden lg:flex items-center gap-2">
         <button
           onClick={handleOpenSearch}
@@ -51,6 +57,16 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
           <Search size={14} className="text-muted-foreground" />
           <span>Search anything…</span>
           <kbd className="text-[10px] bg-card border border-border px-1.5 py-0.5 rounded font-mono shadow-xs">⌘K</kbd>
+        </button>
+
+        <button
+          onClick={handleOpenAgent}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-semibold transition-all cursor-pointer shadow-xs"
+          title="Ask Resiliessance Agent (Cmd+J)"
+        >
+          <Bot size={14} />
+          <span>Ask Agent</span>
+          <kbd className="text-[10px] bg-background border border-primary/30 text-primary px-1.5 py-0.5 rounded font-mono shadow-xs">⌘J</kbd>
         </button>
       </div>
       

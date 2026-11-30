@@ -1,0 +1,194 @@
+[
+  {
+    "table": "savings_allocations",
+    "count": 1
+  },
+  {
+    "table": "inventory_wishlist",
+    "count": 0
+  },
+  {
+    "table": "asset_maintenance_logs",
+    "count": 0
+  },
+  {
+    "table": "asset_maintenance_schedules",
+    "count": 0
+  },
+  {
+    "table": "vehicle_component_history",
+    "count": 0
+  },
+  {
+    "table": "vehicle_components",
+    "count": 1
+  },
+  {
+    "table": "vehicle_fuel_logs",
+    "count": 49
+  },
+  {
+    "table": "vehicle_service_logs",
+    "count": 1
+  },
+  {
+    "table": "vehicle_mileage_logs",
+    "count": 18
+  },
+  {
+    "table": "pet_logs",
+    "count": 94
+  },
+  {
+    "table": "pet_medical_logs",
+    "count": 0
+  },
+  {
+    "table": "pet_weight_logs",
+    "count": 1
+  },
+  {
+    "table": "brain_links",
+    "count": 1
+  },
+  {
+    "table": "brain_cards",
+    "count": 5
+  },
+  {
+    "table": "workout_template_set",
+    "count": 4
+  },
+  {
+    "table": "workout_template_exercise",
+    "count": 2
+  },
+  {
+    "table": "scheduled_workout",
+    "count": 3
+  },
+  {
+    "table": "workout_template",
+    "count": 1
+  },
+  {
+    "table": "workout_log",
+    "count": 155
+  },
+  {
+    "table": "habit_data",
+    "count": 486
+  },
+  {
+    "table": "event_log",
+    "count": 300
+  },
+  {
+    "table": "habit_config",
+    "count": 38
+  },
+  {
+    "table": "history_assets",
+    "count": 0
+  },
+  {
+    "table": "history_liabilities",
+    "count": 14
+  },
+  {
+    "table": "history_receivables",
+    "count": 0
+  },
+  {
+    "table": "history_expenses",
+    "count": 378
+  },
+  {
+    "table": "budget_plans",
+    "count": 9
+  },
+  {
+    "table": "subscriptions",
+    "count": 1
+  },
+  {
+    "table": "savings_goals",
+    "count": 1
+  },
+  {
+    "table": "assets",
+    "count": 5
+  },
+  {
+    "table": "liabilities",
+    "count": 2
+  },
+  {
+    "table": "receivables",
+    "count": 0
+  },
+  {
+    "table": "liquidity",
+    "count": 6
+  },
+  {
+    "table": "action_tasks",
+    "count": 30
+  },
+  {
+    "table": "action_projects",
+    "count": 4
+  },
+  {
+    "table": "tasks",
+    "count": 49
+  },
+  {
+    "table": "skill_logs",
+    "count": 83
+  },
+  {
+    "table": "skill_items",
+    "count": 8
+  },
+  {
+    "table": "inventory_items",
+    "count": 12
+  },
+  {
+    "table": "inventory_locations",
+    "count": 3
+  },
+  {
+    "table": "vehicle_config",
+    "count": 3
+  },
+  {
+    "table": "pet_profile",
+    "count": 2
+  },
+  {
+    "table": "family_members",
+    "count": 12
+  },
+  {
+    "table": "people",
+    "count": 2
+  },
+  {
+    "table": "activity_logs",
+    "count": 1
+  },
+  {
+    "table": "ai_batch_logs",
+    "count": 4
+  },
+  {
+    "table": "ai_daily_usage",
+    "count": 2
+  },
+  {
+    "table": "push_subscriptions",
+    "count": 1
+  }
+]
