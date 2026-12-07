@@ -12,6 +12,7 @@ import { DesktopTopBar } from "./DesktopTopBar";
 import { MobileTabBar, MobileTopBar } from "./MobileAppBar";
 import { AlertsMobileSheet } from "./AlertsOverlay";
 import { CommandPalette } from "./CommandPalette";
+import { WeeklyReviewModal } from "./WeeklyReviewModal";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -186,18 +187,10 @@ function Phase2OverlayHosts() {
         </Drawer>
       )}
 
-      <ResponsiveModal
+      <WeeklyReviewModal
         open={weeklyReviewOpen}
         onClose={() => setWeeklyReviewOpen(false)}
-        title="Executive weekly review"
-        maxWidth={760}
-        tall
-        zIndex={70}
-      >
-        <p className="rs-sm text-ink-2">
-          Weekly Life Review &amp; Momentum Score will be wired in Phase 3.
-        </p>
-      </ResponsiveModal>
+      />
     </>
   );
 }

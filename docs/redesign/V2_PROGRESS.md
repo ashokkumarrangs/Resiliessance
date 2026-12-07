@@ -238,7 +238,7 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 
 - [x] **Phase 1 — Foundations**: V2 layout, scoped stylesheet (`app/v2/v2-tokens.css`), fonts (`Inter`, `Space_Grotesk`), theme (`resiliessance_v2_ui_theme`), V1 guard, all V2 UI primitives (`components/v2/ui/*`), `lib/v2/format.ts`, `/v2/ui-kit`
 - [x] **Phase 2 — App shell and overlays**: Desktop sidebar/top bar, tablet rail, mobile app bars/chips/tab bar, Command palette (O1), Alerts (O4), Shortcuts, `/v2/spaces` (S34), overlay stack
-- [ ] **Phase 3 — Today and Timeline**: S1 Today, S2 Activity timeline, O5 Weekly Life Review, TaskCompletion
+- [x] **Phase 3 — Today and Timeline**: S1 Today, S2 Activity timeline, O5 Weekly Life Review, TaskCompletion
 - [ ] **Phase 4 — Money**: S3, S3a, S4, S5, S6, S7, S8, Master PIN
 - [ ] **Phase 5 — Routines**: S9, S10, S11, S12, S13, S14, S15
 - [ ] **Phase 6 — Body**: S16, S17, S18, S19, S20
@@ -266,8 +266,14 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - `app/v2/spaces/page.tsx` — S34 mobile Spaces launcher (editable pins up to 8 persisted in `resiliessance_v2_spaces_pins`, live group counts/meta, redirects to `/v2` on desktop `>= 640px`).
 - `app/v2/page.tsx` — Phase 2 shell landing page (replaced by full S1 Today in Phase 3).
 
+### What was built in Phase 3
+- `hooks/v2/useTodayData.ts` & `app/v2/page.tsx` — S1 Today (Morning briefing 4-cell strip with persisted collapse in `resiliessance_morning_briefing_expanded` & pace label thresholds, Needs attention, Today's agenda segmented All/Personal/Work with TaskCompletion + recurring cloning + Undo, inline Review due via `useBrain`, Work projects, Training 7-day SparkBars, Focus skill ring + streak, Pets, Fleet table/cards).
+- `components/v2/rs/TaskCompletionModal.tsx` — §3.12 completion dialog (Now, 15m ago, 1h ago, Custom date/time, next occurrence preview).
+- `components/v2/rs/MomentumRing.tsx` & `hooks/v2/useWeeklyReview.ts` & `components/v2/shell/WeeklyReviewModal.tsx` — O5 Executive Weekly Life Review (week navigation, 0–100 Momentum score, 5 component bars, KPIs with deltas, Markdown preview & Copy Markdown).
+- `components/v2/rs/TimelineItem.tsx`, `components/v2/rs/MarkdownPreview.tsx`, `hooks/v2/useActivityTimelineV2.ts`, `components/v2/rs/ActivityTimelineScreen.tsx`, and `app/v2/activity-timeline/{page,timeline/page,day/page,add-activity/page}.tsx` — S2 Activity timeline (all 8 source types chronologically sorted, filter chips, 7 KPI Day at a glance, manual activity form persisting all fields including location, people, occasion, mood, time, duration, notes — fixes `IMPLEMENTATION_MAP §6.5 #5`).
+
 ### Next Step
-- **Phase 3**: Today (S1), Activity timeline (S2), Weekly Life Review (O5), and TaskCompletion dialog (§3.12).
+- **Phase 4**: Money (S3 Money overview, S3a Transaction drawer, S4 Accounts & Vault, S5 Recurring, S6 Budget & Planner, S7 Savings, S8 Capital, Master PIN dialog).
 
 ### Decisions
 - **Tailwind v4 scoping:** `app/globals.css` already imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`. In `app/v2/v2-tokens.css` we define `@custom-variant dark` and `@theme inline` tokens without re-importing `@import "tailwindcss"` preflight so V1's CSS is unaffected while V2 gets all Tailwind utility classes (`bg-surface`, `text-ink-2`, `shadow-card`, `rounded-card`, `font-display`, etc.).
