@@ -240,7 +240,7 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - [x] **Phase 2 — App shell and overlays**: Desktop sidebar/top bar, tablet rail, mobile app bars/chips/tab bar, Command palette (O1), Alerts (O4), Shortcuts, `/v2/spaces` (S34), overlay stack
 - [x] **Phase 3 — Today and Timeline**: S1 Today, S2 Activity timeline, O5 Weekly Life Review, TaskCompletion
 - [x] **Phase 4 — Money**: S3, S3a, S4, S5, S6, S7, S8, Master PIN
-- [ ] **Phase 5 — Routines**: S9, S10, S11, S12, S13, S14, S15
+- [x] **Phase 5 — Routines**: S9, S10, S11, S12, S13, S14, S15
 - [ ] **Phase 6 — Body**: S16, S17, S18, S19, S20
 - [ ] **Phase 7 — Life**: S21, S22, S23, S24, S25, S26, S27, S28
 - [ ] **Phase 8 — Insights**: S29, S30, S31
@@ -282,8 +282,16 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - `app/v2/finance/savings/page.tsx` — S7 Savings goals & envelopes (savings pool strip, goal pace calculator, capped per-account allocations).
 - `components/v2/rs/CapitalTabsLayout.tsx` & `app/v2/finance/capital/{page,assets/page,liabilities/page,receivables/page}.tsx` + legacy redirects (`view-assets`, `add-asset`, `update-asset`, `view-liability`, `add-liability`, `view-receivable`, `add-receivable`) — S8 Capital (Assets add/revalue/sell, Liabilities borrow/repay, Receivables lend/collect, all with liquidity updates & history logs).
 
+### What was built in Phase 5
+- `components/v2/rs/HabitStatusPill.tsx` & `app/v2/habits/{page,view/page,daily-log/page,event-log/page}.tsx` — S9 Habits Daily log (date stepper, scheduled vs flexible/off-day segments, boolean/number/duration/time/text inputs, Joker card play/reclaim + batch Joker apply, atomic `habit_data` upsert/cleanup) and S11 Event log (multi-occurrence logging into `event_log` synced into `habit_data`).
+- `components/v2/rs/HabitLibraryNav.tsx` & `app/v2/habits/manage/{page,inactive/page,groups/page}.tsx` — S10 Habit library (Active, Groups reorder & inline rename, Inactive Paused/Archived/Trash tabs with restore & permanent delete confirm).
+- `components/v2/rs/HabitBuilderScreen.tsx` & `app/v2/habits/{add/page,manage/[id]/page}.tsx` — S12 4-step Habit Builder & Editor (frequency & flexible schedules, scoring bands, tolerance/critical thresholds, streak protections, live scoring tester, cross-table rename sync on edit).
+- `components/v2/rs/TasksScreen.tsx` & `app/v2/tasks/{page,today/page,week/page,inbox/page,workspace/page}.tsx` — S13 Tasks (Today / This week / Inbox / Workspace tree, `processTaskDeadlines`, `TaskCompletionModal` with recurring cloning + Undo; fixes `IMPLEMENTATION_MAP §6.5 #3` so Workspace new tasks set `is_inbox: false` and `"Show completed"` renders finished tasks across all views including the Workspace tree).
+- `components/v2/rs/WorkScreen.tsx` & `app/v2/squareshift/{page,today/page,notes/page,[id]/page}.tsx` — S14 Work (SquareShift Today / Notes / dynamic projects, project create & delete moving tasks to Notes, deadlines, recurring completion & Undo).
+- `components/v2/rs/SkillsScreen.tsx` & `app/v2/skills/{page,focus/page,plan/page,archive/page}.tsx` — S15 Skills (Focus ring & streak, Up next queue reordering & promotion confirm, Archive history & re-queue, session logger with optional linked daily habit streak credit via `resiliessance_skill_habit_links`).
+
 ### Next Step
-- **Phase 5**: Routines (S9 Habit daily log, S10 Habit library, S11 Event log, S12 Habit builder, S13 Tasks, S14 Work, S15 Skills).
+- **Phase 6**: Body (S16 Workouts, S17 Workout logger, S18 Timers, S19 Nutrition day, S20 Nutrition library, Biometrics & Daily targets).
 
 ### Decisions
 - **Tailwind v4 scoping:** `app/globals.css` already imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`. In `app/v2/v2-tokens.css` we define `@custom-variant dark` and `@theme inline` tokens without re-importing `@import "tailwindcss"` preflight so V1's CSS is unaffected while V2 gets all Tailwind utility classes (`bg-surface`, `text-ink-2`, `shadow-card`, `rounded-card`, `font-display`, etc.).
