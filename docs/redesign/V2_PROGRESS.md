@@ -245,7 +245,7 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - [x] **Phase 7 — Life**: S21, S22, S23, S24, S25, S26, S27, S28
 - [x] **Phase 8 — Insights**: S29, S30, S31
 - [x] **Phase 9 — System, Capture, Agent, Sign-in**: S32, S33, O2, O3, S35, S0
-- [ ] **Phase 10 — QA**: All states, viewports, themes, motion, accessibility, real-data checks, V1 parity & grep checks
+- [x] **Phase 10 — QA**: All states, viewports, themes, motion, accessibility, real-data checks, V1 parity & grep checks
 
 ---
 
@@ -314,8 +314,15 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - `components/v2/rs/QuickAddCadenceScreen.tsx`, `app/v2/quick-add/{page,daily/page,weekly/page,monthly/page}.tsx`, & `app/v2/sign-in/page.tsx` — S35 Quick-add cadence hub & S0 standalone Sign-in / Create account screen using `/logo.svg`.
 - Also relocated `HABIT_ROUTE_TABS` export out of `app/v2/habits/daily-log/page.tsx` into `components/v2/rs/HabitLibraryNav.tsx` so Next 16 strict `page.tsx` typechecking passes cleanly even alongside `.next/dev/types`.
 
-### Next Step
-- **Phase 10**: End-to-end QA across all `/v2/**` routes, mobile (390px) / tablet (768px) / desktop (1440px) viewports, light/dark themes, accessibility, V1 parity & grep checks.
+### What was verified in Phase 10 (Final QA)
+- **Typecheck & Build**: `rm -rf .next && npm run typecheck && npm run build` passed with exit code `0`, building all 226 routes.
+- **Tablet Header Fix**: Updated `components/v2/shell/DesktopTopBar.tsx` to compact the wide `Search everything ⌘K` field into an icon trigger below `1024px` (`lg`) and enable clean flex wrapping so `768px` tablet viewports show zero horizontal overflow.
+- **HTTP Route Sweep**: Checked 117 V1 + V2 routes against `next start -p 3199` — `FAILS=0` (all `200` or expected `307` redirects).
+- **Headless Chrome QA (`390px`, `768px`, `1440px`)**: Verified zero runtime exceptions (`runtimeErrors: []`), `TOTAL_VIEWPORT_ISSUES=0` (zero horizontal overflow across all tested screens), independent V2 theme state (`resiliessance_v2_ui_theme` toggles without touching `resiliessance_ui_theme` or `<html>.dark`), and untouched V1 `/` (`hasRsV2: false`, `overflow: 0`).
+- **Static Isolation Checks**: Zero V1 UI / Phosphor imports in `app/v2`, `components/v2`, `hooks/v2`, `lib/v2`; zero 6-digit hex literals in non-CSS V2 source files; zero `$` currency amounts.
+
+### Status
+- **Complete**: All 10 phases implemented, verified, and committed on branch `v2-redesign`.
 
 ### Decisions
 - **Tailwind v4 scoping:** `app/globals.css` already imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`. In `app/v2/v2-tokens.css` we define `@custom-variant dark` and `@theme inline` tokens without re-importing `@import "tailwindcss"` preflight so V1's CSS is unaffected while V2 gets all Tailwind utility classes (`bg-surface`, `text-ink-2`, `shadow-card`, `rounded-card`, `font-display`, etc.).

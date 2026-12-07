@@ -29,9 +29,9 @@ export function DesktopTopBar() {
   const section = config.breadcrumb ?? routeInfo.section;
 
   return (
-    <header className="hidden sm:flex items-center justify-between gap-3 sticky top-0 z-30 bg-[color-mix(in_srgb,var(--rs-canvas)_92%,transparent)] backdrop-blur-[10px] border-b border-line px-6 lg:px-10 py-3.5">
+    <header className="hidden sm:flex flex-wrap items-center justify-between gap-2.5 lg:gap-3 sticky top-0 z-30 bg-[color-mix(in_srgb,var(--rs-canvas)_92%,transparent)] backdrop-blur-[10px] border-b border-line px-6 lg:px-10 py-3.5">
       {/* Left: breadcrumb or page title */}
-      <div className="flex items-center gap-1.5 min-w-0">
+      <div className="flex items-center gap-1.5 min-w-0 flex-1">
         {section ? (
           <>
             <span className="text-[14px] text-subtle truncate">{section}</span>
@@ -44,15 +44,25 @@ export function DesktopTopBar() {
       </div>
 
       {/* Right: page actions, search field, Agent, theme, bell, Capture C */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex flex-wrap items-center justify-end gap-2 max-w-full">
         {config.actions && (
-          <div className="flex items-center gap-2 mr-1">{config.actions}</div>
+          <div className="flex flex-wrap items-center gap-2 mr-0.5">{config.actions}</div>
         )}
+
+        <Button
+          variant="secondary"
+          icon
+          onClick={() => setPaletteOpen(true)}
+          aria-label="Search everything"
+          className="lg:hidden"
+        >
+          <Search className="w-4 h-4" strokeWidth={1.75} />
+        </Button>
 
         <button
           type="button"
           onClick={() => setPaletteOpen(true)}
-          className="hidden md:flex items-center gap-2 h-10 px-3 rounded-[var(--rs-r-lg)] bg-track border-0 text-[13px] text-subtle hover:text-ink cursor-pointer min-w-[200px] lg:min-w-[220px] transition-colors"
+          className="hidden lg:flex items-center gap-2 h-10 px-3 rounded-[var(--rs-r-lg)] bg-track border-0 text-[13px] text-subtle hover:text-ink cursor-pointer min-w-[200px] xl:min-w-[220px] transition-colors"
         >
           <Search className="w-4 h-4 shrink-0" strokeWidth={1.75} />
           <span className="flex-1 text-left truncate">Search everything</span>
