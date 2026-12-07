@@ -239,7 +239,7 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - [x] **Phase 1 — Foundations**: V2 layout, scoped stylesheet (`app/v2/v2-tokens.css`), fonts (`Inter`, `Space_Grotesk`), theme (`resiliessance_v2_ui_theme`), V1 guard, all V2 UI primitives (`components/v2/ui/*`), `lib/v2/format.ts`, `/v2/ui-kit`
 - [x] **Phase 2 — App shell and overlays**: Desktop sidebar/top bar, tablet rail, mobile app bars/chips/tab bar, Command palette (O1), Alerts (O4), Shortcuts, `/v2/spaces` (S34), overlay stack
 - [x] **Phase 3 — Today and Timeline**: S1 Today, S2 Activity timeline, O5 Weekly Life Review, TaskCompletion
-- [ ] **Phase 4 — Money**: S3, S3a, S4, S5, S6, S7, S8, Master PIN
+- [x] **Phase 4 — Money**: S3, S3a, S4, S5, S6, S7, S8, Master PIN
 - [ ] **Phase 5 — Routines**: S9, S10, S11, S12, S13, S14, S15
 - [ ] **Phase 6 — Body**: S16, S17, S18, S19, S20
 - [ ] **Phase 7 — Life**: S21, S22, S23, S24, S25, S26, S27, S28
@@ -272,8 +272,18 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - `components/v2/rs/MomentumRing.tsx` & `hooks/v2/useWeeklyReview.ts` & `components/v2/shell/WeeklyReviewModal.tsx` — O5 Executive Weekly Life Review (week navigation, 0–100 Momentum score, 5 component bars, KPIs with deltas, Markdown preview & Copy Markdown).
 - `components/v2/rs/TimelineItem.tsx`, `components/v2/rs/MarkdownPreview.tsx`, `hooks/v2/useActivityTimelineV2.ts`, `components/v2/rs/ActivityTimelineScreen.tsx`, and `app/v2/activity-timeline/{page,timeline/page,day/page,add-activity/page}.tsx` — S2 Activity timeline (all 8 source types chronologically sorted, filter chips, 7 KPI Day at a glance, manual activity form persisting all fields including location, people, occasion, mood, time, duration, notes — fixes `IMPLEMENTATION_MAP §6.5 #5`).
 
+### What was built in Phase 4
+- `components/v2/rs/MasterPinModal.tsx` & `components/v2/rs/VaultSecretRow.tsx` — WebCrypto PBKDF2 + AES-GCM Vault reveal/copy/auto-hide (reusing `lib/vault.ts`) and session PIN unlock/change dialog.
+- `hooks/v2/useTransactions.ts` & `components/v2/rs/TransactionDrawer.tsx` — S3a Expense / Income / Transfer drawer with cascading categories/subcategories/items/vendors, vehicle fuel/service and pet medical/expense hooks, atomic liquidity balance updates & rollback, and activity timeline inserts (`app/v2/finance/{daily-entry,transactions,transactions/{expense,income,transfer}}/page.tsx`).
+- `components/v2/rs/MoneyOverviewScreen.tsx` & `app/v2/finance/{page,net-worth/page}.tsx` — S3 Money overview (Net Worth, expandable StatCells, 6-month Cashflow `BarsChart`, top expense categories `HBar`, Budget pace, Upcoming recurring due, recent transaction ledger with delete & Undo).
+- `components/v2/rs/AccountsVaultScreen.tsx` & `app/v2/finance/{accounts,liquidity}/page.tsx` — S4 Accounts & Vault (liquidity accounts, encrypted Vault credentials/PINs, Master PIN lock/change).
+- `app/v2/finance/subscriptions/page.tsx` — S5 Recurring payments (Subscriptions/Loans/Payments, bulk select, pause/resume, due payment logging with atomic liquidity updates & rollback).
+- `components/v2/rs/BudgetMonitorScreen.tsx` & `app/v2/finance/{budget,current-budget,budget-plan}/page.tsx` — S6 Budget Monitor (4 KPIs, pace marker, expandable category/subcategory breakdown, "Unbudgeted" detection) & Budget Planner (`onClick` save handler wired cleanly fixing `IMPLEMENTATION_MAP §6.5 #2`, target/reference comparison months, add subcategory/category).
+- `app/v2/finance/savings/page.tsx` — S7 Savings goals & envelopes (savings pool strip, goal pace calculator, capped per-account allocations).
+- `components/v2/rs/CapitalTabsLayout.tsx` & `app/v2/finance/capital/{page,assets/page,liabilities/page,receivables/page}.tsx` + legacy redirects (`view-assets`, `add-asset`, `update-asset`, `view-liability`, `add-liability`, `view-receivable`, `add-receivable`) — S8 Capital (Assets add/revalue/sell, Liabilities borrow/repay, Receivables lend/collect, all with liquidity updates & history logs).
+
 ### Next Step
-- **Phase 4**: Money (S3 Money overview, S3a Transaction drawer, S4 Accounts & Vault, S5 Recurring, S6 Budget & Planner, S7 Savings, S8 Capital, Master PIN dialog).
+- **Phase 5**: Routines (S9 Habit daily log, S10 Habit library, S11 Event log, S12 Habit builder, S13 Tasks, S14 Work, S15 Skills).
 
 ### Decisions
 - **Tailwind v4 scoping:** `app/globals.css` already imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`. In `app/v2/v2-tokens.css` we define `@custom-variant dark` and `@theme inline` tokens without re-importing `@import "tailwindcss"` preflight so V1's CSS is unaffected while V2 gets all Tailwind utility classes (`bg-surface`, `text-ink-2`, `shadow-card`, `rounded-card`, `font-display`, etc.).
