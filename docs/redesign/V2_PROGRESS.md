@@ -243,7 +243,7 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - [x] **Phase 5 — Routines**: S9, S10, S11, S12, S13, S14, S15
 - [x] **Phase 6 — Body**: S16, S17, S18, S19, S20
 - [x] **Phase 7 — Life**: S21, S22, S23, S24, S25, S26, S27, S28
-- [ ] **Phase 8 — Insights**: S29, S30, S31
+- [x] **Phase 8 — Insights**: S29, S30, S31
 - [ ] **Phase 9 — System, Capture, Agent, Sign-in**: S32, S33, O2, O3, S35, S0
 - [ ] **Phase 10 — QA**: All states, viewports, themes, motion, accessibility, real-data checks, V1 parity & grep checks
 
@@ -301,8 +301,13 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - `components/v2/rs/PeopleNav.tsx` & `app/v2/people/{page,directory/page,birthdays/page,heritage/page,relationships/page}.tsx` — S24–S26 People, Birthdays, Heritage Tree & Tamil Kinship Master: Directory & Birthdays (`peopleService`), Heritage Blood Tree (`getBloodTree`, `computeTreeLayout`, `calculateAllRelationships` perspective switcher & inspector drawer), Kinship Master (`relationshipService`, Rule 1 enforcement for `Machan`, integrity validation, reset to default).
 - `components/v2/rs/SecondBrainNav.tsx` & `app/v2/second-brain/{page,cards/page,inbox/page,review/page}.tsx` — S27–S28 Second Brain (`useBrain`): Vault cards with type filters & Markdown editor/preview, Inbox fleeting note capture & promotion modal, Review queue with SM-2 difficulty rating (`hard` / `medium` / `easy`).
 
+### What was built in Phase 8
+- `components/v2/rs/ReportsNav.tsx`, `hooks/v2/useReportsV2.ts`, `components/v2/rs/ReportsScreen.tsx` & `app/v2/reports/{page,all/page,finance/page,habits/page,workout/page,vehicles/page,pets/page,skills/page,tasks/page,nutrition/page}.tsx` — S29 Cross-domain Reports (`15d / 30d / 90d` switcher, `BarsChart`, `HBar`, `HeatMap`, PRs, Tasks combined completions + backlog **fixing `IMPLEMENTATION_MAP §6.5 #1`** by loading `tasks` + `action_tasks` on both `all` and `tasks` tabs).
+- `app/v2/reports/summary/{page,weekly/page,monthly/page,yearly/page}.tsx` — S30 Weekly, Monthly & Yearly Summaries (`DeltaPill` YoY/MoM/WoW comparisons, category breakdown `HBar`, annual Spend vs Income `BarsChart`, Habit consistency `LineChart`, and trigger for Executive Weekly Review modal).
+- `app/v2/reports/correlations/page.tsx` — S31 Cross-domain Correlations (`ScatterPlot`, Pearson `r` calculation & badge, 7-day rolling `LineChart`, metric/habit axis selectors, AI correlation interpretation via `/api/ai/correlations`).
+
 ### Next Step
-- **Phase 8**: Insights (S29 Reports fixing `'TASKS'` loader, S30 Weekly/Monthly/Yearly Summaries, S31 Cross-domain Correlations).
+- **Phase 9**: System, Capture, Agent & Sign-in (S32 Settings, S33 AI Tokens & Cost in ₹, O2 Capture sheet with Guided/AI/Speak/Ask + `lib/v2/nlp-executors.ts` fixing `diet_logs` + Passcode + Undo, O3 Data Agent drawer, S35 Quick-add hub, S0 Sign-in).
 
 ### Decisions
 - **Tailwind v4 scoping:** `app/globals.css` already imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`. In `app/v2/v2-tokens.css` we define `@custom-variant dark` and `@theme inline` tokens without re-importing `@import "tailwindcss"` preflight so V1's CSS is unaffected while V2 gets all Tailwind utility classes (`bg-surface`, `text-ink-2`, `shadow-card`, `rounded-card`, `font-display`, etc.).
