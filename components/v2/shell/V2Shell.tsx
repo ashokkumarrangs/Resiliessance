@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { ResponsiveModal, Drawer, BottomSheet, Button } from "@/components/v2/ui";
+import { ResponsiveModal, Drawer, BottomSheet } from "@/components/v2/ui";
 import { useIsMobileViewport } from "@/components/v2/ui/Overlay";
 import { V2ShellStateProvider, useV2Shell } from "./ShellContext";
 import { V2PageProvider } from "./PageContext";
@@ -13,6 +13,8 @@ import { MobileTabBar, MobileTopBar } from "./MobileAppBar";
 import { AlertsMobileSheet } from "./AlertsOverlay";
 import { CommandPalette } from "./CommandPalette";
 import { WeeklyReviewModal } from "./WeeklyReviewModal";
+import { CaptureOverlay } from "./CaptureOverlay";
+import { DataAgentPanel } from "./DataAgentPanel";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -151,39 +153,28 @@ function Phase2OverlayHosts() {
         tall
         zIndex={70}
       >
-        <p className="rs-sm text-ink-2">
-          Quick Capture (Type, Speak, Ask &amp; Quick launch) will be wired in Phase 9.
-        </p>
-        <div className="flex justify-end">
-          <Button variant="secondary" onClick={closeCapture}>
-            Close
-          </Button>
-        </div>
+        <CaptureOverlay />
       </ResponsiveModal>
 
       {isMobile ? (
         <BottomSheet
           open={agentOpen}
           onClose={() => setAgentOpen(false)}
-          title="Data Agent"
+          title="Ask Resiliessance"
           tall
           zIndex={110}
         >
-          <p className="rs-sm text-ink-2">
-            Read-only conversational Data Agent will be wired in Phase 9.
-          </p>
+          <DataAgentPanel />
         </BottomSheet>
       ) : (
         <Drawer
           open={agentOpen}
           onClose={() => setAgentOpen(false)}
-          title="Data Agent"
+          title="Ask Resiliessance"
           width={540}
           zIndex={80}
         >
-          <p className="rs-sm text-ink-2">
-            Read-only conversational Data Agent will be wired in Phase 9.
-          </p>
+          <DataAgentPanel />
         </Drawer>
       )}
 

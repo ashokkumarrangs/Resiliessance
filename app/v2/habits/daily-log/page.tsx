@@ -40,12 +40,7 @@ import { V2Page } from "@/components/v2/shell/PageContext";
 import { HabitStatusPill } from "@/components/v2/rs/HabitStatusPill";
 import { addDaysISO, formatWeekdayDate, todayISO } from "@/lib/v2/format";
 import { cn } from "@/lib/utils";
-
-export const HABIT_ROUTE_TABS = [
-  { href: "/v2/habits/daily-log", label: "Daily log" },
-  { href: "/v2/habits/event-log", label: "Event log" },
-  { href: "/v2/habits/manage", label: "Library" },
-];
+import { HABIT_ROUTE_TABS } from "@/components/v2/rs/HabitLibraryNav";
 
 interface HabitConfigRow extends ScoringConfig {
   id: string;

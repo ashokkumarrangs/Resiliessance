@@ -22,7 +22,7 @@ import {
   v2Toast,
 } from "@/components/v2/ui";
 import { V2Page } from "@/components/v2/shell/PageContext";
-import { HABIT_ROUTE_TABS } from "@/app/v2/habits/daily-log/page";
+import { HABIT_ROUTE_TABS } from "@/components/v2/rs/HabitLibraryNav";
 import { HabitStatusPill } from "@/components/v2/rs/HabitStatusPill";
 import { addDaysISO, formatTime12h, formatWeekdayDate, todayISO } from "@/lib/v2/format";
 

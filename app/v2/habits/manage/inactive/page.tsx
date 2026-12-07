@@ -13,7 +13,7 @@ import {
   v2Toast,
 } from "@/components/v2/ui";
 import { V2Page } from "@/components/v2/shell/PageContext";
-import { HABIT_ROUTE_TABS } from "@/app/v2/habits/daily-log/page";
+import { HABIT_ROUTE_TABS } from "@/components/v2/rs/HabitLibraryNav";
 import { HabitLibrarySubNav } from "@/components/v2/rs/HabitLibraryNav";
 
 type InactiveTab = "paused" | "archived" | "trash";

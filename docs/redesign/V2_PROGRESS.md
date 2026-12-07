@@ -244,7 +244,7 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - [x] **Phase 6 — Body**: S16, S17, S18, S19, S20
 - [x] **Phase 7 — Life**: S21, S22, S23, S24, S25, S26, S27, S28
 - [x] **Phase 8 — Insights**: S29, S30, S31
-- [ ] **Phase 9 — System, Capture, Agent, Sign-in**: S32, S33, O2, O3, S35, S0
+- [x] **Phase 9 — System, Capture, Agent, Sign-in**: S32, S33, O2, O3, S35, S0
 - [ ] **Phase 10 — QA**: All states, viewports, themes, motion, accessibility, real-data checks, V1 parity & grep checks
 
 ---
@@ -306,8 +306,16 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - `app/v2/reports/summary/{page,weekly/page,monthly/page,yearly/page}.tsx` — S30 Weekly, Monthly & Yearly Summaries (`DeltaPill` YoY/MoM/WoW comparisons, category breakdown `HBar`, annual Spend vs Income `BarsChart`, Habit consistency `LineChart`, and trigger for Executive Weekly Review modal).
 - `app/v2/reports/correlations/page.tsx` — S31 Cross-domain Correlations (`ScatterPlot`, Pearson `r` calculation & badge, 7-day rolling `LineChart`, metric/habit axis selectors, AI correlation interpretation via `/api/ai/correlations`).
 
+### What was built in Phase 9
+- `lib/v2/auth.ts`, `lib/v2/nlp-executors.ts`, `components/v2/rs/AppPasscodeModal.tsx` — Non-blocking auth adapter stub for `/v2/sign-in`, V2 NLP executors copied & fixed from `components/fab/nlp/executors.ts` (**fixing `IMPLEMENTATION_MAP §6.5 #4`** `diet_log` → `diet_logs` via `dietService.addLogEntry`, plus `action_tasks.text` & `history_expenses.account`), and V2 device passcode modal using shared `resiliessance_ai_passcode`.
+- `app/v2/settings/page.tsx` — S32 System Settings: profile first-name greeting sync, independent V2 appearance (`light | dark | system`), AI active model switcher + quota pill + device passcode, Web Push register/unsubscribe/test via `/api/push/*`, and full JSON backup export via `/api/export-backup`.
+- `app/v2/tokens-usage/page.tsx` — S33 AI Usage & Cost: `today | 7d | 30d | all` range filter, stacked `BarsChart` daily throughput, INR cost simulator (`₹` converted at INR 84/unit rate, zero `$` currency strings), pricing sync, and recent request log table.
+- `components/v2/shell/CaptureOverlay.tsx` & `components/v2/shell/DataAgentPanel.tsx` wired into `components/v2/shell/V2Shell.tsx` — Full O2 Capture overlay (Type guided Q&A + one-tap `Analyze with AI` multi-intent review + `/api/ai/batch-record` + Undo, Speak Web Speech API voice transcription, Ask handoff, and Daily/Weekly/Monthly quick-launch strip) and O3 Read-only Data Agent drawer/sheet persisted in `resiliessance_agent_chat_history`.
+- `components/v2/rs/QuickAddCadenceScreen.tsx`, `app/v2/quick-add/{page,daily/page,weekly/page,monthly/page}.tsx`, & `app/v2/sign-in/page.tsx` — S35 Quick-add cadence hub & S0 standalone Sign-in / Create account screen using `/logo.svg`.
+- Also relocated `HABIT_ROUTE_TABS` export out of `app/v2/habits/daily-log/page.tsx` into `components/v2/rs/HabitLibraryNav.tsx` so Next 16 strict `page.tsx` typechecking passes cleanly even alongside `.next/dev/types`.
+
 ### Next Step
-- **Phase 9**: System, Capture, Agent & Sign-in (S32 Settings, S33 AI Tokens & Cost in ₹, O2 Capture sheet with Guided/AI/Speak/Ask + `lib/v2/nlp-executors.ts` fixing `diet_logs` + Passcode + Undo, O3 Data Agent drawer, S35 Quick-add hub, S0 Sign-in).
+- **Phase 10**: End-to-end QA across all `/v2/**` routes, mobile (390px) / tablet (768px) / desktop (1440px) viewports, light/dark themes, accessibility, V1 parity & grep checks.
 
 ### Decisions
 - **Tailwind v4 scoping:** `app/globals.css` already imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`. In `app/v2/v2-tokens.css` we define `@custom-variant dark` and `@theme inline` tokens without re-importing `@import "tailwindcss"` preflight so V1's CSS is unaffected while V2 gets all Tailwind utility classes (`bg-surface`, `text-ink-2`, `shadow-card`, `rounded-card`, `font-display`, etc.).
