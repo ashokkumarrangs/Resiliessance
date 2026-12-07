@@ -241,7 +241,7 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - [x] **Phase 3 — Today and Timeline**: S1 Today, S2 Activity timeline, O5 Weekly Life Review, TaskCompletion
 - [x] **Phase 4 — Money**: S3, S3a, S4, S5, S6, S7, S8, Master PIN
 - [x] **Phase 5 — Routines**: S9, S10, S11, S12, S13, S14, S15
-- [ ] **Phase 6 — Body**: S16, S17, S18, S19, S20
+- [x] **Phase 6 — Body**: S16, S17, S18, S19, S20
 - [ ] **Phase 7 — Life**: S21, S22, S23, S24, S25, S26, S27, S28
 - [ ] **Phase 8 — Insights**: S29, S30, S31
 - [ ] **Phase 9 — System, Capture, Agent, Sign-in**: S32, S33, O2, O3, S35, S0
@@ -290,8 +290,12 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - `components/v2/rs/WorkScreen.tsx` & `app/v2/squareshift/{page,today/page,notes/page,[id]/page}.tsx` — S14 Work (SquareShift Today / Notes / dynamic projects, project create & delete moving tasks to Notes, deadlines, recurring completion & Undo).
 - `components/v2/rs/SkillsScreen.tsx` & `app/v2/skills/{page,focus/page,plan/page,archive/page}.tsx` — S15 Skills (Focus ring & streak, Up next queue reordering & promotion confirm, Archive history & re-queue, session logger with optional linked daily habit streak credit via `resiliessance_skill_habit_links`).
 
+### What was built in Phase 6
+- `components/v2/rs/WorkoutNav.tsx` & `app/v2/workout/{page,logger/page,templates/page,history/page,history/day/page,history/week/page,stopwatch/page,timer/page}.tsx` — S16–S18 Workouts & Timers: `/v2/workout` query-forwarding redirect fixing `IMPLEMENTATION_MAP §6.5 #6`, full Logger (`workout_log`, template loading, PR & last-session display, inline Rest Timer bar with WebAudio beep), Templates & `scheduled_workout` scheduler, History Day (with PR badges) & Week (`BarsChart` volume + expandable daily breakdown), Stopwatch (lap splits + fastest/slowest highlights), and Sequence Timer (using `resiliessance_sequence_templates` localStorage + WebAudio/haptics).
+- `components/v2/rs/NutritionNav.tsx` & `app/v2/nutrition/{page,logs/page,library/page,library/foods/page,library/combos/page,biometrics/page,targets/page}.tsx` — S19–S20 Nutrition & Biometrics (powered by `dietService`): Daily log with calories/macros/water progress bars, workout burn indicator, quick water increments, library/combo/manual entry modal; Foods library (built-in + custom); Meal combos builder + one-tap log; Biometrics switcher + `LineChart` trend + target editor + custom metric creator; dedicated Daily targets editor (`/v2/nutrition/targets`).
+
 ### Next Step
-- **Phase 6**: Body (S16 Workouts, S17 Workout logger, S18 Timers, S19 Nutrition day, S20 Nutrition library, Biometrics & Daily targets).
+- **Phase 7**: Life (S21 Vehicles, S22 Pets, S23 Inventory, S24 People & Birthdays, S25 Heritage tree, S26 Kinship master, S27 Second Brain, S28 Review queue).
 
 ### Decisions
 - **Tailwind v4 scoping:** `app/globals.css` already imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`. In `app/v2/v2-tokens.css` we define `@custom-variant dark` and `@theme inline` tokens without re-importing `@import "tailwindcss"` preflight so V1's CSS is unaffected while V2 gets all Tailwind utility classes (`bg-surface`, `text-ink-2`, `shadow-card`, `rounded-card`, `font-display`, etc.).
