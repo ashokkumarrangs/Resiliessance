@@ -242,7 +242,7 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - [x] **Phase 4 — Money**: S3, S3a, S4, S5, S6, S7, S8, Master PIN
 - [x] **Phase 5 — Routines**: S9, S10, S11, S12, S13, S14, S15
 - [x] **Phase 6 — Body**: S16, S17, S18, S19, S20
-- [ ] **Phase 7 — Life**: S21, S22, S23, S24, S25, S26, S27, S28
+- [x] **Phase 7 — Life**: S21, S22, S23, S24, S25, S26, S27, S28
 - [ ] **Phase 8 — Insights**: S29, S30, S31
 - [ ] **Phase 9 — System, Capture, Agent, Sign-in**: S32, S33, O2, O3, S35, S0
 - [ ] **Phase 10 — QA**: All states, viewports, themes, motion, accessibility, real-data checks, V1 parity & grep checks
@@ -294,8 +294,15 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - `components/v2/rs/WorkoutNav.tsx` & `app/v2/workout/{page,logger/page,templates/page,history/page,history/day/page,history/week/page,stopwatch/page,timer/page}.tsx` — S16–S18 Workouts & Timers: `/v2/workout` query-forwarding redirect fixing `IMPLEMENTATION_MAP §6.5 #6`, full Logger (`workout_log`, template loading, PR & last-session display, inline Rest Timer bar with WebAudio beep), Templates & `scheduled_workout` scheduler, History Day (with PR badges) & Week (`BarsChart` volume + expandable daily breakdown), Stopwatch (lap splits + fastest/slowest highlights), and Sequence Timer (using `resiliessance_sequence_templates` localStorage + WebAudio/haptics).
 - `components/v2/rs/NutritionNav.tsx` & `app/v2/nutrition/{page,logs/page,library/page,library/foods/page,library/combos/page,biometrics/page,targets/page}.tsx` — S19–S20 Nutrition & Biometrics (powered by `dietService`): Daily log with calories/macros/water progress bars, workout burn indicator, quick water increments, library/combo/manual entry modal; Foods library (built-in + custom); Meal combos builder + one-tap log; Biometrics switcher + `LineChart` trend + target editor + custom metric creator; dedicated Daily targets editor (`/v2/nutrition/targets`).
 
+### What was built in Phase 7
+- `components/v2/rs/VehicleNav.tsx` & `app/v2/vehicles/{page,fuel/page,service/page,mileage/page,components/page,master/page}.tsx` — S21 Vehicles: Fuel (`vehicle_fuel_logs`, tank-to-tank efficiency), Service (`vehicle_service_logs`), Mileage (`vehicle_mileage_logs`), Components (`useVehicleComponents`, wear bars, replacement history), Master (`vehicle_config` CRUD), optional `financeService.createLinkedExpense`, all currency formatted in `₹` (`formatINR` — fixes `IMPLEMENTATION_MAP §6.5 #7`).
+- `app/v2/pets/{page,pets/page,add/page,pets/[id]/page}.tsx` — S22 Pets: Pet switcher tabs, Add pet (`pet_profile`), Care timeline (`pet_logs`) with wellness due dates and optional `financeService.createLinkedExpense`.
+- `app/v2/inventory/page.tsx` — S23 Inventory: `?view=browse|lending|warranties|maintenance|wishlist` segmented views, nested location browser (`inventory_locations`, `inventory_items`), lending & return tracker, warranty expiry alerts, maintenance cycle completion (`asset_maintenance_schedules` & `asset_maintenance_logs`), wishlist with one-click acquire.
+- `components/v2/rs/PeopleNav.tsx` & `app/v2/people/{page,directory/page,birthdays/page,heritage/page,relationships/page}.tsx` — S24–S26 People, Birthdays, Heritage Tree & Tamil Kinship Master: Directory & Birthdays (`peopleService`), Heritage Blood Tree (`getBloodTree`, `computeTreeLayout`, `calculateAllRelationships` perspective switcher & inspector drawer), Kinship Master (`relationshipService`, Rule 1 enforcement for `Machan`, integrity validation, reset to default).
+- `components/v2/rs/SecondBrainNav.tsx` & `app/v2/second-brain/{page,cards/page,inbox/page,review/page}.tsx` — S27–S28 Second Brain (`useBrain`): Vault cards with type filters & Markdown editor/preview, Inbox fleeting note capture & promotion modal, Review queue with SM-2 difficulty rating (`hard` / `medium` / `easy`).
+
 ### Next Step
-- **Phase 7**: Life (S21 Vehicles, S22 Pets, S23 Inventory, S24 People & Birthdays, S25 Heritage tree, S26 Kinship master, S27 Second Brain, S28 Review queue).
+- **Phase 8**: Insights (S29 Reports fixing `'TASKS'` loader, S30 Weekly/Monthly/Yearly Summaries, S31 Cross-domain Correlations).
 
 ### Decisions
 - **Tailwind v4 scoping:** `app/globals.css` already imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`. In `app/v2/v2-tokens.css` we define `@custom-variant dark` and `@theme inline` tokens without re-importing `@import "tailwindcss"` preflight so V1's CSS is unaffected while V2 gets all Tailwind utility classes (`bg-surface`, `text-ink-2`, `shadow-card`, `rounded-card`, `font-display`, etc.).
