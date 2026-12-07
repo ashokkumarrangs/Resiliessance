@@ -1,0 +1,587 @@
+/* =====================================================================
+   Resiliessance V2 — Scoped Design Tokens & Utilities
+   Light: "Steel blue" · Dark: "Midnight slate" · Soft raised cards
+   Strictly scoped to .rs-v2 so V1 (app/globals.css) stays 100% untouched.
+   ===================================================================== */
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("../../components/v2");
+@source "../../app/v2";
+@source "../../lib/v2";
+@source "../../hooks/v2";
+
+@custom-variant dark (&:is(.rs-v2.dark, .rs-v2.dark *));
+
+/* ---------------------------------------------------------------------
+   1. Raw tokens (--rs-*) scoped to .rs-v2
+   --------------------------------------------------------------------- */
+.rs-v2 {
+  /* surfaces */
+  --rs-canvas: #ECF1F8;
+  --rs-sunk: #E3E9F2;
+  --rs-track: #DEE6F1;
+  --rs-surface: #FFFFFF;
+  --rs-surface-2: #F6F9FC;
+  --rs-line: #DCE3EE;
+  --rs-line-strong: #C3CEDD;
+
+  /* text */
+  --rs-ink: #131C2B;
+  --rs-ink-2: #3A4D6B;
+  --rs-subtle: #58687F;
+
+  /* brand accent */
+  --rs-brand: #2C64B5;
+  --rs-brand-hover: #24559C;
+  --rs-brand-ink: #2558A3;
+  --rs-brand-soft: #E2EBF8;
+  --rs-on-brand: #FFFFFF;
+
+  /* habit statuses & semantic status */
+  --rs-success: #1E7A4C;
+  --rs-success-soft: #E0F1E7;
+  --rs-tolerance: #8F5D00;
+  --rs-tolerance-fill: #E0A21B;
+  --rs-tolerance-soft: #FBEFD6;
+  --rs-failure: #B23C0D;
+  --rs-failure-soft: #FCE7DC;
+  --rs-critical: #A3122A;
+  --rs-critical-soft: #F8DEE2;
+  --rs-joker: #6A3FC8;
+  --rs-joker-soft: #EDE6FB;
+  --rs-unlogged: #58687F;
+  --rs-unlogged-soft: #E6ECF4;
+  --rs-danger: #B42318;
+  --rs-danger-soft: #FBE4E1;
+
+  /* charts */
+  --rs-chart-1: #2C64B5;
+  --rs-chart-2: #0F8484;
+  --rs-chart-3: #C98408;
+  --rs-chart-4: #C0436B;
+  --rs-chart-5: #58687F;
+
+  /* elevation */
+  --rs-shadow-1: 0 1px 2px rgba(30, 50, 90, 0.05), 0 2px 8px rgba(30, 50, 90, 0.06);
+  --rs-shadow-2: 0 2px 6px rgba(30, 50, 90, 0.06), 0 10px 24px rgba(30, 50, 90, 0.08);
+  --rs-shadow-3: 0 4px 12px rgba(30, 50, 90, 0.10), 0 24px 56px rgba(30, 50, 90, 0.20);
+  --rs-shadow-brand: 0 4px 12px color-mix(in srgb, var(--rs-brand) 28%, transparent);
+  --rs-shadow-fab: 0 8px 20px color-mix(in srgb, var(--rs-brand) 38%, transparent);
+  --rs-ring: 0 0 0 3px rgba(44, 100, 181, 0.30);
+  --rs-scrim: rgba(10, 10, 11, 0.42);
+
+  /* radius scale */
+  --rs-r-pill: 6px;
+  --rs-r-xs: 7px;
+  --rs-r-sm: 8px;
+  --rs-r-md: 10px;
+  --rs-r-lg: 12px;
+  --rs-r-xl: 14px;
+  --rs-r-2xl: 16px;
+  --rs-r-fab: 18px;
+  --rs-r-modal: 20px;
+  --rs-r-sheet: 24px;
+  --rs-r-full: 999px;
+
+  /* motion */
+  --rs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --rs-dur-fast: 120ms;
+  --rs-dur-base: 180ms;
+  --rs-dur-drawer: 220ms;
+  --rs-dur-sheet: 260ms;
+
+  /* shadcn & V1 CSS var aliases inside V2 root only */
+  --background: var(--rs-canvas);
+  --foreground: var(--rs-ink);
+  --card: var(--rs-surface);
+  --card-foreground: var(--rs-ink);
+  --popover: var(--rs-surface);
+  --popover-foreground: var(--rs-ink);
+  --primary: var(--rs-brand);
+  --primary-foreground: var(--rs-on-brand);
+  --secondary: var(--rs-surface);
+  --secondary-foreground: var(--rs-ink);
+  --muted: var(--rs-surface-2);
+  --muted-foreground: var(--rs-subtle);
+  --accent: var(--rs-brand-soft);
+  --accent-foreground: var(--rs-brand-ink);
+  --destructive: var(--rs-danger);
+  --border: var(--rs-line);
+  --input: var(--rs-line-strong);
+  --ring: var(--rs-brand);
+  --radius: 10px;
+  --chart-1: var(--rs-chart-1);
+  --chart-2: var(--rs-chart-2);
+  --chart-3: var(--rs-chart-3);
+  --chart-4: var(--rs-chart-4);
+  --chart-5: var(--rs-chart-5);
+  --sidebar: var(--rs-surface);
+  --sidebar-foreground: var(--rs-ink-2);
+  --sidebar-primary: var(--rs-brand);
+  --sidebar-primary-foreground: var(--rs-on-brand);
+  --sidebar-accent: var(--rs-canvas);
+  --sidebar-accent-foreground: var(--rs-ink);
+  --sidebar-border: var(--rs-line);
+  --sidebar-ring: var(--rs-brand);
+
+  /* override --font-dm-sans inside .rs-v2 so font-sans uses Inter */
+  --font-dm-sans: var(--font-inter);
+
+  /* base root presentation */
+  color-scheme: light;
+  min-height: 100dvh;
+  width: 100%;
+  background-color: var(--rs-canvas);
+  color: var(--rs-ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.rs-v2.dark {
+  --rs-canvas: #0F141C;
+  --rs-sunk: #0B0F16;
+  --rs-track: #1E2736;
+  --rs-surface: #182030;
+  --rs-surface-2: #1C2638;
+  --rs-line: #243045;
+  --rs-line-strong: #33415A;
+
+  --rs-ink: #E8EDF5;
+  --rs-ink-2: #C4CEDD;
+  --rs-subtle: #8E9BB0;
+
+  --rs-brand: #7E9BD1;
+  --rs-brand-hover: #97B0DE;
+  --rs-brand-ink: #A6BCE6;
+  --rs-brand-soft: #1D2A42;
+  --rs-on-brand: #0B0F16;
+
+  --rs-success: #4CC38A;
+  --rs-success-soft: #122A22;
+  --rs-tolerance: #E8B04A;
+  --rs-tolerance-fill: #E8B04A;
+  --rs-tolerance-soft: #2D2412;
+  --rs-failure: #F08A4B;
+  --rs-failure-soft: #33200F;
+  --rs-critical: #F2687E;
+  --rs-critical-soft: #3A1520;
+  --rs-joker: #A98BFF;
+  --rs-joker-soft: #251D40;
+  --rs-unlogged: #8E9BB0;
+  --rs-unlogged-soft: #1E2736;
+  --rs-danger: #F26D5E;
+  --rs-danger-soft: #3A1815;
+
+  --rs-chart-1: #7E9BD1;
+  --rs-chart-2: #3CC6C6;
+  --rs-chart-3: #E8B04A;
+  --rs-chart-4: #F07FA2;
+  --rs-chart-5: #8E9BB0;
+
+  --rs-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --rs-shadow-2: 0 2px 8px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.30);
+  --rs-shadow-3: 0 4px 14px rgba(0, 0, 0, 0.45), 0 24px 56px rgba(0, 0, 0, 0.60);
+  --rs-ring: 0 0 0 3px rgba(126, 155, 209, 0.40);
+
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------------
+   2. Tailwind v4 theme utilities (non-colliding V2 names)
+   --------------------------------------------------------------------- */
+@theme inline {
+  --color-canvas: var(--rs-canvas);
+  --color-sunk: var(--rs-sunk);
+  --color-track: var(--rs-track);
+  --color-surface: var(--card);
+  --color-surface-2: var(--rs-surface-2);
+  --color-line: var(--rs-line);
+  --color-line-strong: var(--rs-line-strong);
+  --color-ink: var(--rs-ink);
+  --color-ink-2: var(--rs-ink-2);
+  --color-subtle: var(--rs-subtle);
+
+  --color-brand: var(--rs-brand);
+  --color-brand-hover: var(--rs-brand-hover);
+  --color-brand-ink: var(--rs-brand-ink);
+  --color-brand-soft: var(--rs-brand-soft);
+  --color-on-brand: var(--rs-on-brand);
+
+  --color-rs-success: var(--rs-success);
+  --color-success-soft: var(--rs-success-soft);
+  --color-tolerance: var(--rs-tolerance);
+  --color-tolerance-fill: var(--rs-tolerance-fill);
+  --color-tolerance-soft: var(--rs-tolerance-soft);
+  --color-failure: var(--rs-failure);
+  --color-failure-soft: var(--rs-failure-soft);
+  --color-critical: var(--rs-critical);
+  --color-critical-soft: var(--rs-critical-soft);
+  --color-joker: var(--rs-joker);
+  --color-joker-soft: var(--rs-joker-soft);
+  --color-unlogged: var(--rs-unlogged);
+  --color-unlogged-soft: var(--rs-unlogged-soft);
+  --color-rs-danger: var(--rs-danger);
+  --color-danger-soft: var(--rs-danger-soft);
+
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: var(--rs-shadow-1);
+  --shadow-lift: var(--rs-shadow-2);
+  --shadow-overlay: var(--rs-shadow-3);
+  --shadow-brand: var(--rs-shadow-brand);
+  --shadow-fab: var(--rs-shadow-fab);
+
+  --radius-pill: var(--rs-r-pill);
+  --radius-rs-xs: var(--rs-r-xs);
+  --radius-rs-sm: var(--rs-r-sm);
+  --radius-rs-md: var(--rs-r-md);
+  --radius-rs-lg: var(--rs-r-lg);
+  --radius-rs-xl: var(--rs-r-xl);
+  --radius-card: var(--rs-r-2xl);
+  --radius-fab: var(--rs-r-fab);
+  --radius-modal: var(--rs-r-modal);
+  --radius-sheet: var(--rs-r-sheet);
+
+  --animate-shimmer: rs-shimmer 1.4s ease-in-out infinite;
+  --animate-pop: rs-pop 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-slide-in: rs-slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-up: rs-sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-shake: rs-shake 350ms;
+}
+
+/* ---------------------------------------------------------------------
+   3. Neutralise V1 global styles when .rs-v2 is active
+   --------------------------------------------------------------------- */
+html:has(.rs-v2) {
+  background-color: #ECF1F8;
+  color-scheme: light;
+}
+html:has(.rs-v2.dark) {
+  background-color: #0F141C;
+  color-scheme: dark;
+}
+body:has(.rs-v2) {
+  max-width: none !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  background-color: #ECF1F8 !important;
+  letter-spacing: 0 !important;
+}
+body:has(.rs-v2.dark) {
+  background-color: #0F141C !important;
+}
+
+/* Scoped base rules inside .rs-v2 */
+.rs-v2 *,
+.rs-v2 *::before,
+.rs-v2 *::after {
+  border-color: var(--rs-line);
+  box-sizing: border-box;
+}
+
+.rs-v2 ::selection {
+  background-color: color-mix(in srgb, var(--rs-brand) 22%, transparent);
+  color: var(--rs-ink);
+}
+
+.rs-v2 :where(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+}
+
+.rs-v2 :where(a) {
+  color: var(--rs-brand-ink);
+  text-decoration: none;
+}
+
+.rs-v2 :focus-visible {
+  outline: none !important;
+  box-shadow: var(--rs-ring);
+}
+
+/* Neutralise V1's forced 13px font-size on inputs, selects, and button spans */
+.rs-v2 :is(
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  select,
+  button[type="button"]:not(.snap-center):not(.flex-1) .truncate,
+  button[type="button"]:not(.snap-center):not(.flex-1) span
+) {
+  font-size: inherit !important;
+}
+
+/* Scoped status color utilities so text-success / bg-danger use V2 tokens inside V2 */
+.rs-v2 .text-success { color: var(--rs-success); }
+.rs-v2 .bg-success { background-color: var(--rs-success); }
+.rs-v2 .text-danger { color: var(--rs-danger); }
+.rs-v2 .bg-danger { background-color: var(--rs-danger); }
+
+/* Custom subtle scrollbars inside .rs-v2 */
+.rs-v2 ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.rs-v2 ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.rs-v2 ::-webkit-scrollbar-thumb {
+  background: var(--rs-line-strong);
+  border-radius: 999px;
+}
+
+/* ---------------------------------------------------------------------
+   4. Typography & layout helper classes for V2
+   --------------------------------------------------------------------- */
+.rs-v2 .rs-disp {
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-feature-settings: "tnum" 1;
+}
+.rs-v2 .rs-h1 {
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.rs-v2 .rs-h2 {
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.rs-v2 .rs-h3 {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.rs-v2 .rs-body-lg {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+.rs-v2 .rs-sm {
+  font-size: 13px;
+  line-height: 18px;
+}
+.rs-v2 .rs-xs {
+  font-size: 12px;
+  line-height: 16px;
+}
+.rs-v2 .rs-cap {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rs-subtle);
+}
+.rs-v2 .rs-num-xl {
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-feature-settings: "tnum" 1;
+}
+.rs-v2 .rs-num-lg {
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-feature-settings: "tnum" 1;
+}
+.rs-v2 .rs-num-md {
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  font-feature-settings: "tnum" 1;
+}
+.rs-v2 .rs-num {
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-weight: 600;
+  font-feature-settings: "tnum" 1;
+}
+
+@media (max-width: 639px) {
+  .rs-v2 .rs-disp {
+    font-size: 34px;
+    line-height: 40px;
+  }
+  .rs-v2 .rs-h1 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .rs-v2 .rs-h2 {
+    font-size: 19px;
+    line-height: 25px;
+  }
+  .rs-v2 .rs-num-xl {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}
+
+/* Native select chevron */
+.rs-v2 select.rs-select-native {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--rs-subtle) 50%),
+    linear-gradient(135deg, var(--rs-subtle) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+
+/* Hide scrollbars utility inside V2 */
+.rs-v2 .rs-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.rs-v2 .rs-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ---------------------------------------------------------------------
+   5. V2 Sonner Toaster Overrides (neutralises V1 globals.css)
+   --------------------------------------------------------------------- */
+.rs-v2 [data-sonner-toaster] {
+  position: fixed !important;
+  top: auto !important;
+  bottom: 24px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(560px, calc(100vw - 32px)) !important;
+  z-index: 150 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+@media (max-width: 639px) {
+  .rs-v2 [data-sonner-toaster] {
+    bottom: 96px !important;
+    width: calc(100vw - 24px) !important;
+  }
+}
+
+.rs-v2 [data-sonner-toast] {
+  animation: rs-pop 180ms var(--rs-ease) forwards !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  font-family: var(--font-inter), ui-sans-serif, sans-serif !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  background-color: var(--rs-ink) !important;
+  color: var(--rs-canvas) !important;
+  border: none !important;
+  box-shadow: var(--rs-shadow-3) !important;
+  width: 100% !important;
+  max-width: 560px !important;
+  margin: 0 !important;
+  gap: 12px !important;
+}
+
+.rs-v2 [data-sonner-toast][data-type="error"] {
+  background-color: var(--rs-danger) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+}
+
+.rs-v2 [data-sonner-toast][data-type="error"] svg {
+  color: #FFFFFF !important;
+}
+
+.rs-v2 [data-sonner-toast][data-type="success"] {
+  background-color: var(--rs-ink) !important;
+  color: var(--rs-canvas) !important;
+  border: none !important;
+}
+
+.rs-v2 [data-sonner-toast][data-type="success"] svg {
+  color: var(--rs-success) !important;
+}
+
+.rs-v2 [data-sonner-toast] [data-button] {
+  background: transparent !important;
+  color: inherit !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+}
+
+.rs-v2 [data-sonner-toast] [data-button]:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent) !important;
+}
+
+/* ---------------------------------------------------------------------
+   6. Keyframes & Reduced Motion
+   --------------------------------------------------------------------- */
+@keyframes rs-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes rs-pop {
+  from { transform: scale(0.97) translateY(6px); opacity: 0; }
+}
+@keyframes rs-slide-in {
+  from { transform: translateX(40px); opacity: 0; }
+}
+@keyframes rs-sheet-up {
+  from { transform: translateY(40px); opacity: 0.4; }
+}
+@keyframes rs-fade-in {
+  from { opacity: 0; }
+}
+@keyframes rs-shake {
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+@keyframes rs-pulse-dot {
+  50% { opacity: 0.3; }
+}
+@keyframes rs-wave {
+  0%, 100% { height: 6px; }
+  50% { height: 26px; }
+}
+@keyframes rs-spin {
+  to { transform: rotate(360deg); }
+}
+
+.rs-v2 .rs-skeleton {
+  background: linear-gradient(90deg, var(--rs-sunk) 0%, var(--rs-track) 50%, var(--rs-sunk) 100%);
+  background-size: 200% 100%;
+  animation: rs-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-v2 *,
+  .rs-v2 *::before,
+  .rs-v2 *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

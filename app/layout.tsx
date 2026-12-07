@@ -26,8 +26,6 @@ export const viewport = {
   userScalable: false,
 };
 
-import { Toaster } from "sonner";
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -49,7 +47,6 @@ export default function RootLayout({
       </head>
       <body className="bg-background sm:shadow-2xl sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-5xl sm:mx-auto min-h-screen">
         <Shell>{children}</Shell>
-        <Toaster position="bottom-right" richColors />
       </body>
 
     </html>

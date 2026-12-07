@@ -1,0 +1,222 @@
+/* =====================================================================
+   Resiliessance — design tokens
+   Light: "Steel blue"   ·   Dark: "Midnight slate"   ·   Style: soft raised cards
+   Target: Next.js App Router + Tailwind CSS v4 + shadcn (radix)
+   V2 BUILD: do NOT paste into app/globals.css. Adapt into a V2 stylesheet loaded only by
+   app/v2/layout.tsx, with every selector scoped to the V2 root (.rs-v2 instead of :root,
+   .rs-v2.dark instead of .dark, base rules on .rs-v2). Token values below stay identical.
+   Source of truth for every colour, shadow, radius and font in UI_SPEC.md.
+   ===================================================================== */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* V2: dark class goes on the V2 root, not <html>; V2 theme key "resiliessance_v2_ui_theme" (V1's key is untouched) */
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------
+   1. Raw tokens (prefix --rs-). Never hard-code hex in components.
+   --------------------------------------------------------------------- */
+:root {
+  /* surfaces */
+  --rs-canvas: #ECF1F8;        /* page background */
+  --rs-sunk: #E3E9F2;          /* recessed wells, skeleton base */
+  --rs-track: #DEE6F1;         /* segmented/tab track, progress track, search field */
+  --rs-surface: #FFFFFF;       /* cards, sidebar, modals, sheets, inputs */
+  --rs-surface-2: #F6F9FC;     /* tiles, flat cards, row hover */
+  --rs-line: #DCE3EE;          /* hairlines, dividers, table rules */
+  --rs-line-strong: #C3CEDD;   /* input borders, switch off, dashed empty border */
+
+  /* text */
+  --rs-ink: #131C2B;           /* primary text, headings, numbers */
+  --rs-ink-2: #3A4D6B;         /* secondary text, nav labels, field labels */
+  --rs-subtle: #58687F;        /* captions, meta, placeholders, inactive tabs */
+
+  /* brand accent */
+  --rs-brand: #2C64B5;         /* primary buttons, active nav pill, focus, links, chart 1 */
+  --rs-brand-hover: #24559C;
+  --rs-brand-ink: #2558A3;     /* accent-coloured text on light surfaces */
+  --rs-brand-soft: #E2EBF8;    /* accent tint backgrounds */
+  --rs-on-brand: #FFFFFF;      /* text/icons on --rs-brand */
+
+  /* habit statuses (also reused for generic success / warning / error) */
+  --rs-success: #1E7A4C;  --rs-success-soft: #E0F1E7;
+  --rs-tolerance: #8F5D00; --rs-tolerance-fill: #E0A21B; --rs-tolerance-soft: #FBEFD6;
+  --rs-failure: #B23C0D;  --rs-failure-soft: #FCE7DC;
+  --rs-critical: #A3122A; --rs-critical-soft: #F8DEE2;
+  --rs-joker: #6A3FC8;    --rs-joker-soft: #EDE6FB;
+  --rs-unlogged: #58687F; --rs-unlogged-soft: #E6ECF4;
+  --rs-danger: #B42318;   --rs-danger-soft: #FBE4E1;
+
+  /* charts (categorical, in this order) */
+  --rs-chart-1: #2C64B5; --rs-chart-2: #0F8484; --rs-chart-3: #C98408; --rs-chart-4: #C0436B; --rs-chart-5: #58687F;
+
+  /* elevation */
+  --rs-shadow-1: 0 1px 2px rgba(30,50,90,.05), 0 2px 8px rgba(30,50,90,.06);   /* cards, raised segment, chips, secondary buttons */
+  --rs-shadow-2: 0 2px 6px rgba(30,50,90,.06), 0 10px 24px rgba(30,50,90,.08); /* hover lift, popovers */
+  --rs-shadow-3: 0 4px 12px rgba(30,50,90,.10), 0 24px 56px rgba(30,50,90,.20); /* modals, drawers, sheets, toasts */
+  --rs-shadow-brand: 0 4px 12px color-mix(in srgb, var(--rs-brand) 28%, transparent); /* primary button, active nav pill */
+  --rs-shadow-fab: 0 8px 20px color-mix(in srgb, var(--rs-brand) 38%, transparent);  /* mobile Capture button */
+  --rs-ring: 0 0 0 3px rgba(44,100,181,.30);   /* focus-visible */
+  --rs-scrim: rgba(10,10,11,.42);              /* behind modals, drawers, sheets */
+
+  /* radius scale */
+  --rs-r-pill: 6px;   /* status pills */
+  --rs-r-xs: 7px;     /* segmented item, sub-nav item, mobile lead */
+  --rs-r-sm: 8px;     /* small buttons, sidebar item, skeleton, heat-map cell group */
+  --rs-r-md: 10px;    /* buttons, inputs, list lead icons, sidebar search */
+  --rs-r-lg: 12px;    /* tiles, banners, toasts, segmented/tab track, large buttons */
+  --rs-r-xl: 14px;    /* small cards, popovers, xl buttons */
+  --rs-r-2xl: 16px;   /* cards, empty state */
+  --rs-r-fab: 18px;   /* Capture button (mobile) */
+  --rs-r-modal: 20px; /* modals */
+  --rs-r-sheet: 24px; /* bottom-sheet top corners */
+  --rs-r-full: 999px; /* chips, switches, progress bars, badges, avatars */
+
+  /* motion */
+  --rs-ease: cubic-bezier(.2,.8,.2,1);
+  --rs-dur-fast: 120ms; --rs-dur-base: 180ms; --rs-dur-drawer: 220ms; --rs-dur-sheet: 260ms;
+
+  /* ---- shadcn aliases (for V2 components, inside the V2 root only) ---- */
+  --background: var(--rs-canvas);
+  --foreground: var(--rs-ink);
+  --card: var(--rs-surface);            --card-foreground: var(--rs-ink);
+  --popover: var(--rs-surface);         --popover-foreground: var(--rs-ink);
+  --primary: var(--rs-brand);           --primary-foreground: var(--rs-on-brand);
+  --secondary: var(--rs-surface);       --secondary-foreground: var(--rs-ink);
+  --muted: var(--rs-surface-2);         --muted-foreground: var(--rs-subtle);
+  --accent: var(--rs-brand-soft);       --accent-foreground: var(--rs-brand-ink);
+  --destructive: var(--rs-danger);
+  --border: var(--rs-line);
+  --input: var(--rs-line-strong);
+  --ring: var(--rs-brand);
+  --radius: 10px;
+  --chart-1: var(--rs-chart-1); --chart-2: var(--rs-chart-2); --chart-3: var(--rs-chart-3); --chart-4: var(--rs-chart-4); --chart-5: var(--rs-chart-5);
+  --sidebar: var(--rs-surface);
+  --sidebar-foreground: var(--rs-ink-2);
+  --sidebar-primary: var(--rs-brand);   --sidebar-primary-foreground: var(--rs-on-brand);
+  --sidebar-accent: var(--rs-canvas);   --sidebar-accent-foreground: var(--rs-ink);
+  --sidebar-border: var(--rs-line);     --sidebar-ring: var(--rs-brand);
+}
+
+.dark {
+  --rs-canvas: #0F141C;
+  --rs-sunk: #0B0F16;
+  --rs-track: #1E2736;
+  --rs-surface: #182030;
+  --rs-surface-2: #1C2638;
+  --rs-line: #243045;
+  --rs-line-strong: #33415A;
+
+  --rs-ink: #E8EDF5;
+  --rs-ink-2: #C4CEDD;
+  --rs-subtle: #8E9BB0;
+
+  --rs-brand: #7E9BD1;
+  --rs-brand-hover: #97B0DE;
+  --rs-brand-ink: #A6BCE6;
+  --rs-brand-soft: #1D2A42;
+  --rs-on-brand: #0B0F16;
+
+  --rs-success: #4CC38A;  --rs-success-soft: #122A22;
+  --rs-tolerance: #E8B04A; --rs-tolerance-fill: #E8B04A; --rs-tolerance-soft: #2D2412;
+  --rs-failure: #F08A4B;  --rs-failure-soft: #33200F;
+  --rs-critical: #F2687E; --rs-critical-soft: #3A1520;
+  --rs-joker: #A98BFF;    --rs-joker-soft: #251D40;
+  --rs-unlogged: #8E9BB0; --rs-unlogged-soft: #1E2736;
+  --rs-danger: #F26D5E;   --rs-danger-soft: #3A1815;
+
+  --rs-chart-1: #7E9BD1; --rs-chart-2: #3CC6C6; --rs-chart-3: #E8B04A; --rs-chart-4: #F07FA2; --rs-chart-5: #8E9BB0;
+
+  --rs-shadow-1: 0 1px 2px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.25);
+  --rs-shadow-2: 0 2px 8px rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.30);
+  --rs-shadow-3: 0 4px 14px rgba(0,0,0,.45), 0 24px 56px rgba(0,0,0,.60);
+  --rs-ring: 0 0 0 3px rgba(126,155,209,.40);
+}
+
+/* ---------------------------------------------------------------------
+   2. Tailwind v4 theme mapping → utilities such as bg-surface, text-ink-2,
+      bg-brand, text-subtle, shadow-card, rounded-card, font-display
+   --------------------------------------------------------------------- */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1); --color-chart-2: var(--chart-2); --color-chart-3: var(--chart-3); --color-chart-4: var(--chart-4); --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar); --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary); --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent); --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border); --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Resiliessance names */
+  --color-canvas: var(--rs-canvas); --color-sunk: var(--rs-sunk); --color-track: var(--rs-track);
+  --color-surface: var(--rs-surface); --color-surface-2: var(--rs-surface-2);
+  --color-line: var(--rs-line); --color-line-strong: var(--rs-line-strong);
+  --color-ink: var(--rs-ink); --color-ink-2: var(--rs-ink-2); --color-subtle: var(--rs-subtle);
+  --color-brand: var(--rs-brand); --color-brand-hover: var(--rs-brand-hover); --color-brand-ink: var(--rs-brand-ink);
+  --color-brand-soft: var(--rs-brand-soft); --color-on-brand: var(--rs-on-brand);
+  --color-success: var(--rs-success); --color-success-soft: var(--rs-success-soft);
+  --color-tolerance: var(--rs-tolerance); --color-tolerance-fill: var(--rs-tolerance-fill); --color-tolerance-soft: var(--rs-tolerance-soft);
+  --color-failure: var(--rs-failure); --color-failure-soft: var(--rs-failure-soft);
+  --color-critical: var(--rs-critical); --color-critical-soft: var(--rs-critical-soft);
+  --color-joker: var(--rs-joker); --color-joker-soft: var(--rs-joker-soft);
+  --color-unlogged: var(--rs-unlogged); --color-unlogged-soft: var(--rs-unlogged-soft);
+  --color-danger: var(--rs-danger); --color-danger-soft: var(--rs-danger-soft);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: var(--rs-shadow-1);
+  --shadow-lift: var(--rs-shadow-2);
+  --shadow-overlay: var(--rs-shadow-3);
+  --shadow-brand: var(--rs-shadow-brand);
+  --shadow-fab: var(--rs-shadow-fab);
+
+  --radius-pill: var(--rs-r-pill); --radius-xs: var(--rs-r-xs); --radius-sm: var(--rs-r-sm);
+  --radius-md: var(--rs-r-md); --radius-lg: var(--rs-r-lg); --radius-xl: var(--rs-r-xl);
+  --radius-card: var(--rs-r-2xl); --radius-fab: var(--rs-r-fab); --radius-modal: var(--rs-r-modal); --radius-sheet: var(--rs-r-sheet);
+
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-pop: pop 180ms cubic-bezier(.2,.8,.2,1);
+  --animate-slide-in: slide-in 220ms cubic-bezier(.2,.8,.2,1);
+  --animate-sheet-up: sheet-up 260ms cubic-bezier(.2,.8,.2,1);
+  --animate-shake: shake 350ms;
+}
+
+/* ---------------------------------------------------------------------
+   3. Base
+   --------------------------------------------------------------------- */
+@layer base {
+  * { @apply border-line; }
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-size: 14px; line-height: 20px;
+    font-feature-settings: "tnum" 1, "cv11" 1;   /* tabular figures everywhere */
+  }
+  :focus-visible { outline: none; box-shadow: var(--rs-ring); }
+  a { color: var(--rs-brand-ink); }
+}
+
+@keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+@keyframes pop { from { transform: scale(.97) translateY(6px); opacity: 0 } }
+@keyframes slide-in { from { transform: translateX(40px); opacity: 0 } }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: .4 } }
+@keyframes fade-in { from { opacity: 0 } }
+@keyframes shake { 25% { transform: translateX(-8px) } 75% { transform: translateX(8px) } }
+@keyframes pulse-dot { 50% { opacity: .3 } }
+@keyframes wave { 0%, 100% { height: 6px } 50% { height: 26px } }
+@keyframes spin { to { transform: rotate(360deg) } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

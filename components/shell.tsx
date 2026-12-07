@@ -7,10 +7,15 @@ import { usePathname } from "next/navigation";
 import { DialogProvider } from "./dialog-provider";
 import { PullToRefresh } from "./PullToRefresh";
 import { FloatingActionButton } from "./fab/FloatingActionButton";
+import { Toaster } from "sonner";
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
+
+  if (pathname?.startsWith("/v2")) {
+    return <>{children}</>;
+  }
 
   return (
     <DialogProvider>
@@ -34,6 +39,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <FloatingActionButton />
         </div>
       </div>
+      <Toaster position="bottom-right" richColors />
     </DialogProvider>
   );
 }
