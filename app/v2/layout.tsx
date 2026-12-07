@@ -4,6 +4,7 @@ import "./v2-tokens.css";
 import { cn } from "@/lib/utils";
 import { V2ThemeProvider } from "@/lib/v2/theme";
 import { V2Toaster } from "@/components/v2/ui/Toaster";
+import { V2Shell } from "@/components/v2/shell/V2Shell";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -36,7 +37,7 @@ export default function V2Layout({ children }: { children: React.ReactNode }) {
     >
       <script dangerouslySetInnerHTML={{ __html: PRE_HYDRATION_SCRIPT }} />
       <V2ThemeProvider>
-        {children}
+        <V2Shell>{children}</V2Shell>
         <V2Toaster />
       </V2ThemeProvider>
     </div>

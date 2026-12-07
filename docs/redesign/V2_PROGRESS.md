@@ -237,7 +237,7 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 ## 7. Phase Checklist
 
 - [x] **Phase 1 — Foundations**: V2 layout, scoped stylesheet (`app/v2/v2-tokens.css`), fonts (`Inter`, `Space_Grotesk`), theme (`resiliessance_v2_ui_theme`), V1 guard, all V2 UI primitives (`components/v2/ui/*`), `lib/v2/format.ts`, `/v2/ui-kit`
-- [ ] **Phase 2 — App shell and overlays**: Desktop sidebar/top bar, tablet rail, mobile app bars/chips/tab bar, Command palette (O1), Alerts (O4), Shortcuts, `/v2/spaces` (S34), overlay stack
+- [x] **Phase 2 — App shell and overlays**: Desktop sidebar/top bar, tablet rail, mobile app bars/chips/tab bar, Command palette (O1), Alerts (O4), Shortcuts, `/v2/spaces` (S34), overlay stack
 - [ ] **Phase 3 — Today and Timeline**: S1 Today, S2 Activity timeline, O5 Weekly Life Review, TaskCompletion
 - [ ] **Phase 4 — Money**: S3, S3a, S4, S5, S6, S7, S8, Master PIN
 - [ ] **Phase 5 — Routines**: S9, S10, S11, S12, S13, S14, S15
@@ -259,8 +259,15 @@ Every route in `UI_SPEC.md` §4.3 served under `/v2`:
 - `components/v2/ui/*` — All §3.2–3.8 primitives (`Button`, `Field`, `Input`, `MoneyInput`, `Textarea`, `Select`, `Combobox`, `DateInput`, `TimeInput`, `Stepper`, `Switch`, `Checkbox`, `Chip`, `SegmentedControl`, `Tabs`, `RouteTabs`, `Card`, `CardHeader`, `Tile`, `KpiTile`, `StatCell`, `Sunk`, `Row`, `RowButton`, `Lead`, `Avatar`, `Table`, `SortableHeader`, `BulkBar`, `TreeRow`, `Pill`, `Dot`, `Count`, `AlertBadge`, `ProgressBar`, `Ring`, `DeltaPill`, `Legend`, `BarsChart`, `SparkBars`, `LineChart`, `HBar`, `HeatMap`, `CalendarCell`, `ScatterPlot`, `Banner`, `Skeleton`, `ScreenSkeleton`, `EmptyState`, `ErrorState`, `Kbd`, `Divider`, `V2Link`, `Modal`, `ConfirmDialog`, `Drawer`, `BottomSheet`, `ResponsiveModal`, `Popover`, `V2Toaster`, `v2Toast`).
 - `app/v2/ui-kit/page.tsx` — Dev UI Kit showcasing all primitives side-by-side in Light & Dark.
 
+### What was built in Phase 2
+- `lib/v2/navigation.ts` — Full V2 navigation tree, mobile tab ownership, sub-navigation chip rows, route metadata/breadcrumbs, and 51 command palette destinations.
+- `hooks/v2/useShellData.ts` — Live sidebar counts (`tasks`, `work`, `brain`), all 7 system alert thresholds (`PRODUCT_BRIEF §4.1`), and mobile Spaces metadata.
+- `components/v2/shell/*` — `V2Shell`, `V2ShellStateProvider`, `V2PageProvider` & `V2Page` (Normal/Loading/Empty/Error frames), `DesktopSidebar` (with collapse persistence & 72px tablet rail expandable via hover or `[`), `DesktopTopBar`, `MobileTopBar` & `MobileTabBar` (with per-tab back history stack, centered sub-nav chips, raised Capture FAB, pull-to-refresh), `CommandPalette` (O1, `⌘K`, 300ms debounced `/api/global-search` >= 2 chars), `AlertsPopover` / `AlertsMobileSheet` (O4), and global shortcuts (`⌘K`, `⌘J`, `C`, `[`, `Esc`).
+- `app/v2/spaces/page.tsx` — S34 mobile Spaces launcher (editable pins up to 8 persisted in `resiliessance_v2_spaces_pins`, live group counts/meta, redirects to `/v2` on desktop `>= 640px`).
+- `app/v2/page.tsx` — Phase 2 shell landing page (replaced by full S1 Today in Phase 3).
+
 ### Next Step
-- **Phase 2**: App shell (`components/v2/shell/*`), `PageContext`, Command Palette (O1), Alerts (O4), global shortcuts, `/v2/spaces` (S34), and shell integration in `app/v2/layout.tsx`.
+- **Phase 3**: Today (S1), Activity timeline (S2), Weekly Life Review (O5), and TaskCompletion dialog (§3.12).
 
 ### Decisions
 - **Tailwind v4 scoping:** `app/globals.css` already imports `tailwindcss`, `tw-animate-css`, and `shadcn/tailwind.css`. In `app/v2/v2-tokens.css` we define `@custom-variant dark` and `@theme inline` tokens without re-importing `@import "tailwindcss"` preflight so V1's CSS is unaffected while V2 gets all Tailwind utility classes (`bg-surface`, `text-ink-2`, `shadow-card`, `rounded-card`, `font-display`, etc.).
