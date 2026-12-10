@@ -6,7 +6,7 @@
  * Reuses V1 services/hooks from IMPLEMENTATION_MAP §7.2 unchanged.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { differenceInDays, format, subDays } from "date-fns";
 import { supabase } from "@/lib/supabase";
 import { useHabits } from "@/hooks/use-habits";
@@ -132,13 +132,47 @@ export function useTodayData() {
   const { getVehicles, getFuelLogs, getServiceLogs } = useVehicles();
   const { getProfiles, getActivityLogs } = usePets();
 
+  const loadersRef = useRef({
+    getActiveConfigs,
+    getLogsForDate,
+    getVehicles,
+    getFuelLogs,
+    getServiceLogs,
+    getProfiles,
+    getActivityLogs,
+  });
+
+  useEffect(() => {
+    loadersRef.current = {
+      getActiveConfigs,
+      getLogsForDate,
+      getVehicles,
+      getFuelLogs,
+      getServiceLogs,
+      getProfiles,
+      getActivityLogs,
+    };
+  }, [getActiveConfigs, getLogsForDate, getVehicles, getFuelLogs, getServiceLogs, getProfiles, getActivityLogs]);
+
+  const hasLoadedRef = useRef(false);
+  const loadSeqRef = useRef(0);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [data, setData] = useState<TodayDashboardData | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError(false);
+    const seq = ++loadSeqRef.current;
+
+    const {
+      getActiveConfigs: fetchHabitConfigs,
+      getLogsForDate: fetchHabitLogsForDate,
+      getVehicles: fetchVehicles,
+      getFuelLogs: fetchFuelLogs,
+      getServiceLogs: fetchServiceLogs,
+      getProfiles: fetchPetProfiles,
+      getActivityLogs: fetchPetActivityLogs,
+    } = loadersRef.current;
 
     const today = todayISO();
     const now = new Date();
@@ -169,14 +203,14 @@ export function useTodayData() {
         supabase.from("assets").select("current_value"),
         supabase.from("receivables").select("remaining"),
         supabase.from("liabilities").select("remaining"),
-        getLogsForDate(today),
-        getActiveConfigs(),
+        fetchHabitLogsForDate(today),
+        fetchHabitConfigs(),
         supabase
           .from("workout_log")
           .select("date, workout_day, weight, reps")
           .gte("date", sevenDaysAgo),
         supabase.from("tasks").select("*"),
-        getVehicles(),
+        fetchVehicles(),
         supabase
           .from("budget_plans")
           .select("category, subcategory, planned_amount")
@@ -187,8 +221,8 @@ export function useTodayData() {
           .gte("date", startOfMonth),
         supabase.from("action_tasks").select("*"),
         supabase.from("action_projects").select("id, name, sort_order"),
-        getProfiles(),
-        getActivityLogs(),
+        fetchPetProfiles(),
+        fetchPetActivityLogs(),
         supabase.from("skill_items").select("*").eq("status", "focus").maybeSingle(),
       ]);
 
@@ -469,8 +503,8 @@ export function useTodayData() {
       if (vehiclesData && vehiclesData.length > 0) {
         const ids = vehiclesData.map((v) => v.id);
         const [allFuel, allSvc] = await Promise.all([
-          getFuelLogs(ids),
-          getServiceLogs(ids),
+          fetchFuelLogs(ids),
+          fetchServiceLogs(ids),
         ]);
         for (const v of vehiclesData) {
           const fl = (allFuel || []).filter((l) => l.vehicle_id === v.id);
@@ -516,6 +550,10 @@ export function useTodayData() {
         vehicles.length > 0 ||
         pets.length > 0;
 
+      if (seq !== loadSeqRef.current) return;
+
+      hasLoadedRef.current = true;
+      setError(false);
       setData({
         liquidity,
         assetsTotal,
@@ -555,15 +593,30 @@ export function useTodayData() {
         hasAnyData,
       });
     } catch {
-      setError(true);
+      if (seq !== loadSeqRef.current) return;
+      if (!hasLoadedRef.current) {
+        setError(true);
+      }
     } finally {
-      setLoading(false);
+      if (seq === loadSeqRef.current) {
+        setLoading(false);
+      }
     }
-  }, [getActiveConfigs, getLogsForDate, getVehicles, getFuelLogs, getServiceLogs, getProfiles, getActivityLogs]);
+  }, []);
+
+  const reload = useCallback(async () => {
+    if (!hasLoadedRef.current) {
+      setLoading(true);
+    }
+    setError(false);
+    await load();
+  }, [load]);
 
   useEffect(() => {
-    load();
-    const onRefresh = () => load();
+    void load();
+    const onRefresh = () => {
+      void load();
+    };
     window.addEventListener("app-refresh", onRefresh);
     window.addEventListener("v2-data-changed", onRefresh);
     return () => {
@@ -720,5 +773,5 @@ export function useTodayData() {
     []
   );
 
-  return { loading, error, data, reload: load, completeAgendaItem };
+  return { loading, error, data, reload, completeAgendaItem };
 }

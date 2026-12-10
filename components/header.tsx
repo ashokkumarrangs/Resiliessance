@@ -80,11 +80,20 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         <span>Resiliessance</span>
       </Link>
       
-      {/* Right Controls: Date, Theme Toggle, Settings */}
+      {/* Right Controls: Date, V2 Switch, Theme Toggle, Settings */}
       <div className="flex items-center gap-1.5 sm:gap-2">
         <div className="hidden sm:block text-[9px] font-black text-muted-foreground text-right uppercase tracking-widest leading-tight pr-1">
           {dateStr}
         </div>
+
+        {/* TEMP: Switch to V2 home */}
+        <Link
+          href="/v2"
+          className="h-8 px-2.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-xs font-semibold inline-flex items-center transition-colors shrink-0"
+          title="Switch to V2 Home (temporary)"
+        >
+          V2
+        </Link>
 
         {/* Theme Toggle Button */}
         {mounted && (

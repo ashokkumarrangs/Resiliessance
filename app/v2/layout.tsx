@@ -27,12 +27,13 @@ export const metadata: Metadata = {
   },
 };
 
-const PRE_HYDRATION_SCRIPT = `(function(){try{var r=document.getElementById("rs-v2-root");if(!r)return;var t=localStorage.getItem("resiliessance_v2_ui_theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d)r.classList.add("dark");else r.classList.remove("dark");var bg=getComputedStyle(r).getPropertyValue("--rs-canvas").trim();if(bg){document.documentElement.style.backgroundColor=bg;document.body.style.backgroundColor=bg;}}catch(e){}})();`;
+const PRE_HYDRATION_SCRIPT = `(function(){try{var r=document.getElementById("rs-v2-root");if(!r)return;var t=localStorage.getItem("resiliessance_v2_ui_theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d)r.classList.add("dark");else r.classList.remove("dark");var bg=getComputedStyle(r).getPropertyValue("--rs-canvas").trim();if(bg){document.documentElement.style.backgroundColor=bg;}}catch(e){}})();`;
 
 export default function V2Layout({ children }: { children: React.ReactNode }) {
   return (
     <div
       id="rs-v2-root"
+      suppressHydrationWarning
       className={cn("rs-v2", inter.variable, spaceGrotesk.variable)}
     >
       <script dangerouslySetInnerHTML={{ __html: PRE_HYDRATION_SCRIPT }} />

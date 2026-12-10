@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Bell, ChevronRight, MessageSquare, Moon, Plus, Search, Sun } from "lucide-react";
 import { getRouteInfo } from "@/lib/v2/navigation";
 import { useV2Theme } from "@/lib/v2/theme";
@@ -12,6 +12,7 @@ import { AlertsPopover } from "./AlertsOverlay";
 
 export function DesktopTopBar() {
   const pathname = usePathname() || "/v2";
+  const router = useRouter();
   const { config } = useV2PageConfig();
   const {
     alerts,
@@ -68,6 +69,16 @@ export function DesktopTopBar() {
           <span className="flex-1 text-left truncate">Search everything</span>
           <Kbd>⌘K</Kbd>
         </button>
+
+        {/* TEMP: Switch to V1 home */}
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => router.push("/")}
+          title="Switch to V1 Home (temporary)"
+        >
+          V1
+        </Button>
 
         <Button
           variant="secondary"

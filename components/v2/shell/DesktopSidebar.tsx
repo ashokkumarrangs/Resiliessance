@@ -157,7 +157,7 @@ export function DesktopSidebar() {
           className={cn(
             "h-[34px] px-2.5 rounded-[var(--rs-r-sm)] flex items-center gap-2.5 text-[14px] font-medium no-underline transition-[background-color,color,box-shadow] duration-[120ms]",
             active
-              ? "bg-brand text-on-brand shadow-brand"
+              ? "bg-brand !text-on-brand shadow-brand"
               : "text-ink-2 hover:bg-canvas"
           )}
         >
@@ -243,7 +243,7 @@ export function DesktopSidebar() {
                 className={cn(
                   "w-10 h-10 rounded-[var(--rs-r-md)] grid place-items-center shrink-0 no-underline transition-colors",
                   active
-                    ? "bg-brand text-on-brand shadow-brand"
+                    ? "bg-brand !text-on-brand shadow-brand"
                     : "text-ink-2 hover:bg-canvas"
                 )}
               >

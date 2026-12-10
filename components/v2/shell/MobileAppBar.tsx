@@ -104,6 +104,16 @@ export function MobileTopBar() {
 
   const iconButtons = (includeTheme: boolean) => (
     <div className="flex items-center gap-0.5 shrink-0">
+      {/* TEMP: Switch to V1 home */}
+      <Button
+        variant="secondary"
+        size="sm"
+        aria-label="Switch to V1 Home"
+        onClick={() => router.push("/")}
+        className="h-7 px-2 text-[12px] mr-0.5"
+      >
+        V1
+      </Button>
       <Button
         variant="ghost"
         icon
